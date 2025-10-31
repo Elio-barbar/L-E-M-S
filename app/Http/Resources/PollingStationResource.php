@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class PollingStationResource extends JsonResource
+{
+    public function toArray($request): array
+    {
+        return [
+            'station_id' => $this->station_id,
+            'center_id' => $this->center_id,
+            'code' => $this->code,
+            'station_no' => $this->station_no,
+            'capacity' => $this->capacity,
+            'accessibility' => (bool) $this->accessibility,
+            'created_at' => $this->created_at?->toDateTimeString(),
+        ];
+    }
+}

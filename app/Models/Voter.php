@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Voter extends Model
+{
+    use HasFactory;
+
+    protected $table = 'voter';
+    protected $primaryKey = 'voter_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
+    protected $fillable = [
+        'voter_id', 'national_id', 'full_name_ar', 'full_name_en', 'dob', 'gender', 'religion_community', 'domicile_district_code', 'diaspora_country', 'disability', 'preferred_lang', 'phone'
+    ];
+
+    public function voterOpinions()
+    {
+        return $this->hasMany(VoterOpinion::class, 'voter_id');
+    }
+}
