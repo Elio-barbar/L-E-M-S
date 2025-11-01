@@ -2,8 +2,72 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\API\V1\Auth\AuthController;
 use App\Http\Controllers\API\V1\Election\ElectionController;
+
+// Database Visualizer Routes - For dashboard.html (NO v1 prefix - direct /api/ access)
+Route::prefix('db')->group(function () {
+    Route::get('tables', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'listTables']);
+    Route::get('summary', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'getDatabaseSummary']);
+    Route::get('table/{tableName}', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'getTableData']);
+    Route::get('table/{tableName}/info', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'getTableInfo']);
+    Route::get('table/{tableName}/search', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'searchTable']);
+});
+
+// Generic table data access for visualizer - simplified routes (NO v1 prefix)
+Route::get('election', function() { return response()->json(['data' => DB::table('election')->get(), 'total' => DB::table('election')->count()]); });
+Route::get('election_phase', function() { return response()->json(['data' => DB::table('election_phase')->get(), 'total' => DB::table('election_phase')->count()]); });
+Route::get('governorate', function() { return response()->json(['data' => DB::table('governorate')->get(), 'total' => DB::table('governorate')->count()]); });
+Route::get('district', function() { return response()->json(['data' => DB::table('district')->get(), 'total' => DB::table('district')->count()]); });
+Route::get('city', function() { return response()->json(['data' => DB::table('city')->get(), 'total' => DB::table('city')->count()]); });
+Route::get('electoral_zone', function() { return response()->json(['data' => DB::table('electoral_zone')->get(), 'total' => DB::table('electoral_zone')->count()]); });
+Route::get('polling_center', function() { return response()->json(['data' => DB::table('polling_center')->get(), 'total' => DB::table('polling_center')->count()]); });
+Route::get('polling_station', function() { return response()->json(['data' => DB::table('polling_station')->get(), 'total' => DB::table('polling_station')->count()]); });
+Route::get('party', function() { return response()->json(['data' => DB::table('party')->get(), 'total' => DB::table('party')->count()]); });
+Route::get('alliance', function() { return response()->json(['data' => DB::table('alliance')->get(), 'total' => DB::table('alliance')->count()]); });
+Route::get('party_alliance', function() { return response()->json(['data' => DB::table('party_alliance')->get(), 'total' => DB::table('party_alliance')->count()]); });
+Route::get('candidate', function() { return response()->json(['data' => DB::table('candidate')->get(), 'total' => DB::table('candidate')->count()]); });
+Route::get('list', function() { return response()->json(['data' => DB::table('list')->get(), 'total' => DB::table('list')->count()]); });
+Route::get('list_candidate', function() { return response()->json(['data' => DB::table('list_candidate')->get(), 'total' => DB::table('list_candidate')->count()]); });
+Route::get('voter', function() { return response()->json(['data' => DB::table('voter')->get(), 'total' => DB::table('voter')->count()]); });
+Route::get('voting_eligibility', function() { return response()->json(['data' => DB::table('voting_eligibility')->get(), 'total' => DB::table('voting_eligibility')->count()]); });
+Route::get('registration', function() { return response()->json(['data' => DB::table('registration')->get(), 'total' => DB::table('registration')->count()]); });
+Route::get('voter_opinion', function() { return response()->json(['data' => DB::table('voter_opinion')->get(), 'total' => DB::table('voter_opinion')->count()]); });
+Route::get('staff', function() { return response()->json(['data' => DB::table('staff')->get(), 'total' => DB::table('staff')->count()]); });
+Route::get('staff_assignment', function() { return response()->json(['data' => DB::table('staff_assignment')->get(), 'total' => DB::table('staff_assignment')->count()]); });
+Route::get('delegate_accreditation', function() { return response()->json(['data' => DB::table('delegate_accreditation')->get(), 'total' => DB::table('delegate_accreditation')->count()]); });
+Route::get('voting_machine', function() { return response()->json(['data' => DB::table('voting_machine')->get(), 'total' => DB::table('voting_machine')->count()]); });
+Route::get('ballot', function() { return response()->json(['data' => DB::table('ballot')->get(), 'total' => DB::table('ballot')->count()]); });
+Route::get('vote_batch', function() { return response()->json(['data' => DB::table('vote_batch')->get(), 'total' => DB::table('vote_batch')->count()]); });
+Route::get('vote', function() { return response()->json(['data' => DB::table('vote')->get(), 'total' => DB::table('vote')->count()]); });
+Route::get('count_record', function() { return response()->json(['data' => DB::table('count_record')->get(), 'total' => DB::table('count_record')->count()]); });
+Route::get('results', function() { return response()->json(['data' => DB::table('results')->get(), 'total' => DB::table('results')->count()]); });
+Route::get('result_history', function() { return response()->json(['data' => DB::table('result_history')->get(), 'total' => DB::table('result_history')->count()]); });
+Route::get('result_audits', function() { return response()->json(['data' => DB::table('result_audits')->get(), 'total' => DB::table('result_audits')->count()]); });
+Route::get('donor', function() { return response()->json(['data' => DB::table('donor')->get(), 'total' => DB::table('donor')->count()]); });
+Route::get('donation', function() { return response()->json(['data' => DB::table('donation')->get(), 'total' => DB::table('donation')->count()]); });
+Route::get('campaign_material', function() { return response()->json(['data' => DB::table('campaign_material')->get(), 'total' => DB::table('campaign_material')->count()]); });
+Route::get('campaign_event', function() { return response()->json(['data' => DB::table('campaign_event')->get(), 'total' => DB::table('campaign_event')->count()]); });
+Route::get('debate', function() { return response()->json(['data' => DB::table('debate')->get(), 'total' => DB::table('debate')->count()]); });
+Route::get('debate_participant', function() { return response()->json(['data' => DB::table('debate_participant')->get(), 'total' => DB::table('debate_participant')->count()]); });
+Route::get('media_report', function() { return response()->json(['data' => DB::table('media_report')->get(), 'total' => DB::table('media_report')->count()]); });
+Route::get('survey', function() { return response()->json(['data' => DB::table('survey')->get(), 'total' => DB::table('survey')->count()]); });
+Route::get('survey_result', function() { return response()->json(['data' => DB::table('survey_result')->get(), 'total' => DB::table('survey_result')->count()]); });
+Route::get('complaint', function() { return response()->json(['data' => DB::table('complaint')->get(), 'total' => DB::table('complaint')->count()]); });
+Route::get('adjudication', function() { return response()->json(['data' => DB::table('adjudication')->get(), 'total' => DB::table('adjudication')->count()]); });
+Route::get('observer_mission', function() { return response()->json(['data' => DB::table('observer_mission')->get(), 'total' => DB::table('observer_mission')->count()]); });
+Route::get('observer_accreditation', function() { return response()->json(['data' => DB::table('observer_accreditation')->get(), 'total' => DB::table('observer_accreditation')->count()]); });
+Route::get('observer_report', function() { return response()->json(['data' => DB::table('observer_report')->get(), 'total' => DB::table('observer_report')->count()]); });
+Route::get('notification', function() { return response()->json(['data' => DB::table('notification')->get(), 'total' => DB::table('notification')->count()]); });
+
+// NEW: Missing 6 tables for 50/50 complete schema (using actual database table names)
+Route::get('user', function() { return response()->json(['data' => DB::table('users')->get(), 'total' => DB::table('users')->count()]); });
+Route::get('role', function() { return response()->json(['data' => DB::table('roles')->get(), 'total' => DB::table('roles')->count()]); });
+Route::get('role_assignment', function() { return response()->json(['data' => DB::table('model_has_roles')->get(), 'total' => DB::table('model_has_roles')->count()]); });
+Route::get('permission', function() { return response()->json(['data' => DB::table('permissions')->get(), 'total' => DB::table('permissions')->count()]); });
+Route::get('role_permission', function() { return response()->json(['data' => DB::table('role_has_permissions')->get(), 'total' => DB::table('role_has_permissions')->count()]); });
+Route::get('system_audit_log', function() { return response()->json(['data' => DB::table('system_audit_logs')->get(), 'total' => DB::table('system_audit_logs')->count()]); });
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
@@ -42,10 +106,49 @@ Route::prefix('v1')->group(function () {
         Route::delete('lists/{id}', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'destroy']);
     });
 
-    // Party (Makina) endpoints - require auth and party role
+    // Party (Makina Intikhabiya) endpoints - require auth and party role
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Party Manager|Party Delegate'])->prefix('party')->group(function () {
+        // Legacy endpoints
         Route::get('/', [\App\Http\Controllers\API\V1\Party\VoterSentimentController::class, 'index']);
         Route::post('voters/{voter}/opinions', [\App\Http\Controllers\API\V1\Party\VoterSentimentController::class, 'store']);
+        
+        // Party Dashboard Analytics (Makina Advanced Features)
+        Route::get('dashboard', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'index']);
+        
+        // Sentiment Analysis
+        Route::prefix('sentiment')->group(function () {
+            Route::get('summary', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'sentimentSummary']);
+            Route::get('trends', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'sentimentTrends']);
+            Route::get('zones', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'sentimentByZone']);
+            Route::get('delegates', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'sentimentByDelegate']);
+        });
+        
+        // Follow-up Management
+        Route::get('follow-ups', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'followUps']);
+        
+        // Demographics Analysis
+        Route::prefix('demographics')->group(function () {
+            Route::get('/', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'demographics']);
+            Route::get('zones', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'demographicsByZone']);
+            Route::get('age', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'ageDistribution']);
+            Route::get('gender', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'genderAnalysis']);
+            Route::get('religion', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'religionAnalysis']);
+            Route::get('targets', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'targetDemographics']);
+        });
+        
+        // Turnout Analysis
+        Route::prefix('turnout')->group(function () {
+            Route::get('/', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'turnout']);
+            Route::get('zones', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'turnoutByZone']);
+            Route::get('hourly', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'hourlyTurnout']);
+            Route::get('stations', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'turnoutByStation']);
+            Route::get('low-areas', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'lowTurnoutAreas']);
+            Route::get('mobilization', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'mobilizationTargets']);
+            Route::get('comparison', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'turnoutComparison']);
+        });
+        
+        // Export functionality (future)
+        Route::get('export', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'export']);
     });
 
     // Voter resource
@@ -117,6 +220,94 @@ Route::prefix('v1')->group(function () {
         Route::post('assignments', [\App\Http\Controllers\API\V1\Staff\StaffAssignmentController::class, 'store']);
         Route::put('assignments/{id}', [\App\Http\Controllers\API\V1\Staff\StaffAssignmentController::class, 'update']);
         Route::delete('assignments/{id}', [\App\Http\Controllers\API\V1\Staff\StaffAssignmentController::class, 'destroy']);
+    });
+
+    // Results endpoints
+    Route::prefix('results')->group(function () {
+        // Public access - viewing results
+        Route::get('elections/{electionId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getElectionResults']);
+        Route::get('zones/{zoneId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getZoneResults']);
+        Route::get('candidates/{candidateId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getCandidateResults']);
+        
+        // Protected routes - calculation and publishing
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Electoral Commission|Super Admin'])->group(function () {
+            Route::post('calculate', [\App\Http\Controllers\API\V1\ResultsController::class, 'calculate'])->middleware('throttle:results');
+            Route::post('publish', [\App\Http\Controllers\API\V1\ResultsController::class, 'publish']);
+        });
+        
+        // Reports - require appropriate permissions
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Electoral Commission|Election Manager|Super Admin'])->group(function () {
+            Route::get('reports/summary/{electionId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getSummaryReport']);
+            Route::get('reports/detailed/{electionId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getDetailedReport']);
+        });
+    });
+
+    // Admin Management endpoints - Super Admin and Electoral Commission only
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Super Admin|Electoral Commission'])->prefix('admin')->group(function () {
+        // System Health & Monitoring
+        Route::get('system-health', [\App\Http\Controllers\API\V1\AdminController::class, 'systemHealth']);
+        Route::get('statistics', [\App\Http\Controllers\API\V1\AdminController::class, 'getStatistics']);
+        Route::get('audit-logs', [\App\Http\Controllers\API\V1\AdminController::class, 'auditLogs']);
+        
+        // User Management
+        Route::get('users', [\App\Http\Controllers\API\V1\AdminController::class, 'getUsers']);
+        Route::get('users/{id}', [\App\Http\Controllers\API\V1\AdminController::class, 'getUser']);
+        Route::post('users', [\App\Http\Controllers\API\V1\AdminController::class, 'createUser']);
+        Route::put('users/{id}', [\App\Http\Controllers\API\V1\AdminController::class, 'updateUser']);
+        Route::delete('users/{id}', [\App\Http\Controllers\API\V1\AdminController::class, 'deleteUser']);
+        Route::post('users/{id}/roles', [\App\Http\Controllers\API\V1\AdminController::class, 'assignRoles']);
+        Route::delete('users/{id}/roles/{role}', [\App\Http\Controllers\API\V1\AdminController::class, 'removeRole']);
+        
+        // Role & Permission Management
+        Route::get('roles', [\App\Http\Controllers\API\V1\AdminController::class, 'getRoles']);
+        Route::get('roles/{id}', [\App\Http\Controllers\API\V1\AdminController::class, 'getRoleDetails']);
+        Route::get('permissions', [\App\Http\Controllers\API\V1\AdminController::class, 'getPermissions']);
+    });
+
+    // Complaint Management endpoints
+    Route::prefix('complaints')->group(function () {
+        // Public: View complaints
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::get('/', [\App\Http\Controllers\API\V1\ComplaintController::class, 'index']);
+            Route::get('statistics', [\App\Http\Controllers\API\V1\ComplaintController::class, 'statistics']);
+            Route::get('{id}', [\App\Http\Controllers\API\V1\ComplaintController::class, 'show']);
+            
+            // Anyone authenticated can file a complaint
+            Route::post('/', [\App\Http\Controllers\API\V1\ComplaintController::class, 'store']);
+        });
+        
+        // Electoral Commission & Election Managers: Manage complaints
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Electoral Commission|Election Manager|Super Admin'])->group(function () {
+            Route::put('{id}/status', [\App\Http\Controllers\API\V1\ComplaintController::class, 'updateStatus']);
+            Route::post('{id}/adjudicate', [\App\Http\Controllers\API\V1\ComplaintController::class, 'adjudicate']);
+            Route::delete('{id}', [\App\Http\Controllers\API\V1\ComplaintController::class, 'destroy']);
+        });
+    });
+
+    // Observer Management endpoints
+    Route::prefix('observers')->group(function () {
+        // Public statistics
+        Route::get('statistics', [\App\Http\Controllers\API\V1\ObserverController::class, 'statistics']);
+        
+        // Authenticated: View observer data
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::get('missions', [\App\Http\Controllers\API\V1\ObserverController::class, 'getMissions']);
+            Route::get('missions/{id}', [\App\Http\Controllers\API\V1\ObserverController::class, 'getMission']);
+            Route::get('accreditations', [\App\Http\Controllers\API\V1\ObserverController::class, 'getAccreditations']);
+            Route::get('reports', [\App\Http\Controllers\API\V1\ObserverController::class, 'getReports']);
+        });
+        
+        // Electoral Commission & Election Observers: Manage missions and accreditations
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Electoral Commission|Election Manager|Super Admin'])->group(function () {
+            Route::post('missions', [\App\Http\Controllers\API\V1\ObserverController::class, 'createMission']);
+            Route::put('missions/{id}', [\App\Http\Controllers\API\V1\ObserverController::class, 'updateMission']);
+            Route::post('accreditations', [\App\Http\Controllers\API\V1\ObserverController::class, 'createAccreditation']);
+        });
+        
+        // Election Observers: Submit reports
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Observer|Electoral Commission|Super Admin'])->group(function () {
+            Route::post('reports', [\App\Http\Controllers\API\V1\ObserverController::class, 'createReport']);
+        });
     });
 });
 

@@ -58,6 +58,16 @@ class VoterSentimentTest extends TestCase
     $index = $this->getJson('/v1/party');
         $index->assertStatus(200);
 
+        // create an election
+        $election = \App\Models\Election::create([
+            'election_id' => (string) Str::uuid(),
+            'code' => 'TEST2024',
+            'name' => 'Test Election 2024',
+            'type' => 'Parliamentary',
+            'election_date' => now()->addMonths(2)->toDateString(),
+            'status' => 'Planned'
+        ]);
+
         // create a voter to post opinion against
         $voter = Voter::create([
             'voter_id' => (string) Str::uuid(),
@@ -67,6 +77,7 @@ class VoterSentimentTest extends TestCase
         ]);
 
         $payload = [
+            'election_id' => $election->election_id,
             'sentiment' => 'With',
             'notes' => 'Supportive',
             'survey_date' => now()->toDateString(),

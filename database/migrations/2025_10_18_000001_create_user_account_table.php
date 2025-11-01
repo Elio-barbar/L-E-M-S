@@ -8,11 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('user_account')) {
+        if (Schema::hasTable('users')) {
             return;
         }
 
-        Schema::create('user_account', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table) {
             $table->string('user_id', 36)->primary();
             $table->string('username', 60)->unique();
             $table->string('password_hash', 120);
@@ -27,6 +27,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('user_account');
+        Schema::dropIfExists('users');
     }
 };

@@ -52,6 +52,8 @@ return new class extends Migration
             $table->string('station_id', 36);
             $table->integer('sequence_no')->nullable();
             $table->timestamp('registered_at_ts')->nullable();
+            $table->string('voting_status', 20)->default('Registered');
+            $table->timestamp('voting_timestamp')->nullable();
             $table->unique(['election_id', 'voter_id']);
             $table->foreign('election_id')->references('election_id')->on('election')->onDelete('cascade')->onUpdate('cascade');
             $table->foreign('voter_id')->references('voter_id')->on('voter')->onDelete('cascade')->onUpdate('cascade');
