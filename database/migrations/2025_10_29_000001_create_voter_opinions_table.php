@@ -8,25 +8,27 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('voter_opinions')) {
-            Schema::create('voter_opinions', function (Blueprint $table) {
-                $table->uuid('opinion_id')->primary();
-                // Use string(36) columns for compatibility across MySQL/SQLite in tests and
-                // avoid creating strict foreign key constraints which can fail under
-                // differing engines or existing schema variations.
+        if (!Schema::hasTable('voter_opinion')) {
+            Schema::create('voter_opinion', function (Blueprint $table) {
+                $table->string('opinion_id', 36)->primary();
                 $table->string('voter_id', 36);
-                $table->string('party_id', 36);
-                $table->string('user_id', 36);
-                $table->enum('sentiment', ['With', 'Against', 'Neutral', 'Unknown']);
-                $table->text('notes')->nullable();
+                $table->string('election_id', 36);
+                $table->enum('subject_type', ['Candidate', 'List', 'Party']);
+                $table->string('subject_id', 36);
+                $table->enum('sentiment', ['With', 'Against', 'Neutral', 'Unknown', 'positive', 'negative', 'undecided']);
                 $table->date('survey_date');
-                $table->timestamps();
+                $table->text('notes')->nullable();
+                $table->string('recorded_by', 36)->nullable();
+                $table->foreign('voter_id')->references('voter_id')->on('voter')->onDelete('cascade')->onUpdate('cascade');
+                $table->foreign('election_id')->references('election_id')->on('election')->onDelete('cascade')->onUpdate('cascade');
+                $table->foreign('recorded_by')->references('id')->on('users')->onDelete('set null')->onUpdate('cascade');
+                $table->timestamps(0);
             });
         }
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('voter_opinions');
+        Schema::dropIfExists('voter_opinion');
     }
 };

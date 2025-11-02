@@ -17,13 +17,8 @@ class CandidateFactory extends Factory
             'dob' => $this->faker->date(),
             'gender' => $this->faker->randomElement(['M','F','Other']),
             'religion_community' => $this->faker->word(),
-            'bio' => $this->faker->paragraph(),
-            'photo_url' => null,
-            'occupation' => $this->faker->jobTitle(),
-            'education' => null,
             'contact_email' => $this->faker->safeEmail(),
             'phone' => $this->faker->phoneNumber(),
-            'website' => null,
             'status' => 'Approved',
         ];
     }

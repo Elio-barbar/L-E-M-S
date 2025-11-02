@@ -5,18 +5,22 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Scopes\PartyScope;
 use App\Models\Voter;
-use App\Models\Party;
-use App\Models\User;
+use App\Models\Election;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class VoterOpinion extends Model
 {
-    protected $table = 'voter_opinions';
+    protected $table = 'voter_opinion';
     protected $primaryKey = 'opinion_id';
     public $incrementing = false;
     protected $keyType = 'string';
 
     protected $fillable = [
-        'opinion_id', 'voter_id', 'party_id', 'user_id', 'sentiment', 'notes', 'survey_date'
+        'opinion_id', 'voter_id', 'election_id', 'subject_type', 'subject_id', 'sentiment', 'survey_date', 'notes'
+    ];
+
+    protected $casts = [
+        'survey_date' => 'date',
     ];
 
     protected static function booted()
@@ -29,13 +33,18 @@ class VoterOpinion extends Model
         return $this->belongsTo(Voter::class, 'voter_id');
     }
 
-    public function party()
+    public function recordedBy()
     {
-        return $this->belongsTo(Party::class, 'party_id');
+        return $this->belongsTo(User::class, 'recorded_by');
     }
 
-    public function user()
+    public function election()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(Election::class, 'election_id');
+    }
+
+    public function subject(): MorphTo
+    {
+        return $this->morphTo('subject', 'subject_type', 'subject_id');
     }
 }

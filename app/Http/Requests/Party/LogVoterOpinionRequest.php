@@ -15,6 +15,7 @@ class LogVoterOpinionRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'election_id' => 'required|exists:election,election_id',
             'sentiment' => 'required|in:With,Against,Neutral,Unknown',
             'notes' => 'nullable|string',
             'survey_date' => 'required|date',

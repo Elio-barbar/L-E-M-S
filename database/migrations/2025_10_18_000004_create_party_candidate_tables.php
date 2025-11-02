@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('name', 150);
             $table->string('acronym', 30)->nullable();
             $table->string('registration_no', 50)->nullable();
-            $table->string('ideology', 120)->nullable();
             $table->date('founded_on')->nullable();
             $table->text('hq_address')->nullable();
             $table->string('website', 200)->nullable();
@@ -40,7 +39,7 @@ return new class extends Migration
             $table->enum('role', ['Lead','Member'])->default('Member');
             $table->date('start_on')->nullable();
             $table->date('end_on')->nullable();
-            $table->unique(['alliance_id','party_id','start_on']);
+            $table->unique(['alliance_id','party_id']);
             $table->foreign('alliance_id')->references('alliance_id')->on('alliance')->onDelete('cascade')->onUpdate('cascade');
             $table->foreign('party_id')->references('party_id')->on('party')->onDelete('cascade')->onUpdate('cascade');
             $table->timestamps(0);
@@ -54,9 +53,7 @@ return new class extends Migration
             $table->date('dob')->nullable();
             $table->enum('gender', ['M','F','Other'])->nullable();
             $table->string('religion_community', 60)->nullable();
-            $table->text('bio')->nullable();
             $table->string('photo_url', 250)->nullable();
-            $table->string('occupation', 120)->nullable();
             $table->string('education', 200)->nullable();
             $table->string('contact_email', 150)->nullable();
             $table->string('phone', 40)->nullable();
@@ -72,8 +69,6 @@ return new class extends Migration
             $table->string('name', 150);
             $table->string('slogan', 200)->nullable();
             $table->integer('list_no')->nullable();
-            $table->string('party_id', 36)->nullable();
-            $table->string('alliance_id', 36)->nullable();
             $table->string('submitting_agent_name', 150)->nullable();
             $table->string('deposit_receipt_no', 50)->nullable();
             $table->boolean('approved')->default(false);

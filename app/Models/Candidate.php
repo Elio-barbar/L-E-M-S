@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 class Candidate extends Model
 {
-    use HasFactory;
+    use HasFactory, LogsActivity;
+    
     protected $table = 'candidate';
     protected $primaryKey = 'candidate_id';
     public $incrementing = false;
@@ -21,5 +24,13 @@ class Candidate extends Model
     public function lists()
     {
         return $this->belongsToMany(ListEntity::class, 'list_candidate', 'candidate_id', 'list_id');
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['full_name_en', 'status', 'contact_email', 'phone', 'religion_community'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
     }
 }

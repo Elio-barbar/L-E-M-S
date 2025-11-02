@@ -12,7 +12,18 @@ class PartyScope implements Scope
     public function apply(Builder $builder, Model $model)
     {
         if (Auth::check() && Auth::user()->party_id) {
-            $builder->where($model->getTable() . '.party_id', Auth::user()->party_id);
+            $tableName = $model->getTable();
+            
+            // Special handling for voter_opinion table (polymorphic relationship)
+            if ($tableName === 'voter_opinion') {
+                $builder->where(function ($query) use ($tableName) {
+                    $query->where($tableName . '.subject_type', 'Party')
+                          ->where($tableName . '.subject_id', Auth::user()->party_id);
+                });
+            } else {
+                // Default behavior for tables with party_id column
+                $builder->where($tableName . '.party_id', Auth::user()->party_id);
+            }
         }
     }
 }

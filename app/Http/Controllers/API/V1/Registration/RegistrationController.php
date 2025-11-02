@@ -9,21 +9,135 @@ use App\Http\Resources\RegistrationResource;
 use App\Models\Registration;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 
+#[OA\Tag(name: 'Registrations', description: 'Voter registration management')]
 class RegistrationController extends Controller
 {
+    #[OA\Get(
+        path: '/api/v1/registrations',
+        summary: 'List voter registrations',
+        description: 'Retrieve paginated list of voter registrations with voter details',
+        security: [['sanctum' => []]],
+        tags: ['Registrations'],
+        parameters: [
+            new OA\Parameter(
+                name: 'page',
+                in: 'query',
+                required: false,
+                description: 'Page number',
+                schema: new OA\Schema(type: 'integer', default: 1, example: 1)
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Registrations retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                properties: [
+                                    new OA\Property(property: 'registration_id', type: 'string', format: 'uuid'),
+                                    new OA\Property(property: 'voter_id', type: 'string', format: 'uuid'),
+                                    new OA\Property(property: 'registration_date', type: 'string', format: 'date'),
+                                    new OA\Property(property: 'status', type: 'string', example: 'approved'),
+                                    new OA\Property(property: 'voter', type: 'object'),
+                                ]
+                            )
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         $regs = Registration::with(['voter'])->paginate(25);
         return response()->json(['success' => true, 'data' => RegistrationResource::collection($regs)]);
     }
 
+    #[OA\Get(
+        path: '/api/v1/registrations/{id}',
+        summary: 'Get registration details',
+        description: 'Retrieve details for a specific voter registration',
+        security: [['sanctum' => []]],
+        tags: ['Registrations'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'Registration ID',
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Registration details retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'registration_id', type: 'string', format: 'uuid'),
+                                new OA\Property(property: 'voter_id', type: 'string', format: 'uuid'),
+                                new OA\Property(property: 'registration_date', type: 'string', format: 'date'),
+                                new OA\Property(property: 'status', type: 'string'),
+                            ]
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'Registration not found'),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+        ]
+    )]
     public function show($id): JsonResponse
     {
         $reg = Registration::findOrFail($id);
         return response()->json(['success' => true, 'data' => new RegistrationResource($reg)]);
     }
 
+    #[OA\Post(
+        path: '/api/v1/registrations',
+        summary: 'Create voter registration',
+        description: 'Register a new voter with auto-generated registration ID',
+        security: [['sanctum' => []]],
+        tags: ['Registrations'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['voter_id', 'registration_date'],
+                properties: [
+                    new OA\Property(property: 'voter_id', type: 'string', format: 'uuid', description: 'Voter UUID'),
+                    new OA\Property(property: 'registration_date', type: 'string', format: 'date', example: '2024-03-01'),
+                    new OA\Property(property: 'status', type: 'string', example: 'pending', description: 'Registration status'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 201,
+                description: 'Registration created successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'data', type: 'object'),
+                    ]
+                )
+            ),
+            new OA\Response(response: 422, description: 'Validation error'),
+            new OA\Response(response: 403, description: 'Forbidden - requires create permission'),
+        ]
+    )]
     public function store(StoreRegistrationRequest $request): JsonResponse
     {
         $this->authorize('create', Registration::class);
@@ -36,6 +150,46 @@ class RegistrationController extends Controller
         return response()->json(['success' => true, 'data' => new RegistrationResource($reg)], 201);
     }
 
+    #[OA\Put(
+        path: '/api/v1/registrations/{id}',
+        summary: 'Update voter registration',
+        description: 'Update registration details with policy authorization',
+        security: [['sanctum' => []]],
+        tags: ['Registrations'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'Registration ID',
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            ),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'registration_date', type: 'string', format: 'date'),
+                    new OA\Property(property: 'status', type: 'string', example: 'approved'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Registration updated successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'data', type: 'object'),
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'Registration not found'),
+            new OA\Response(response: 403, description: 'Forbidden - requires update permission'),
+            new OA\Response(response: 422, description: 'Validation error'),
+        ]
+    )]
     public function update(UpdateRegistrationRequest $request, $id): JsonResponse
     {
         $reg = Registration::findOrFail($id);
@@ -46,6 +200,30 @@ class RegistrationController extends Controller
         return response()->json(['success' => true, 'data' => new RegistrationResource($reg)]);
     }
 
+    #[OA\Delete(
+        path: '/api/v1/registrations/{id}',
+        summary: 'Delete voter registration',
+        description: 'Remove a voter registration from the system',
+        security: [['sanctum' => []]],
+        tags: ['Registrations'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'Registration ID',
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 204,
+                description: 'Registration deleted successfully'
+            ),
+            new OA\Response(response: 404, description: 'Registration not found'),
+            new OA\Response(response: 403, description: 'Forbidden - requires delete permission'),
+        ]
+    )]
     public function destroy($id): JsonResponse
     {
         $reg = Registration::findOrFail($id);

@@ -9,21 +9,168 @@ use App\Http\Resources\VoterResource;
 use App\Models\Voter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 
+#[OA\Tag(
+    name: 'Voters',
+    description: 'Voter registration and management operations'
+)]
 class VoterController extends Controller
 {
+    #[OA\Get(
+        path: '/api/v1/voters',
+        summary: 'List all voters',
+        description: 'Returns a paginated list of registered voters',
+        security: [['sanctum' => []]],
+        tags: ['Voters'],
+        parameters: [
+            new OA\Parameter(
+                name: 'page',
+                in: 'query',
+                description: 'Page number for pagination',
+                required: false,
+                schema: new OA\Schema(type: 'integer', example: 1)
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Voters retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                properties: [
+                                    new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                                    new OA\Property(property: 'national_id', type: 'string', example: '1234567890'),
+                                    new OA\Property(property: 'full_name_en', type: 'string', example: 'John Doe'),
+                                    new OA\Property(property: 'full_name_ar', type: 'string', example: 'جون دو'),
+                                    new OA\Property(property: 'phone', type: 'string', example: '+9611234567'),
+                                    new OA\Property(property: 'domicile_district_code', type: 'string', example: 'BEI'),
+                                    new OA\Property(property: 'religion_community', type: 'string', example: 'Maronite'),
+                                    new OA\Property(property: 'registration_status', type: 'string', example: 'Active'),
+                                    new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+                                    new OA\Property(property: 'updated_at', type: 'string', format: 'date-time')
+                                ]
+                            )
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 401, description: 'Unauthenticated')
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         $voters = Voter::paginate(25);
         return response()->json(['success' => true, 'data' => VoterResource::collection($voters)]);
     }
 
+    #[OA\Get(
+        path: '/api/v1/voters/{id}',
+        summary: 'Get voter details',
+        description: 'Returns detailed information for a specific voter',
+        security: [['sanctum' => []]],
+        tags: ['Voters'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'Voter UUID',
+                required: true,
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Voter details retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                                new OA\Property(property: 'national_id', type: 'string', example: '1234567890'),
+                                new OA\Property(property: 'full_name_en', type: 'string', example: 'John Doe'),
+                                new OA\Property(property: 'full_name_ar', type: 'string', example: 'جون دو'),
+                                new OA\Property(property: 'date_of_birth', type: 'string', format: 'date'),
+                                new OA\Property(property: 'phone', type: 'string', example: '+9611234567'),
+                                new OA\Property(property: 'email', type: 'string', format: 'email'),
+                                new OA\Property(property: 'domicile_district_code', type: 'string'),
+                                new OA\Property(property: 'religion_community', type: 'string'),
+                                new OA\Property(property: 'registration_status', type: 'string'),
+                                new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+                                new OA\Property(property: 'updated_at', type: 'string', format: 'date-time')
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'Voter not found'),
+            new OA\Response(response: 401, description: 'Unauthenticated')
+        ]
+    )]
     public function show($id): JsonResponse
     {
         $voter = Voter::findOrFail($id);
         return response()->json(['success' => true, 'data' => new VoterResource($voter)]);
     }
 
+    #[OA\Post(
+        path: '/api/v1/voters',
+        summary: 'Register a new voter',
+        description: 'Creates a new voter registration (requires create-voter permission)',
+        security: [['sanctum' => []]],
+        tags: ['Voters'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['national_id', 'full_name_en', 'full_name_ar', 'date_of_birth', 'domicile_district_code', 'religion_community'],
+                properties: [
+                    new OA\Property(property: 'national_id', type: 'string', maxLength: 20, example: '1234567890'),
+                    new OA\Property(property: 'full_name_en', type: 'string', maxLength: 255, example: 'John Doe'),
+                    new OA\Property(property: 'full_name_ar', type: 'string', maxLength: 255, example: 'جون دو'),
+                    new OA\Property(property: 'date_of_birth', type: 'string', format: 'date', example: '1990-01-15'),
+                    new OA\Property(property: 'phone', type: 'string', maxLength: 20, example: '+9611234567'),
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'john.doe@example.com'),
+                    new OA\Property(property: 'domicile_district_code', type: 'string', example: 'BEI'),
+                    new OA\Property(property: 'religion_community', type: 'string', example: 'Maronite'),
+                    new OA\Property(property: 'registration_status', type: 'string', example: 'Active')
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 201,
+                description: 'Voter registered successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                                new OA\Property(property: 'national_id', type: 'string'),
+                                new OA\Property(property: 'full_name_en', type: 'string'),
+                                new OA\Property(property: 'registration_status', type: 'string'),
+                                new OA\Property(property: 'created_at', type: 'string', format: 'date-time')
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 403, description: 'Forbidden - insufficient permissions'),
+            new OA\Response(response: 422, description: 'Validation error'),
+            new OA\Response(response: 401, description: 'Unauthenticated')
+        ]
+    )]
     public function store(StoreVoterRequest $request): JsonResponse
     {
         $this->authorize('create', Voter::class);
@@ -36,6 +183,58 @@ class VoterController extends Controller
         return response()->json(['success' => true, 'data' => new VoterResource($voter)], 201);
     }
 
+    #[OA\Put(
+        path: '/api/v1/voters/{id}',
+        summary: 'Update voter information',
+        description: 'Updates an existing voter record (requires update-voter permission)',
+        security: [['sanctum' => []]],
+        tags: ['Voters'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'Voter UUID',
+                required: true,
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            )
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'full_name_en', type: 'string', maxLength: 255),
+                    new OA\Property(property: 'full_name_ar', type: 'string', maxLength: 255),
+                    new OA\Property(property: 'phone', type: 'string', maxLength: 20),
+                    new OA\Property(property: 'email', type: 'string', format: 'email'),
+                    new OA\Property(property: 'domicile_district_code', type: 'string'),
+                    new OA\Property(property: 'religion_community', type: 'string'),
+                    new OA\Property(property: 'registration_status', type: 'string')
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Voter updated successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                                new OA\Property(property: 'updated_at', type: 'string', format: 'date-time')
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Voter not found'),
+            new OA\Response(response: 422, description: 'Validation error')
+        ]
+    )]
     public function update(UpdateVoterRequest $request, $id): JsonResponse
     {
         $voter = Voter::findOrFail($id);
@@ -46,6 +245,36 @@ class VoterController extends Controller
         return response()->json(['success' => true, 'data' => new VoterResource($voter)]);
     }
 
+    #[OA\Delete(
+        path: '/api/v1/voters/{id}',
+        summary: 'Delete a voter',
+        description: 'Removes a voter from the system (requires delete-voter permission)',
+        security: [['sanctum' => []]],
+        tags: ['Voters'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'Voter UUID',
+                required: true,
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 204,
+                description: 'Voter deleted successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true)
+                    ]
+                )
+            ),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Voter not found'),
+            new OA\Response(response: 401, description: 'Unauthenticated')
+        ]
+    )]
     public function destroy($id): JsonResponse
     {
         $voter = Voter::findOrFail($id);
