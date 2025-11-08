@@ -884,6 +884,95 @@
                 ]
             }
         },
+        "/api/v1/admin/users/{id}/roles/{role}": {
+            "delete": {
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Remove role from user",
+                "description": "Remove a specific role from a user",
+                "operationId": "1eca2ee6df47ab97c7d191d6ca43209a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "User ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "in": "path",
+                        "description": "Role name to remove",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Party Manager"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Role removed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Role removed successfully"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "roles": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "name": {
+                                                                "type": "string",
+                                                                "example": "admin"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found or user does not have this role"
+                    },
+                    "422": {
+                        "description": "Validation error - invalid role name"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/v1/admin/roles": {
             "get": {
                 "tags": [
@@ -1761,7 +1850,6 @@
                                                     "status": {
                                                         "type": "string",
                                                         "enum": [
-                                                            "Pending",
                                                             "Approved",
                                                             "Rejected",
                                                             "Withdrawn"
@@ -1820,59 +1908,102 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "full_name_en",
-                                    "full_name_ar",
-                                    "date_of_birth",
-                                    "religion_community",
+                                    "national_id",
+                                    "first_name_en",
+                                    "last_name_en",
                                     "status"
                                 ],
                                 "properties": {
-                                    "full_name_en": {
+                                    "national_id": {
                                         "type": "string",
-                                        "maxLength": 255,
-                                        "example": "Jane Smith"
+                                        "maxLength": 50,
+                                        "example": "LB19850320123"
                                     },
-                                    "full_name_ar": {
+                                    "first_name_ar": {
                                         "type": "string",
-                                        "maxLength": 255,
-                                        "example": "جين سميث"
+                                        "maxLength": 50,
+                                        "example": "جين"
                                     },
-                                    "date_of_birth": {
+                                    "middle_name_ar": {
+                                        "type": "string",
+                                        "maxLength": 50,
+                                        "example": "ماري"
+                                    },
+                                    "last_name_ar": {
+                                        "type": "string",
+                                        "maxLength": 50,
+                                        "example": "سميث"
+                                    },
+                                    "first_name_en": {
+                                        "type": "string",
+                                        "maxLength": 50,
+                                        "example": "Jane"
+                                    },
+                                    "middle_name_en": {
+                                        "type": "string",
+                                        "maxLength": 50,
+                                        "example": "Marie"
+                                    },
+                                    "last_name_en": {
+                                        "type": "string",
+                                        "maxLength": 50,
+                                        "example": "Smith"
+                                    },
+                                    "dob": {
                                         "type": "string",
                                         "format": "date",
                                         "example": "1985-03-20"
                                     },
+                                    "gender": {
+                                        "type": "string",
+                                        "enum": [
+                                            "M",
+                                            "F",
+                                            "Other"
+                                        ],
+                                        "example": "F"
+                                    },
+                                    "religion_community": {
+                                        "type": "string",
+                                        "maxLength": 60,
+                                        "example": "Sunni"
+                                    },
+                                    "photo_url": {
+                                        "type": "string",
+                                        "format": "url",
+                                        "maxLength": 250,
+                                        "example": "https://example.com/photo.jpg"
+                                    },
+                                    "education": {
+                                        "type": "string",
+                                        "maxLength": 200,
+                                        "example": "Law Degree from Lebanese University"
+                                    },
                                     "contact_email": {
                                         "type": "string",
                                         "format": "email",
+                                        "maxLength": 150,
                                         "example": "jane.smith@example.com"
                                     },
                                     "phone": {
                                         "type": "string",
-                                        "maxLength": 20,
+                                        "maxLength": 30,
                                         "example": "+9611234567"
                                     },
-                                    "religion_community": {
+                                    "website": {
                                         "type": "string",
-                                        "example": "Sunni"
+                                        "format": "url",
+                                        "maxLength": 200,
+                                        "example": "https://janesmith.com"
                                     },
                                     "status": {
                                         "type": "string",
                                         "enum": [
-                                            "Pending",
                                             "Approved",
                                             "Rejected",
                                             "Withdrawn"
                                         ],
-                                        "example": "Pending"
-                                    },
-                                    "biography": {
-                                        "type": "string",
-                                        "example": "Experienced politician with background in law"
-                                    },
-                                    "education": {
-                                        "type": "string",
-                                        "example": "Law Degree from Lebanese University"
+                                        "example": "Approved"
                                     }
                                 },
                                 "type": "object"
@@ -2054,39 +2185,72 @@
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "full_name_en": {
+                                    "first_name_ar": {
                                         "type": "string",
-                                        "maxLength": 255
+                                        "maxLength": 50
                                     },
-                                    "full_name_ar": {
+                                    "middle_name_ar": {
                                         "type": "string",
-                                        "maxLength": 255
+                                        "maxLength": 50
+                                    },
+                                    "last_name_ar": {
+                                        "type": "string",
+                                        "maxLength": 50
+                                    },
+                                    "first_name_en": {
+                                        "type": "string",
+                                        "maxLength": 50
+                                    },
+                                    "middle_name_en": {
+                                        "type": "string",
+                                        "maxLength": 50
+                                    },
+                                    "last_name_en": {
+                                        "type": "string",
+                                        "maxLength": 50
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "enum": [
+                                            "M",
+                                            "F",
+                                            "Other"
+                                        ]
+                                    },
+                                    "religion_community": {
+                                        "type": "string",
+                                        "maxLength": 60
+                                    },
+                                    "photo_url": {
+                                        "type": "string",
+                                        "format": "url",
+                                        "maxLength": 250
+                                    },
+                                    "education": {
+                                        "type": "string",
+                                        "maxLength": 200
                                     },
                                     "contact_email": {
                                         "type": "string",
-                                        "format": "email"
+                                        "format": "email",
+                                        "maxLength": 150
                                     },
                                     "phone": {
                                         "type": "string",
-                                        "maxLength": 20
+                                        "maxLength": 30
                                     },
-                                    "religion_community": {
-                                        "type": "string"
+                                    "website": {
+                                        "type": "string",
+                                        "format": "url",
+                                        "maxLength": 200
                                     },
                                     "status": {
                                         "type": "string",
                                         "enum": [
-                                            "Pending",
                                             "Approved",
                                             "Rejected",
                                             "Withdrawn"
                                         ]
-                                    },
-                                    "biography": {
-                                        "type": "string"
-                                    },
-                                    "education": {
-                                        "type": "string"
                                     }
                                 },
                                 "type": "object"

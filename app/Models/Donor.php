@@ -13,6 +13,7 @@ class Donor extends Model
     protected $primaryKey = 'donor_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'donor_id','type','name','nat_id_or_regno','country','phone','email'

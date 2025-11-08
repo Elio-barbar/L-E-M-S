@@ -45,10 +45,9 @@ return new class extends Migration
             $table->string('code', 10)->unique();
             $table->string('name_ar', 120);
             $table->string('name_en', 120);
-            $table->integer('seats_total');
-            $table->json('seats_by_community_json')->nullable();
+            $table->integer('seats_total')->nullable();
             $table->boolean('diaspora_allowed')->default(false);
-            $table->timestamps(0);
+            // seats_by_community_json removed - now normalized in zone_community_seat table
         });
 
         Schema::create('polling_center', function (Blueprint $table) {

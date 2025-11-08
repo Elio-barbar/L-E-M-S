@@ -14,7 +14,7 @@ class DelegateAccreditationSeeder extends Seeder
         $lists = DB::table('list')->where('approved', true)->get();
 
         if (!$election || $lists->count() === 0) {
-            $this->command->error('Election and approved Lists must be seeded first!');
+            $this->command->error('Election and approved list entities must be seeded first!');
             return;
         }
 
@@ -33,8 +33,6 @@ class DelegateAccreditationSeeder extends Seeder
                     'badge_no' => $badgeNo,
                     'valid_from' => '2022-05-01 00:00:00',
                     'valid_to' => '2022-05-31 23:59:59',
-                    'created_at' => now()->subDays(rand(30, 60)),
-                    'updated_at' => now()->subDays(rand(0, 30)),
                 ]);
             }
         }

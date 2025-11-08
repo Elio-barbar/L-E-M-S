@@ -74,8 +74,6 @@ class ObserverSeeder extends Seeder
                 'contact_phone' => $mission['contact_phone'],
                 'accreditation_status' => $mission['accreditation_status'],
                 'accred_decree_no' => $mission['accred_decree_no'],
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         }
 
@@ -92,18 +90,21 @@ class ObserverSeeder extends Seeder
                     $accredId = (string) Str::uuid();
                     $badgeNumber = 'OBS-' . date('Ymd') . '-' . str_pad($index * 10 + $i + 1, 5, '0', STR_PAD_LEFT);
                     
+                    $holderName = $names[array_rand($names)];
+                    $nameParts = explode(' ', $holderName);
+                    
                     DB::table('observer_accreditation')->insert([
                         'obs_acc_id' => $accredId,
                         'mission_id' => $missionId,
-                        'election_id' => $election->election_id,
-                        'holder_name' => $names[array_rand($names)],
-                        'observer_id_number' => 'OBS' . rand(100000, 999999),
+                        'holder_first_name_en' => $nameParts[0] ?? '',
+                        'holder_middle_name_en' => $nameParts[1] ?? null,
+                        'holder_last_name_en' => $nameParts[2] ?? ($nameParts[1] ?? ''),
+                        'holder_first_name_ar' => null,
+                        'holder_middle_name_ar' => null,
+                        'holder_last_name_ar' => null,
                         'badge_no' => $badgeNumber,
-                        'status' => rand(0, 10) > 2 ? 'approved' : 'pending',
                         'valid_from' => now()->subDays(10),
                         'valid_to' => now()->addMonths(6),
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
 
                     // Create reports for some accreditations
@@ -128,8 +129,6 @@ class ObserverSeeder extends Seeder
                                     'security' => rand(4, 5),
                                 ]),
                                 'url' => 'https://reports.example.com/report-' . Str::random(8),
-                                'created_at' => now()->subDays(rand(1, 30)),
-                                'updated_at' => now()->subDays(rand(0, 10)),
                             ]);
                         }
                     }

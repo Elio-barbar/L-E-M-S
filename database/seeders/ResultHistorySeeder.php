@@ -59,8 +59,6 @@ class ResultHistorySeeder extends Seeder
                     'rank' => $result->rank,
                 ]),
                 'reason' => $reasons[array_rand($reasons)],
-                'created_at' => now()->subDays(rand(1, 30)),
-                'updated_at' => now()->subDays(rand(1, 30)),
             ]);
 
             $historyCount++;

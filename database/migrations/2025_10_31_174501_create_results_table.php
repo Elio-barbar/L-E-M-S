@@ -11,37 +11,37 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('results', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('election_id')->constrained('election')->cascadeOnDelete();
-            $table->foreignUuid('electoral_zone_id')->nullable()->constrained('electoral_zone')->nullOnDelete();
-            $table->foreignUuid('candidate_id')->nullable()->constrained('candidate')->nullOnDelete();
-            $table->foreignUuid('list_id')->nullable()->constrained('list')->nullOnDelete();
-            $table->integer('total_votes')->default(0);
-            $table->integer('preferential_votes')->default(0);
-            $table->decimal('vote_percentage', 5, 2)->default(0);
+        Schema::create('result', function (Blueprint $table) {
+            $table->string('result_id', 36)->primary();
+            $table->string('election_id', 36);
+            $table->string('zone_id', 36);
+            $table->string('candidate_id', 36);
+            $table->string('list_id', 36);
+            $table->integer('total_list_votes_in_zone')->nullable();
+            $table->integer('total_preferential_votes');
+            $table->integer('rank_in_list')->nullable();
             $table->integer('seats_won')->default(0);
-            $table->integer('rank')->nullable(); // Position in the results
             $table->boolean('is_winner')->default(false);
-            $table->boolean('is_published')->default(false);
+            $table->enum('status', ['Preliminary', 'Official', 'Contested'])->default('Preliminary');
             $table->timestamp('published_at')->nullable();
-            $table->text('notes')->nullable();
-            $table->timestamps();
+            $table->foreign('election_id')->references('election_id')->on('election')->onDelete('restrict')->onUpdate('cascade');
+            $table->foreign('zone_id')->references('zone_id')->on('electoral_zone')->onDelete('restrict')->onUpdate('cascade');
+            $table->foreign('candidate_id')->references('candidate_id')->on('candidate')->onDelete('restrict')->onUpdate('cascade');
+            $table->foreign('list_id')->references('list_id')->on('list')->onDelete('restrict')->onUpdate('cascade');
+            $table->unique(['election_id', 'candidate_id']);
+            $table->timestamps(0);
             
             // Indexes
-            $table->index(['election_id', 'electoral_zone_id']);
+            $table->index(['election_id', 'zone_id']);
             $table->index('candidate_id');
             $table->index('list_id');
-            $table->index('is_published');
             $table->index('is_winner');
+            $table->index('status');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('results');
+        Schema::dropIfExists('result');
     }
 };

@@ -125,7 +125,7 @@ class MediaReportSeeder extends Seeder
                     rand($startDate->timestamp, $endDate->timestamp)
                 );
 
-                // Generate tags
+                // Generate tags (store for later if tags table is created)
                 $tags = $tagGroups[array_rand($tagGroups)];
                 shuffle($tags);
                 $selectedTags = array_slice($tags, 0, rand(2, 3));
@@ -133,6 +133,7 @@ class MediaReportSeeder extends Seeder
                 // Add election-specific tag
                 $selectedTags[] = $election->code;
 
+                // UPDATED: Removed tags_json field (normalized to media_tag junction table, but tags table doesn't exist yet)
                 DB::table('media_report')->insert([
                     'media_id' => Str::uuid(),
                     'election_id' => $election->election_id,
@@ -141,9 +142,6 @@ class MediaReportSeeder extends Seeder
                     'url' => 'https://' . strtolower(str_replace(' ', '', $outlet)) . '.com/article-' . rand(10000, 99999),
                     'publish_ts' => $publishDate,
                     'sentiment' => $sentiment,
-                    'tags_json' => json_encode($selectedTags),
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
 
                 $reportCount++;

@@ -14,15 +14,17 @@ return new class extends Migration
         Schema::create('observer_accreditation', function (Blueprint $table) {
             $table->string('obs_acc_id', 36)->primary();
             $table->string('mission_id', 36);
-            $table->string('election_id', 36)->nullable();
             $table->string('badge_no', 40)->unique();
-            $table->string('holder_name', 150)->nullable();
-            $table->string('observer_id_number', 50)->nullable();
-            $table->enum('status', ['pending', 'approved', 'rejected', 'suspended'])->default('pending');
+            // UPDATED: Split holder names into first, middle, last for AR and EN
+            $table->string('holder_first_name_ar', 50)->nullable();
+            $table->string('holder_middle_name_ar', 50)->nullable();
+            $table->string('holder_last_name_ar', 50)->nullable();
+            $table->string('holder_first_name_en', 50);
+            $table->string('holder_middle_name_en', 50)->nullable();
+            $table->string('holder_last_name_en', 50);
             $table->timestamp('valid_from')->nullable();
             $table->timestamp('valid_to')->nullable();
             $table->foreign('mission_id')->references('mission_id')->on('observer_mission')->onDelete('cascade')->onUpdate('cascade');
-            $table->foreign('election_id')->references('election_id')->on('election')->onDelete('set null')->onUpdate('cascade');
             $table->timestamps(0);
         });
     }

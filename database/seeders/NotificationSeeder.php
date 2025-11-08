@@ -215,8 +215,6 @@ class NotificationSeeder extends Seeder
                         'sent_ts' => $sentDate,
                         'status' => $status,
                         'stats_json' => $stats,
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
 
                     $notificationCount++;
@@ -241,8 +239,6 @@ class NotificationSeeder extends Seeder
                         'failed' => 125,
                         'delivery_rate' => '97.5%',
                     ]),
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
                 
                 $notificationCount++;

@@ -11,6 +11,8 @@ class ResultAudit extends Model
 {
     use HasFactory, HasUuids;
 
+    public $timestamps = false;
+
     protected $fillable = [
         'election_id',
         'electoral_zone_id',

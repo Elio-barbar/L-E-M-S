@@ -7,24 +7,13 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * DISABLED: Future enhancement for result tracking.
+     * Not needed now, can be added later if required.
      */
     public function up(): void
     {
-        Schema::create('result_history', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('result_id')->constrained('results')->cascadeOnDelete();
-            $table->foreignUuid('modified_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->json('old_values');
-            $table->json('new_values');
-            $table->text('reason')->nullable();
-            $table->timestamps();
-            
-            // Indexes
-            $table->index('result_id');
-            $table->index('modified_by');
-            $table->index('created_at');
-        });
+        // DISABLED - result_history table not in current schema
+        return;
     }
 
     /**
@@ -32,6 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('result_history');
+        // DISABLED
+        return;
     }
 };

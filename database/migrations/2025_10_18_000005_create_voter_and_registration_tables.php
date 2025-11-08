@@ -15,17 +15,21 @@ return new class extends Migration
         Schema::create('voter', function (Blueprint $table) {
             $table->string('voter_id', 36)->primary();
             $table->string('national_id', 20)->unique();
-            $table->string('full_name_ar', 150);
-            $table->string('full_name_en', 150)->nullable();
+            // UPDATED: Split names into first, middle, last for AR and EN
+            $table->string('first_name_ar', 50)->nullable();
+            $table->string('middle_name_ar', 50)->nullable();
+            $table->string('last_name_ar', 50)->nullable();
+            $table->string('first_name_en', 50);
+            $table->string('middle_name_en', 50)->nullable();
+            $table->string('last_name_en', 50);
             $table->date('dob')->nullable();
             $table->enum('gender', ['M','F','Other'])->nullable();
             $table->string('religion_community', 60)->nullable();
-            $table->string('domicile_district_code', 10)->nullable();
-            $table->string('diaspora_country', 100)->nullable();
-            $table->string('phone', 40)->nullable();
+            $table->string('domicile_district_id', 36)->nullable(); // UPDATED: Changed to FK reference
             $table->boolean('disability')->default(false);
             $table->enum('preferred_lang', ['ar','en','fr'])->default('ar');
-            $table->timestamps(0);
+            $table->string('phone', 40)->nullable();
+            $table->text('details')->nullable(); // NEW FIELD for additional info
         });
 
         Schema::create('voting_eligibility', function (Blueprint $table) {
@@ -51,6 +55,8 @@ return new class extends Migration
             $table->string('voter_id', 36);
             $table->string('station_id', 36);
             $table->integer('sequence_no')->nullable();
+            $table->boolean('is_diaspora')->default(false); // NEW FIELD
+            $table->string('diaspora_country_code', 2)->nullable(); // NEW FIELD for ISO country code
             $table->timestamp('registered_at_ts')->nullable();
             $table->string('voting_status', 20)->default('Registered');
             $table->timestamp('voting_timestamp')->nullable();

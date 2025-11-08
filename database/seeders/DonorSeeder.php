@@ -42,8 +42,6 @@ class DonorSeeder extends Seeder
                 'country' => 'Lebanon',
                 'phone' => '+961' . rand(70000000, 79999999),
                 'email' => strtolower(str_replace(' ', '.', substr($name, 0, 20))) . '@example.com',
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
 
             // Create 1-3 donations for each donor
@@ -66,8 +64,6 @@ class DonorSeeder extends Seeder
                     'is_anonymous' => rand(1, 10) === 1,
                     'compliance_status' => rand(1, 10) > 2 ? 'Compliant' : (rand(1, 2) === 1 ? 'Pending' : 'Breach'),
                     'notes' => rand(0, 1) ? 'Donation received with thanks' : null,
-                    'created_at' => now()->subDays(rand(1, 365)),
-                    'updated_at' => now()->subDays(rand(0, 180)),
                 ]);
             }
         }

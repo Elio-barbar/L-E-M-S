@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('url', 250)->nullable();
             $table->timestamp('publish_ts')->nullable();
             $table->enum('sentiment', ['Neg', 'Neu', 'Pos'])->default('Neu');
-            $table->json('tags_json')->nullable();
+            // REMOVED: tags_json (now using media_tag junction table)
             $table->timestamps();
             
             // Indexes

@@ -37,8 +37,6 @@ class RegistrationSeeder extends Seeder
                 'is_eligible' => rand(1, 100) > 5, // 95% are eligible
                 'reason' => rand(1, 100) > 95 ? 'Age restriction' : null,
                 'assigned_by_rule_version' => 'v1.0',
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
 
             // Register 80% of eligible voters
@@ -57,8 +55,6 @@ class RegistrationSeeder extends Seeder
                     'registered_at_ts' => now()->subDays(rand(30, 180)),
                     'voting_status' => $votingStatus,
                     'voting_timestamp' => $votingStatus === 'Voted' ? '2022-05-15 ' . sprintf('%02d:%02d:00', rand(7, 18), rand(0, 59)) : null,
-                    'created_at' => now()->subDays(rand(30, 180)),
-                    'updated_at' => $votingStatus === 'Voted' ? '2022-05-15 ' . sprintf('%02d:%02d:00', rand(7, 18), rand(0, 59)) : now(),
                 ]);
             }
         }

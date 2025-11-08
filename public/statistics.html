@@ -6,6 +6,20 @@
     <title>LEMS - Election Statistics Dashboard</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        :root {
+            --primary-color: #e5e5e5;
+            --secondary-color: #a3a3a3;
+            --accent-color: #737373;
+            --bg-dark: #000000;
+            --bg-darker: #0a0a0a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-bg-hover: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a3a3a3;
+            --text-muted: #737373;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -14,8 +28,8 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #333;
+            background: var(--bg-dark);
+            color: var(--text-primary);
             min-height: 100vh;
             padding: 20px;
         }
@@ -26,22 +40,25 @@
         }
 
         header {
-            background: white;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             padding: 30px;
             border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
             margin-bottom: 30px;
             text-align: center;
         }
 
         h1 {
-            color: #667eea;
+            color: var(--primary-color);
             font-size: 2.5em;
             margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(229, 229, 229, 0.3);
         }
 
         .subtitle {
-            color: #666;
+            color: var(--text-secondary);
             font-size: 1.1em;
         }
 
@@ -53,28 +70,32 @@
         }
 
         .stat-card {
-            background: white;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             padding: 25px;
             border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
             text-align: center;
-            transition: transform 0.3s ease;
+            transition: all 0.3s ease;
         }
 
         .stat-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            background: var(--glass-bg-hover);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
         }
 
         .stat-value {
             font-size: 2.5em;
             font-weight: bold;
-            color: #667eea;
+            color: var(--primary-color);
             margin: 10px 0;
+            text-shadow: 0 2px 10px rgba(229, 229, 229, 0.3);
         }
 
         .stat-label {
-            color: #666;
+            color: var(--text-secondary);
             font-size: 1.1em;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -93,10 +114,12 @@
         }
 
         .chart-container {
-            background: white;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             padding: 25px;
             border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
 
         .chart-container.full-width {
@@ -105,7 +128,7 @@
 
         .chart-title {
             font-size: 1.5em;
-            color: #667eea;
+            color: var(--primary-color);
             margin-bottom: 20px;
             text-align: center;
             font-weight: 600;
@@ -123,25 +146,29 @@
         .loading {
             text-align: center;
             padding: 40px;
-            color: white;
+            color: var(--text-primary);
             font-size: 1.5em;
         }
 
         .error {
-            background: #ff4444;
-            color: white;
+            background: rgba(255, 68, 68, 0.2);
+            border: 1px solid rgba(255, 68, 68, 0.4);
+            color: #ff8888;
             padding: 20px;
             border-radius: 10px;
             margin: 20px 0;
             text-align: center;
+            backdrop-filter: blur(10px);
         }
 
         .filters {
-            background: white;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             padding: 20px;
             border-radius: 15px;
             margin-bottom: 30px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
 
         .filter-group {
@@ -153,16 +180,27 @@
 
         .filter-group label {
             font-weight: 600;
-            color: #667eea;
+            color: var(--primary-color);
         }
 
         .filter-group select {
             padding: 10px 15px;
-            border: 2px solid #667eea;
+            border: 2px solid var(--glass-border);
+            background: var(--bg-darker);
+            color: var(--text-primary);
             border-radius: 8px;
             font-size: 1em;
             cursor: pointer;
-            background: white;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .filter-group select option {
+            background: var(--bg-darker);
+            color: var(--text-primary);
         }
 
         .nav-links {
@@ -171,18 +209,22 @@
         }
 
         .nav-links a {
-            color: white;
+            color: var(--text-primary);
             text-decoration: none;
             padding: 12px 25px;
-            background: rgba(255,255,255,0.2);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
             border-radius: 8px;
             margin: 0 10px;
             display: inline-block;
-            transition: background 0.3s ease;
+            transition: all 0.3s ease;
         }
 
         .nav-links a:hover {
-            background: rgba(255,255,255,0.3);
+            background: var(--glass-bg-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         }
 
         .legend-custom {
@@ -192,13 +234,14 @@
             gap: 15px;
             margin-top: 15px;
             padding-top: 15px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--glass-border);
         }
 
         .legend-item {
             display: flex;
             align-items: center;
             gap: 8px;
+            color: var(--text-secondary);
         }
 
         .legend-color {
@@ -241,7 +284,7 @@
                     <option value="">All Zones</option>
                 </select>
 
-                <button onclick="loadAllData()" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                <button onclick="loadAllData()" style="padding: 10px 20px; background: var(--primary-color); color: var(--bg-dark); border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;">
                     Refresh Data
                 </button>
             </div>
@@ -402,19 +445,31 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:8000/api';
+    // Use relative API base to avoid cross-origin/preflight issues when the UI and API are served from same origin
+    const API_BASE = '/api';
         let charts = {};
         let rawData = {};
 
-        // Color palette
+        // Color palette - Updated for black theme with vibrant chart colors
         const colors = {
-            primary: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b', '#fa709a', '#fee140', '#30cfd0'],
-            secondary: ['#667eea', '#764ba2', '#f093fb', '#4facfe'],
-            success: '#43e97b',
-            danger: '#fa709a',
-            warning: '#fee140',
-            info: '#4facfe'
+            // Expanded palette for clearer list separation
+            primary: ['#00d4ff', '#0084ff', '#0066cc', '#004b99', '#6c5ce7', '#a29bfe', '#8e44ad', '#5e35b1', '#00b894', '#00cec9', '#00a896', '#fdcb6e', '#f6c85f', '#e17055', '#ff7675', '#d63031'],
+            secondary: ['#74b9ff', '#a29bfe', '#fd79a8', '#fdcb6e', '#00cec9', '#ffeaa7'],
+            // longer gradient arrays for pies and bars
+            gradient1: ['rgba(0,212,255,0.9)', 'rgba(0,132,255,0.85)', 'rgba(108,92,231,0.85)', 'rgba(128,90,213,0.8)', 'rgba(0,200,83,0.8)'],
+            gradient2: ['rgba(0,184,148,0.9)', 'rgba(0,206,201,0.85)', 'rgba(253,203,110,0.85)', 'rgba(241,196,15,0.8)', 'rgba(230,126,34,0.8)'],
+            success: '#00b894',
+            danger: '#ff7675',
+            warning: '#fdcb6e',
+            info: '#74b9ff'
         };
+
+        // Configure Chart.js defaults for dark theme
+        Chart.defaults.color = '#a3a3a3';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+        Chart.defaults.plugins.legend.labels.color = '#a3a3a3';
+        Chart.defaults.scale.grid.color = 'rgba(255, 255, 255, 0.1)';
+        Chart.defaults.scale.ticks.color = '#a3a3a3';
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
@@ -427,30 +482,52 @@
                 document.getElementById('error').style.display = 'none';
                 document.getElementById('content').style.display = 'none';
 
-                // Fetch all data
-                const [votes, results, elections, zones, candidates, lists, centers, parties, audits, voters] = await Promise.all([
-                    fetchData('vote'),
-                    fetchData('results'),
-                    fetchData('election'),
-                    fetchData('electoral_zone'),
-                    fetchData('candidate'),
-                    fetchData('list'),
-                    fetchData('polling_center'),
-                    fetchData('party'),
-                    fetchData('result_audits'),
-                    fetchData('voter')
-                ]);
+                // Fetch all data from the new statistics endpoint
+                const response = await fetch(`${API_BASE}/v1/statistics`);
+                if (!response.ok) throw new Error('Failed to fetch statistics');
+                
+                const responseData = await response.json();
+                if (!responseData.success) {
+                    throw new Error(responseData.message || 'Failed to load statistics');
+                }
 
-                rawData = { votes, results, elections, zones, candidates, lists, centers, parties, audits, voters };
+                const stats = responseData.data;
+
+                // Map the data to the expected format
+                const votes = await fetchData('vote'); // Still need full vote data for some charts
+                const results = stats.results || [];
+                const elections = stats.elections || [];
+                const zones = stats.zones || [];
+                const candidates = await fetchData('candidate');
+                const lists = stats.lists || [];
+                const centers = await fetchData('polling_center');
+                const parties = await fetchData('party');
+                const voters = await fetchData('voter');
+                const audits = stats.auditStatus || [];
+
+                rawData = { 
+                    votes, 
+                    results, 
+                    elections, 
+                    zones, 
+                    candidates, 
+                    lists, 
+                    centers, 
+                    parties, 
+                    audits, 
+                    voters,
+                    // Add the processed statistics
+                    statistics: stats
+                };
 
                 // Populate filters
                 populateFilters(elections, zones);
 
-                // Update overview stats
-                updateOverviewStats(rawData);
+                // Update overview stats with new data structure
+                updateOverviewStatsNew(stats);
 
-                // Create all charts
-                createAllCharts(rawData);
+                // Create all charts with new data structure
+                createAllChartsNew(stats, rawData);
 
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('content').style.display = 'block';
@@ -462,6 +539,40 @@
                 document.getElementById('error').textContent = 'Error loading statistics: ' + error.message;
             }
         }
+
+        function updateOverviewStatsNew(stats) {
+            const summary = stats.summary || {};
+            const validity = stats.voteValidity || { valid_votes: 0, invalid_votes: 0, total_votes: 0 };
+            const turnout = summary.total_voters_with_demographics > 0 
+                ? ((validity.total_votes / summary.total_voters_with_demographics) * 100).toFixed(1) 
+                : 0;
+
+            document.getElementById('totalVotes').textContent = validity.total_votes.toLocaleString();
+            document.getElementById('validVotes').textContent = validity.valid_votes.toLocaleString();
+            document.getElementById('invalidVotes').textContent = validity.invalid_votes.toLocaleString();
+            document.getElementById('turnoutRate').textContent = turnout + '%';
+            document.getElementById('totalCandidates').textContent = '-';
+            document.getElementById('totalLists').textContent = summary.total_lists || 0;
+            document.getElementById('pollingCenters').textContent = '-';
+            document.getElementById('electoralZones').textContent = summary.total_zones || 0;
+        }
+
+        function createAllChartsNew(stats, rawData) {
+            // Use the new statistics data structure
+            createResultsByListChart(stats.results, stats.lists);
+            createVoteDistributionChartNew(stats.votesByList, stats.lists);
+            createResultsByZoneChart(stats.results, stats.zones);
+            createVoterAgeChartNew(stats.demographics?.age || {});
+            createVoterGenderChartNew(stats.demographics?.gender || {});
+            createVoteMethodChart(rawData.votes); // Still using raw votes
+            createReligiousDistChartNew(stats.demographics?.religious || {});
+            createSeatsWonChart(stats.results, stats.lists);
+            createPartyPerformanceChartNew(stats.partyPerformance || []);
+            createVoteValidityChartNew(stats.voteValidity || {});
+            createPreferentialVotingChartNew(stats.preferentialVoting || {});
+            createAuditStatusChartNew(stats.auditStatus || []);
+        }
+
 
         async function fetchData(endpoint) {
             const response = await fetch(`${API_BASE}/${endpoint}?limit=10000`);
@@ -536,14 +647,26 @@
         function createResultsByListChart(results, lists) {
             const ctx = document.getElementById('resultsByListChart');
             
-            // Aggregate votes by list
+            if (!results || results.length === 0) {
+                createEmptyChart(ctx, 'No results data available');
+                return;
+            }
+
+            // Aggregate votes by list using total_list_votes_in_zone field
             const votesByList = {};
             results.forEach(result => {
-                if (!votesByList[result.list_id]) {
-                    votesByList[result.list_id] = 0;
+                if (result.list_id && result.total_list_votes_in_zone) {
+                    if (!votesByList[result.list_id]) {
+                        votesByList[result.list_id] = 0;
+                    }
+                    votesByList[result.list_id] += result.total_list_votes_in_zone;
                 }
-                votesByList[result.list_id] += result.total_votes || 0;
             });
+
+            if (Object.keys(votesByList).length === 0) {
+                createEmptyChart(ctx, 'No vote data by list');
+                return;
+            }
 
             const sortedLists = Object.entries(votesByList)
                 .sort((a, b) => b[1] - a[1])
@@ -551,7 +674,6 @@
 
             const labels = sortedLists.map(([listId]) => {
                 const list = lists.find(l => l.list_id === listId);
-                // List uses 'name' field
                 return list?.name || `List ${listId.substring(0, 8)}`;
             });
 
@@ -565,8 +687,10 @@
                     datasets: [{
                         label: 'Total Votes',
                         data: data,
-                        backgroundColor: colors.primary,
-                        borderRadius: 8
+                        backgroundColor: colors.gradient1,
+                        borderRadius: 8,
+                        borderWidth: 2,
+                        borderColor: 'rgba(255, 255, 255, 0.1)'
                     }]
                 },
                 options: {
@@ -575,6 +699,9 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            borderColor: colors.primary[0],
+                            borderWidth: 1,
                             callbacks: {
                                 label: (context) => `Votes: ${context.parsed.y.toLocaleString()}`
                             }
@@ -638,18 +765,26 @@
         function createResultsByZoneChart(results, zones) {
             const ctx = document.getElementById('resultsByZoneChart');
             
+            if (!results || results.length === 0) {
+                createEmptyChart(ctx, 'resultsByZoneChart');
+                return;
+            }
+
             const votesByZone = {};
             results.forEach(result => {
-                if (!votesByZone[result.electoral_zone_id]) {
-                    votesByZone[result.electoral_zone_id] = 0;
+                // Use zone_id not electoral_zone_id
+                const zoneId = result.zone_id;
+                if (!votesByZone[zoneId]) {
+                    votesByZone[zoneId] = 0;
                 }
-                votesByZone[result.electoral_zone_id] += result.total_votes || 0;
+                // Use total_list_votes_in_zone field
+                votesByZone[zoneId] += result.total_list_votes_in_zone || 0;
             });
 
             const labels = Object.keys(votesByZone).map(zoneId => {
-                const zone = zones.find(z => z.zone_id === zoneId);
+                const zone = zones.find(z => String(z.zone_id) === String(zoneId));
                 // Electoral zone uses 'name_en' field
-                return zone?.name_en || zone?.name_ar || `Zone ${zoneId.substring(0, 8)}`;
+                return zone?.name_en || zone?.name_ar || `Zone ${zoneId}`;
             });
 
             const data = Object.values(votesByZone);
@@ -688,6 +823,11 @@
         function createVoterAgeChart(votes) {
             const ctx = document.getElementById('voterAgeChart');
             
+            if (!votes || votes.length === 0) {
+                createEmptyChart(ctx, 'No voter data available');
+                return;
+            }
+
             const ageGroups = {
                 '18-25': 0,
                 '26-35': 0,
@@ -698,7 +838,9 @@
             };
 
             votes.forEach(vote => {
-                const age = vote.voter_age_at_vote;
+                const age = vote.voter_age_at_vote || vote.voter_age;
+                if (!age) return;
+                
                 if (age >= 18 && age <= 25) ageGroups['18-25']++;
                 else if (age >= 26 && age <= 35) ageGroups['26-35']++;
                 else if (age >= 36 && age <= 45) ageGroups['36-45']++;
@@ -715,15 +857,22 @@
                     datasets: [{
                         label: 'Voters',
                         data: Object.values(ageGroups),
-                        backgroundColor: colors.primary[0],
-                        borderRadius: 8
+                        backgroundColor: colors.gradient2,
+                        borderRadius: 8,
+                        borderWidth: 2,
+                        borderColor: 'rgba(255, 255, 255, 0.1)'
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false }
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            borderColor: colors.primary[4],
+                            borderWidth: 1
+                        }
                     },
                     scales: {
                         y: { beginAtZero: true }
@@ -735,22 +884,41 @@
         function createVoterGenderChart(votes) {
             const ctx = document.getElementById('voterGenderChart');
             
-            const genderCount = { M: 0, F: 0 };
+            if (!votes || votes.length === 0) {
+                createEmptyChart(ctx, 'No voter data available');
+                return;
+            }
+
+            const genderCount = { M: 0, F: 0, Other: 0 };
             votes.forEach(vote => {
-                if (vote.voter_gender === 'M') genderCount.M++;
-                else if (vote.voter_gender === 'F') genderCount.F++;
+                const gender = vote.voter_gender;
+                if (gender === 'M' || gender === 'Male') genderCount.M++;
+                else if (gender === 'F' || gender === 'Female') genderCount.F++;
+                else if (gender) genderCount.Other++;
             });
+
+            const totalWithGender = genderCount.M + genderCount.F + genderCount.Other;
+            if (totalWithGender === 0) {
+                createEmptyChart(ctx, 'No gender data available');
+                return;
+            }
+
+            const labels = [];
+            const data = [];
+            if (genderCount.M > 0) { labels.push('Male'); data.push(genderCount.M); }
+            if (genderCount.F > 0) { labels.push('Female'); data.push(genderCount.F); }
+            if (genderCount.Other > 0) { labels.push('Other'); data.push(genderCount.Other); }
 
             destroyChart('voterGenderChart');
             charts.voterGender = new Chart(ctx, {
                 type: 'pie',
                 data: {
-                    labels: ['Male', 'Female'],
+                    labels: labels,
                     datasets: [{
-                        data: [genderCount.M, genderCount.F],
-                        backgroundColor: [colors.primary[0], colors.primary[2]],
-                        borderWidth: 2,
-                        borderColor: '#fff'
+                        data: data,
+                        backgroundColor: [colors.primary[0], colors.primary[2], colors.primary[6]],
+                        borderWidth: 3,
+                        borderColor: 'rgba(0, 0, 0, 0.8)'
                     }]
                 },
                 options: {
@@ -758,7 +926,16 @@
                     maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'bottom'
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            borderColor: colors.primary[0],
+                            borderWidth: 1
                         }
                     }
                 }
@@ -768,11 +945,21 @@
         function createVoteMethodChart(votes) {
             const ctx = document.getElementById('voteMethodChart');
             
+            if (!votes || votes.length === 0) {
+                createEmptyChart(ctx, 'No vote data available');
+                return;
+            }
+
             const methods = {};
             votes.forEach(vote => {
-                const method = vote.method || 'Unknown';
+                const method = vote.method || vote.vote_method || 'Standard';
                 methods[method] = (methods[method] || 0) + 1;
             });
+
+            if (Object.keys(methods).length === 0) {
+                createEmptyChart(ctx, 'No vote method data');
+                return;
+            }
 
             destroyChart('voteMethodChart');
             charts.voteMethod = new Chart(ctx, {
@@ -782,8 +969,8 @@
                     datasets: [{
                         data: Object.values(methods),
                         backgroundColor: colors.primary.slice(0, Object.keys(methods).length),
-                        borderWidth: 2,
-                        borderColor: '#fff'
+                        borderWidth: 3,
+                        borderColor: 'rgba(0, 0, 0, 0.8)'
                     }]
                 },
                 options: {
@@ -791,7 +978,16 @@
                     maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'bottom'
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            borderColor: colors.primary[1],
+                            borderWidth: 1
                         }
                     }
                 }
@@ -925,65 +1121,61 @@
         function createVoteValidityChart(votes, zones) {
             const ctx = document.getElementById('voteValidityChart');
             
-            const validityByZone = {};
+            if (!votes || votes.length === 0) {
+                createEmptyChart(ctx, 'voteValidityChart');
+                return;
+            }
+
+            // Simplified: just count total valid/invalid votes without zone grouping
+            // since vote table doesn't directly reference zone_id
+            const validity = { valid: 0, invalid: 0 };
             
             votes.forEach(vote => {
-                // Votes don't have electoral_zone_id directly, skip grouping by zone
-                // Or if they do have zone info through batch, we'd need to join
-                const zoneId = vote.zone_id || vote.electoral_zone_id || 'Unknown';
-                if (!validityByZone[zoneId]) {
-                    validityByZone[zoneId] = { valid: 0, invalid: 0 };
-                }
-                if (vote.is_valid) {
-                    validityByZone[zoneId].valid++;
+                if (vote.is_valid === 1 || vote.is_valid === true) {
+                    validity.valid++;
                 } else {
-                    validityByZone[zoneId].invalid++;
+                    validity.invalid++;
                 }
-            });
-
-            const sortedZones = Object.entries(validityByZone)
-                .sort((a, b) => (b[1].valid + b[1].invalid) - (a[1].valid + a[1].invalid))
-                .slice(0, 10);
-
-            const labels = sortedZones.map(([zoneId]) => {
-                const zone = zones.find(z => z.zone_id === zoneId);
-                // Electoral zone uses 'name_en' field
-                return zone?.name_en || zone?.name_ar || (zoneId !== 'Unknown' ? `Zone ${zoneId.substring(0, 8)}` : 'Unknown Zone');
             });
 
             destroyChart('voteValidityChart');
             charts.voteValidity = new Chart(ctx, {
-                type: 'bar',
+                type: 'doughnut',
                 data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Valid Votes',
-                            data: sortedZones.map(([, data]) => data.valid),
-                            backgroundColor: colors.success,
-                            borderRadius: 8
-                        },
-                        {
-                            label: 'Invalid Votes',
-                            data: sortedZones.map(([, data]) => data.invalid),
-                            backgroundColor: colors.danger,
-                            borderRadius: 8
-                        }
-                    ]
+                    labels: ['Valid Votes', 'Invalid Votes'],
+                    datasets: [{
+                        data: [validity.valid, validity.invalid],
+                        backgroundColor: [colors.success, colors.danger],
+                        borderWidth: 2,
+                        borderColor: '#1a1a2e'
+                    }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'top'
-                        }
-                    },
-                    scales: {
-                        x: { stacked: true },
-                        y: {
-                            stacked: true,
-                            beginAtZero: true
+                            position: 'bottom',
+                            labels: {
+                                color: '#fff',
+                                padding: 15,
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            callbacks: {
+                                label: (context) => {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = validity.valid + validity.invalid;
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${value.toLocaleString()} (${percentage}%)`;
+                                }
+                            }
                         }
                     }
                 }
@@ -1078,6 +1270,379 @@
                 charts[chartKey].destroy();
             }
         }
+
+        function createEmptyChart(ctx, message) {
+            const chartId = ctx.id;
+            const chartKey = chartId.replace('Chart', '');
+            destroyChart(chartId);
+            
+            charts[chartKey] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['No Data'],
+                    datasets: [{
+                        label: message,
+                        data: [0],
+                        backgroundColor: 'rgba(163, 163, 163, 0.3)',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    scales: {
+                        y: { display: false }
+                    }
+                }
+            });
+        }
+
+        // New chart functions using the statistics endpoint data
+
+        function createVoteDistributionChartNew(votesByList, lists) {
+            const ctx = document.getElementById('voteDistributionChart');
+            
+            if (!votesByList || votesByList.length === 0) {
+                createEmptyChart(ctx, 'No vote distribution data');
+                return;
+            }
+
+            const labels = votesByList.map(item => {
+                const list = lists.find(l => l.list_id === item.list_id);
+                return list?.name || `List ${list?.list_no || 'Unknown'}`;
+            });
+
+            const data = votesByList.map(item => item.vote_count || 0);
+
+            destroyChart('voteDistributionChart');
+            charts.voteDistribution = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.gradient1,
+                        borderWidth: 2,
+                        borderColor: '#1a1a2e'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#fff', padding: 10, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createVoterAgeChartNew(ageDistribution) {
+            const ctx = document.getElementById('voterAgeChart');
+            
+            const labels = Object.keys(ageDistribution);
+            const data = Object.values(ageDistribution);
+
+            if (data.every(v => v === 0)) {
+                createEmptyChart(ctx, 'No age data available');
+                return;
+            }
+
+            destroyChart('voterAgeChart');
+            charts.voterAge = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Voters by Age Group',
+                        data: data,
+                        backgroundColor: colors.gradient1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function createVoterGenderChartNew(genderDistribution) {
+            const ctx = document.getElementById('voterGenderChart');
+            
+            const labels = Object.keys(genderDistribution);
+            const data = Object.values(genderDistribution);
+
+            if (data.every(v => v === 0)) {
+                createEmptyChart(ctx, 'No gender data available');
+                return;
+            }
+
+            destroyChart('voterGenderChart');
+            charts.voterGender = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [colors.primary[0], colors.primary[1], colors.primary[2]],
+                        borderWidth: 2,
+                        borderColor: '#1a1a2e'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#fff', padding: 15 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createReligiousDistChartNew(religiousDistribution) {
+            const ctx = document.getElementById('religiousDistChart');
+            
+            const labels = Object.keys(religiousDistribution);
+            const data = Object.values(religiousDistribution);
+
+            if (labels.length === 0 || data.every(v => v === 0)) {
+                createEmptyChart(ctx, 'No religious data available');
+                return;
+            }
+
+            destroyChart('religiousDistChart');
+            charts.religious = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Voters by Religious Community',
+                        data: data,
+                        backgroundColor: colors.gradient2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function createPartyPerformanceChartNew(partyPerformance) {
+            const ctx = document.getElementById('partyPerformanceChart');
+            
+            if (!partyPerformance || partyPerformance.length === 0) {
+                createEmptyChart(ctx, 'No party performance data');
+                return;
+            }
+
+            const labels = partyPerformance.map(p => p.name || `List ${p.list_no || '?'}`);
+            const votes = partyPerformance.map(p => p.total_votes || 0);
+            const seats = partyPerformance.map(p => p.seats_won || 0);
+
+            destroyChart('partyPerformanceChart');
+            charts.partyPerformance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Total Votes',
+                            data: votes,
+                            backgroundColor: colors.primary[0],
+                            borderRadius: 8,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Seats Won',
+                            data: seats,
+                            backgroundColor: colors.warning,
+                            borderRadius: 8,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#fff' } }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            beginAtZero: true,
+                            title: { display: true, text: 'Votes', color: '#fff' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            beginAtZero: true,
+                            title: { display: true, text: 'Seats', color: '#fff' },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createVoteValidityChartNew(voteValidity) {
+            const ctx = document.getElementById('voteValidityChart');
+            
+            const validVotes = voteValidity.valid_votes || 0;
+            const invalidVotes = voteValidity.invalid_votes || 0;
+
+            if (validVotes === 0 && invalidVotes === 0) {
+                createEmptyChart(ctx, 'No vote validity data');
+                return;
+            }
+
+            destroyChart('voteValidityChart');
+            charts.voteValidity = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Valid Votes', 'Invalid Votes'],
+                    datasets: [{
+                        data: [validVotes, invalidVotes],
+                        backgroundColor: [colors.success, colors.danger],
+                        borderWidth: 2,
+                        borderColor: '#1a1a2e'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#fff', padding: 15, font: { size: 12 } }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            callbacks: {
+                                label: (context) => {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = validVotes + invalidVotes;
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${value.toLocaleString()} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createPreferentialVotingChartNew(preferentialVoting) {
+            const ctx = document.getElementById('preferentialVotingChart');
+            
+            const withPref = preferentialVoting.with_preference || 0;
+            const withoutPref = preferentialVoting.without_preference || 0;
+
+            if (withPref === 0 && withoutPref === 0) {
+                createEmptyChart(ctx, 'No preferential voting data');
+                return;
+            }
+
+            destroyChart('preferentialVotingChart');
+            charts.preferentialVoting = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['With Preferential Vote', 'Without Preferential Vote'],
+                    datasets: [{
+                        data: [withPref, withoutPref],
+                        backgroundColor: [colors.primary[0], colors.primary[2]],
+                        borderWidth: 2,
+                        borderColor: '#1a1a2e'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#fff', padding: 15 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createAuditStatusChartNew(auditStatus) {
+            const ctx = document.getElementById('auditStatusChart');
+            
+            if (!auditStatus || auditStatus.length === 0) {
+                createEmptyChart(ctx, 'No audit data available');
+                return;
+            }
+
+            const labels = auditStatus.map(a => (a.status || 'Unknown').replace('_', ' ').toUpperCase());
+            const data = auditStatus.map(a => a.count || 0);
+
+            const statusColors = {
+                'PASSED': colors.success,
+                'IN PROGRESS': colors.warning,
+                'PENDING': colors.info,
+                'FAILED': colors.danger
+            };
+
+            const bgColors = labels.map(label => statusColors[label] || colors.info);
+
+            destroyChart('auditStatusChart');
+            charts.auditStatus = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderWidth: 2,
+                        borderColor: '#1a1a2e'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#fff', padding: 15, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
     </script>
+
 </body>
 </html>

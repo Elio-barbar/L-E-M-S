@@ -12,6 +12,34 @@ class PollingCenter extends Model
     protected $primaryKey = 'center_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
-    protected $fillable = ['center_id','code','name','address','district_id','governorate_id'];
+    protected $fillable = [
+        'center_id',
+        'district_id',
+        'code',
+        'name',
+        'address',
+        'geo_lat',
+        'geo_lng',
+        'type',
+        'capacity',
+        'contact_phone'
+    ];
+
+    protected $casts = [
+        'geo_lat' => 'decimal:6',
+        'geo_lng' => 'decimal:6',
+        'capacity' => 'integer'
+    ];
+
+    public function district()
+    {
+        return $this->belongsTo(District::class, 'district_id', 'district_id');
+    }
+
+    public function pollingStations()
+    {
+        return $this->hasMany(PollingStation::class, 'center_id', 'center_id');
+    }
 }

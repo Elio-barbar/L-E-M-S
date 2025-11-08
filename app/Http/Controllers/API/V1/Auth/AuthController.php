@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use OpenApi\Attributes as OA;
 
@@ -62,22 +64,55 @@ class AuthController extends Controller
     public function register(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'name' => 'required|string|max:150',
-            'email' => 'required|email|unique:users,email',
+            'first_name' => 'required|string|max:150',
+            'last_name' => 'required|string|max:150',
+            'email' => 'required|email|unique:user,email',
             'password' => 'required|string|min:8|confirmed',
+            'phone_number' => 'nullable|string|max:20',
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
+        // Generate UUID for user_id
+        $userId = Str::uuid()->toString();
+
+        // Insert into custom user table
+        DB::table('user')->insert([
+            'user_id' => $userId,
+            'username' => $data['email'], // Use email as username
+            'password_hash' => Hash::make($data['password']),
+            'first_name_en' => $data['first_name'],
+            'middle_name_en' => null,
+            'last_name_en' => $data['last_name'],
             'email' => $data['email'],
-            'password' => Hash::make($data['password']),
+            'phone' => $data['phone_number'] ?? null,
+            'status' => 'Active',
         ]);
 
-        $user->assignRole('Voter');
+        // Assign VOTER role (code: VOTER)
+        $voterRole = DB::table('role')->where('code', 'VOTER')->first();
+        if ($voterRole) {
+            DB::table('role_assignment')->insert([
+                'role_asg_id' => Str::uuid()->toString(),
+                'user_id' => $userId,
+                'role_id' => $voterRole->role_id,
+                'start_ts' => now(),
+                'end_ts' => null,
+            ]);
+        }
 
+        // Get the created user for token generation
+        $user = User::where('user_id', $userId)->first();
         $token = $user->createToken('auth-token')->plainTextToken;
 
-        return response()->json(['success' => true, 'token' => $token, 'data' => $user], 201);
+        return response()->json([
+            'success' => true, 
+            'token' => $token, 
+            'data' => [
+                'user_id' => $userId,
+                'email' => $data['email'],
+                'name' => $data['first_name'] . ' ' . $data['last_name'],
+                'status' => 'Active'
+            ]
+        ], 201);
     }
 
     #[OA\Post(
@@ -131,7 +166,8 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        if (!$user || !Hash::check($data['password'], $user->password)) {
+        // The project stores password hashes in `password_hash` column on the custom `user` table
+        if (!$user || !Hash::check($data['password'], $user->password_hash)) {
             throw ValidationException::withMessages(['email' => ['The provided credentials are incorrect.']]);
         }
 
@@ -139,10 +175,8 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => 'User not active'], 403);
         }
 
-        $user->updateLastLogin($request->ip());
-
-        $abilities = $user->getAllPermissionsAttribute() ? $user->getAllPermissionsAttribute()->toArray() : [];
-        $token = $user->createToken('auth-token', $abilities)->plainTextToken;
+        // Create token (no abilities needed for basic auth)
+        $token = $user->createToken('auth-token')->plainTextToken;
 
         return response()->json(['success' => true, 'token' => $token, 'data' => $user]);
     }
@@ -198,7 +232,10 @@ class AuthController extends Controller
     )]
     public function me(Request $request): JsonResponse
     {
-        return response()->json(['success' => true, 'data' => $request->user()->load('roles','permissions')]);
+        $user = $request->user();
+        $user->load('roles'); // Load custom roles relationship
+        
+        return response()->json(['success' => true, 'data' => $user]);
     }
 
     #[OA\Post(

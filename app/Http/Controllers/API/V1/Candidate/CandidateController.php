@@ -47,7 +47,7 @@ class CandidateController extends Controller
                                     new OA\Property(property: 'id', type: 'string', format: 'uuid'),
                                     new OA\Property(property: 'full_name_en', type: 'string', example: 'Jane Smith'),
                                     new OA\Property(property: 'full_name_ar', type: 'string', example: 'جين سميث'),
-                                    new OA\Property(property: 'status', type: 'string', enum: ['Pending', 'Approved', 'Rejected', 'Withdrawn'], example: 'Approved'),
+                                    new OA\Property(property: 'status', type: 'string', enum: ['Approved', 'Rejected', 'Withdrawn'], example: 'Approved'),
                                     new OA\Property(property: 'contact_email', type: 'string', format: 'email'),
                                     new OA\Property(property: 'phone', type: 'string'),
                                     new OA\Property(property: 'religion_community', type: 'string', example: 'Sunni'),
@@ -130,17 +130,24 @@ class CandidateController extends Controller
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                required: ['full_name_en', 'full_name_ar', 'date_of_birth', 'religion_community', 'status'],
+                required: ['national_id', 'first_name_en', 'last_name_en', 'status'],
                 properties: [
-                    new OA\Property(property: 'full_name_en', type: 'string', maxLength: 255, example: 'Jane Smith'),
-                    new OA\Property(property: 'full_name_ar', type: 'string', maxLength: 255, example: 'جين سميث'),
-                    new OA\Property(property: 'date_of_birth', type: 'string', format: 'date', example: '1985-03-20'),
-                    new OA\Property(property: 'contact_email', type: 'string', format: 'email', example: 'jane.smith@example.com'),
-                    new OA\Property(property: 'phone', type: 'string', maxLength: 20, example: '+9611234567'),
-                    new OA\Property(property: 'religion_community', type: 'string', example: 'Sunni'),
-                    new OA\Property(property: 'status', type: 'string', enum: ['Pending', 'Approved', 'Rejected', 'Withdrawn'], example: 'Pending'),
-                    new OA\Property(property: 'biography', type: 'string', example: 'Experienced politician with background in law'),
-                    new OA\Property(property: 'education', type: 'string', example: 'Law Degree from Lebanese University')
+                    new OA\Property(property: 'national_id', type: 'string', maxLength: 50, example: 'LB19850320123'),
+                    new OA\Property(property: 'first_name_ar', type: 'string', maxLength: 50, example: 'جين'),
+                    new OA\Property(property: 'middle_name_ar', type: 'string', maxLength: 50, example: 'ماري'),
+                    new OA\Property(property: 'last_name_ar', type: 'string', maxLength: 50, example: 'سميث'),
+                    new OA\Property(property: 'first_name_en', type: 'string', maxLength: 50, example: 'Jane'),
+                    new OA\Property(property: 'middle_name_en', type: 'string', maxLength: 50, example: 'Marie'),
+                    new OA\Property(property: 'last_name_en', type: 'string', maxLength: 50, example: 'Smith'),
+                    new OA\Property(property: 'dob', type: 'string', format: 'date', example: '1985-03-20'),
+                    new OA\Property(property: 'gender', type: 'string', enum: ['M', 'F', 'Other'], example: 'F'),
+                    new OA\Property(property: 'religion_community', type: 'string', maxLength: 60, example: 'Sunni'),
+                    new OA\Property(property: 'photo_url', type: 'string', format: 'url', maxLength: 250, example: 'https://example.com/photo.jpg'),
+                    new OA\Property(property: 'education', type: 'string', maxLength: 200, example: 'Law Degree from Lebanese University'),
+                    new OA\Property(property: 'contact_email', type: 'string', format: 'email', maxLength: 150, example: 'jane.smith@example.com'),
+                    new OA\Property(property: 'phone', type: 'string', maxLength: 30, example: '+9611234567'),
+                    new OA\Property(property: 'website', type: 'string', format: 'url', maxLength: 200, example: 'https://janesmith.com'),
+                    new OA\Property(property: 'status', type: 'string', enum: ['Approved', 'Rejected', 'Withdrawn'], example: 'Approved')
                 ]
             )
         ),
@@ -199,14 +206,20 @@ class CandidateController extends Controller
             required: true,
             content: new OA\JsonContent(
                 properties: [
-                    new OA\Property(property: 'full_name_en', type: 'string', maxLength: 255),
-                    new OA\Property(property: 'full_name_ar', type: 'string', maxLength: 255),
-                    new OA\Property(property: 'contact_email', type: 'string', format: 'email'),
-                    new OA\Property(property: 'phone', type: 'string', maxLength: 20),
-                    new OA\Property(property: 'religion_community', type: 'string'),
-                    new OA\Property(property: 'status', type: 'string', enum: ['Pending', 'Approved', 'Rejected', 'Withdrawn']),
-                    new OA\Property(property: 'biography', type: 'string'),
-                    new OA\Property(property: 'education', type: 'string')
+                    new OA\Property(property: 'first_name_ar', type: 'string', maxLength: 50),
+                    new OA\Property(property: 'middle_name_ar', type: 'string', maxLength: 50),
+                    new OA\Property(property: 'last_name_ar', type: 'string', maxLength: 50),
+                    new OA\Property(property: 'first_name_en', type: 'string', maxLength: 50),
+                    new OA\Property(property: 'middle_name_en', type: 'string', maxLength: 50),
+                    new OA\Property(property: 'last_name_en', type: 'string', maxLength: 50),
+                    new OA\Property(property: 'gender', type: 'string', enum: ['M', 'F', 'Other']),
+                    new OA\Property(property: 'religion_community', type: 'string', maxLength: 60),
+                    new OA\Property(property: 'photo_url', type: 'string', format: 'url', maxLength: 250),
+                    new OA\Property(property: 'education', type: 'string', maxLength: 200),
+                    new OA\Property(property: 'contact_email', type: 'string', format: 'email', maxLength: 150),
+                    new OA\Property(property: 'phone', type: 'string', maxLength: 30),
+                    new OA\Property(property: 'website', type: 'string', format: 'url', maxLength: 200),
+                    new OA\Property(property: 'status', type: 'string', enum: ['Approved', 'Rejected', 'Withdrawn'])
                 ]
             )
         ),

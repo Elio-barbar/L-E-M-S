@@ -502,7 +502,7 @@ class ComplaintController extends Controller
         }
 
         $totalCount = $query->count();
-        $resolvedCount = (clone $query)->whereIn('status', ['resolved', 'dismissed'])->count();
+        $resolvedCount = (clone $query)->whereIn('status', ['Resolved', 'Escalated'])->count();
         
         $stats = [
             'total_complaints' => $totalCount,
@@ -510,9 +510,10 @@ class ComplaintController extends Controller
                 ->groupBy('status')
                 ->pluck('count', 'status')
                 ->toArray(),
-            'by_type' => (clone $query)->selectRaw('complaint_type, COUNT(*) as count')
-                ->groupBy('complaint_type')
-                ->pluck('count', 'complaint_type')
+            // Fixed: Use 'category' instead of removed 'complaint_type' field
+            'by_category' => (clone $query)->selectRaw('category, COUNT(*) as count')
+                ->groupBy('category')
+                ->pluck('count', 'category')
                 ->toArray(),
             'resolution_rate' => $totalCount > 0 ? round(($resolvedCount / $totalCount) * 100, 2) : 0,
             'average_resolution_time' => null, // Would require created_at/resolved_at tracking

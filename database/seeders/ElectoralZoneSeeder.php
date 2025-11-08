@@ -52,8 +52,6 @@ class ElectoralZoneSeeder extends Seeder
                 'code' => $zone['code'],
                 'seats_total' => $zone['seats_total'],
                 'diaspora_allowed' => false,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         }
 

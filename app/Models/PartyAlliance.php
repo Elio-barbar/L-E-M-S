@@ -10,6 +10,7 @@ class PartyAlliance extends Model
     protected $primaryKey = 'party_alliance_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = ['party_alliance_id','alliance_id','party_id','role','start_on','end_on'];
 

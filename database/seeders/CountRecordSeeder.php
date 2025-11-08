@@ -65,17 +65,39 @@ class CountRecordSeeder extends Seeder
                 }
             }
 
+            $countId = (string) Str::uuid();
+            
+            // UPDATED: Create count_record without JSON fields (they were normalized to separate tables)
             DB::table('count_record')->insert([
-                'count_id' => (string) Str::uuid(),
+                'count_id' => $countId,
                 'batch_id' => $batch->batch_id,
-                'list_votes_json' => json_encode($listVotes),
-                'candidate_pref_votes_json' => json_encode($candidatePrefs),
-                'invalid_count' => $invalidCount,
+                'counted_by_staff_id' => null, // Could link to actual staff if needed
+                'count_ts' => now(),
+                'count_date' => now()->toDateString(),
                 'remarks' => 'Standard counting procedure followed. No irregularities observed.',
                 'signed_protocol_url' => 'https://lems-storage.lb/protocols/' . $batch->batch_id . '.pdf',
+                'status' => 'final',
             ]);
+            
+            // Insert list totals into normalized table
+            foreach ($listVotes as $listId => $voteCount) {
+                DB::table('count_list_total')->insert([
+                    'count_id' => $countId,
+                    'list_id' => $listId,
+                    'vote_count' => $voteCount,
+                ]);
+            }
+            
+            // Insert candidate preferential totals into normalized table
+            foreach ($candidatePrefs as $candidateId => $voteCount) {
+                DB::table('count_candidate_total')->insert([
+                    'count_id' => $countId,
+                    'candidate_id' => $candidateId,
+                    'vote_count' => $voteCount,
+                ]);
+            }
         }
 
-        $this->command->info('Count records seeded successfully!');
+        $this->command->info('Count records with normalized totals seeded successfully!');
     }
 }

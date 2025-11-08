@@ -13,6 +13,7 @@ class CampaignEvent extends Model
     protected $primaryKey = 'event_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'event_id','election_id','subject_type','subject_id','name','start_ts','end_ts','venue'

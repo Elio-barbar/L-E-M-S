@@ -16,24 +16,24 @@ class Complaint extends Model
 
     protected $table = 'complaint';
     protected $primaryKey = 'complaint_id';
+    public $timestamps = false;
 
     protected $fillable = [
+        'complaint_id',
         'election_id',
-        'filed_by',
-        'polling_station_id',
-        'complaint_type',
+        'filed_by_type',
+        'filed_by_ref',
+        'station_id',
+        'filed_ts',
+        'category',
         'description',
-        'complainant_name',
-        'complainant_contact',
-        'evidence',
+        'evidence_url',
         'status',
-        'priority',
-        'filed_at',
+        'priority'
     ];
 
     protected $casts = [
-        'evidence' => 'array',
-        'filed_at' => 'datetime',
+        'filed_ts' => 'datetime'
     ];
 
     protected $appends = ['id'];
@@ -48,22 +48,17 @@ class Complaint extends Model
 
     public function election(): BelongsTo
     {
-        return $this->belongsTo(Election::class);
-    }
-
-    public function filedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'filed_by');
+        return $this->belongsTo(Election::class, 'election_id', 'election_id');
     }
 
     public function pollingStation(): BelongsTo
     {
-        return $this->belongsTo(PollingStation::class);
+        return $this->belongsTo(PollingStation::class, 'station_id', 'station_id');
     }
 
     public function adjudication(): HasOne
     {
-        return $this->hasOne(Adjudication::class);
+        return $this->hasOne(Adjudication::class, 'complaint_id', 'complaint_id');
     }
 
     /**
@@ -72,7 +67,7 @@ class Complaint extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['complaint_type', 'status', 'priority', 'description'])
+            ->logOnly(['category', 'status', 'priority', 'description'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

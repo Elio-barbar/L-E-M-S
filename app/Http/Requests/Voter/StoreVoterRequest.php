@@ -15,11 +15,21 @@ class StoreVoterRequest extends FormRequest
     {
         return [
             'national_id' => 'required|string|max:50|unique:voter,national_id',
-            'full_name_ar' => 'required|string|max:150',
-            'full_name_en' => 'nullable|string|max:150',
+            // UPDATED: Split names into first, middle, last for AR and EN
+            'first_name_ar' => 'nullable|string|max:50',
+            'middle_name_ar' => 'nullable|string|max:50',
+            'last_name_ar' => 'nullable|string|max:50',
+            'first_name_en' => 'required|string|max:50',
+            'middle_name_en' => 'nullable|string|max:50',
+            'last_name_en' => 'required|string|max:50',
             'dob' => 'nullable|date',
             'gender' => 'nullable|in:M,F,Other',
+            'religion_community' => 'nullable|string|max:60',
+            'domicile_district_id' => 'nullable|exists:district,district_id',
+            'disability' => 'nullable|boolean',
+            'preferred_lang' => 'nullable|in:ar,en,fr',
             'phone' => 'nullable|string|max:40',
+            'details' => 'nullable|string',
         ];
     }
 }

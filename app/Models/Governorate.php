@@ -12,6 +12,17 @@ class Governorate extends Model
     protected $primaryKey = 'gov_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
-    protected $fillable = ['gov_id','code','name_ar','name_en'];
+    protected $fillable = [
+        'gov_id',
+        'code',
+        'name_ar',
+        'name_en'
+    ];
+
+    public function districts()
+    {
+        return $this->hasMany(District::class, 'gov_id', 'gov_id');
+    }
 }

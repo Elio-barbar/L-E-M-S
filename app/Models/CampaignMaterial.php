@@ -13,6 +13,7 @@ class CampaignMaterial extends Model
     protected $primaryKey = 'material_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'material_id','election_id','subject_type','subject_id','type','url_or_hash','approved','approval_ts','takedown_ts'

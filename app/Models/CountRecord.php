@@ -12,55 +12,45 @@ class CountRecord extends Model
     use HasFactory, HasUuids;
 
     protected $table = 'count_record';
+    protected $primaryKey = 'count_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
-        'election_id',
-        'polling_station_id',
-        'candidate_id',
-        'list_id',
-        'vote_count',
-        'count_type',
-        'counted_by',
-        'counted_at',
-        'is_verified',
-        'verified_by',
-        'verified_at',
-        'notes',
+        'count_id',
+        'batch_id',
+        'counted_by_staff_id', // UPDATED: FK to staff table
+        'count_ts', // NEW field
+        'count_date', // NEW field
+        'remarks',
+        'signed_protocol_url',
+        'status' // NEW field
     ];
 
     protected $casts = [
-        'counted_at' => 'datetime',
-        'verified_at' => 'datetime',
-        'is_verified' => 'boolean',
+        'count_ts' => 'datetime',
+        'count_date' => 'date'
     ];
 
-    public function election(): BelongsTo
+    public function batch()
     {
-        return $this->belongsTo(Election::class);
+        return $this->belongsTo(VoteBatch::class, 'batch_id', 'batch_id');
     }
 
-    public function pollingStation(): BelongsTo
+    public function countedByStaff()
     {
-        return $this->belongsTo(PollingStation::class);
+        return $this->belongsTo(Staff::class, 'counted_by_staff_id', 'staff_id');
     }
 
-    public function candidate(): BelongsTo
+    // One-to-many relationships with normalized count tables
+    public function listTotals()
     {
-        return $this->belongsTo(Candidate::class);
+        return $this->hasMany(CountListTotal::class, 'count_id', 'count_id');
     }
 
-    public function list(): BelongsTo
+    public function candidateTotals()
     {
-        return $this->belongsTo(ListEntity::class, 'list_id');
-    }
-
-    public function countedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'counted_by');
-    }
-
-    public function verifiedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->hasMany(CountCandidateTotal::class, 'count_id', 'count_id');
     }
 }

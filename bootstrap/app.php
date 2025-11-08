@@ -12,8 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Add CORS middleware globally
-        $middleware->append(\App\Http\Middleware\Cors::class);
+        // Add CORS middleware globally - prepend to run first
+        $middleware->prepend(\App\Http\Middleware\Cors::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

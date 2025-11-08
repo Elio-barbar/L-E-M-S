@@ -12,6 +12,7 @@ class ResultHistory extends Model
     use HasFactory, HasUuids;
 
     protected $table = 'result_history';
+    public $timestamps = false;
 
     protected $fillable = [
         'result_id',

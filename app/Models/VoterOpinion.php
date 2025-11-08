@@ -14,6 +14,7 @@ class VoterOpinion extends Model
     protected $primaryKey = 'opinion_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'opinion_id', 'voter_id', 'election_id', 'subject_type', 'subject_id', 'sentiment', 'survey_date', 'notes'

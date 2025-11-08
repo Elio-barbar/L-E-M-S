@@ -15,15 +15,14 @@ class ObserverMission extends Model
 
     protected $table = 'observer_mission';
     protected $primaryKey = 'mission_id';
+    public $timestamps = false;
 
     protected $fillable = [
         'org_name',
+        'logo_url', // NEW field
         'type',
-        'contact_person',
-        'contact_email',
-        'contact_phone',
-        'accreditation_status',
         'accred_decree_no',
+        'contact_email'
     ];
 
     // Attribute aliases for better API naming

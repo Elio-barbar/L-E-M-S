@@ -6,8 +6,16 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * DISABLED: This table is commented out in the SQL schema.
+     * Not needed now, can be added later if required.
+     */
     public function up(): void
     {
+        // DISABLED - delegate_accreditation table not in current schema
+        return;
+        
+        /*
         if (Schema::hasTable('delegate_accreditation')) {
             return;
         }
@@ -24,10 +32,11 @@ return new class extends Migration
             $table->foreign('list_id')->references('list_id')->on('list')->onDelete('cascade')->onUpdate('cascade');
             $table->timestamps(0);
         });
+        */
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('delegate_accreditation');
+        // Schema::dropIfExists('delegate_accreditation');
     }
 };

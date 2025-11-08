@@ -13,12 +13,15 @@ return new class extends Migration
     {
         Schema::create('count_record', function (Blueprint $table) {
             $table->string('count_id', 36)->primary();
-            $table->string('batch_id', 36)->nullable();
-            $table->json('list_votes_json')->nullable();
-            $table->json('candidate_pref_votes_json')->nullable();
-            $table->integer('invalid_count')->default(0);
+            $table->string('batch_id', 36);
+            $table->string('counted_by_staff_id', 36)->nullable(); // NEW: FK to staff
+            $table->timestamp('count_ts')->nullable(); // NEW: counting timestamp
+            $table->date('count_date')->nullable(); // NEW: counting date
             $table->text('remarks')->nullable();
             $table->string('signed_protocol_url', 250)->nullable();
+            $table->enum('status', ['draft','verified','final','disputed'])->default('draft'); // NEW: count status
+            $table->foreign('batch_id')->references('batch_id')->on('vote_batch')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreign('counted_by_staff_id')->references('staff_id')->on('staff')->onDelete('set null')->onUpdate('cascade');
             $table->timestamps(0);
         });
     }

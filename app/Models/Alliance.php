@@ -10,6 +10,7 @@ class Alliance extends Model
     protected $primaryKey = 'alliance_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = ['alliance_id','name','description','formed_on','dissolved_on'];
 

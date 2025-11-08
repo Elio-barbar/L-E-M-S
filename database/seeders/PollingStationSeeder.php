@@ -33,8 +33,6 @@ class PollingStationSeeder extends Seeder
                     'station_no' => $i,
                     'capacity' => rand(80, 120),
                     'accessibility' => $i === 1, // First station is accessible
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
             }
         }

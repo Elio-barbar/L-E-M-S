@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             UserSeeder::class,
+            RoleAssignmentSeeder::class,      // NEW: Junction table
             PartySeeder::class,
             AllianceSeeder::class,
         ]);
@@ -42,7 +43,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             GovernorateSeeder::class,
             ElectoralZoneSeeder::class,
+            ZoneCommunitySeeder::class,      // NEW: Junction table
             DistrictSeeder::class,
+            ZoneDistrictSeeder::class,        // NEW: Junction table
             CitySeeder::class,
         ]);
         $this->command->newLine();
@@ -60,7 +63,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PollingCenterSeeder::class,
             PollingStationSeeder::class,
-            VotingMachineSeeder::class,
             BallotSeeder::class,
         ]);
         $this->command->newLine();
@@ -70,6 +72,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             VoterSeeder::class,
             CandidateSeeder::class,
+            CandidatePartySeeder::class,      // NEW: Junction table
             StaffSeeder::class,
         ]);
         $this->command->newLine();
@@ -94,7 +97,7 @@ class DatabaseSeeder extends Seeder
         $this->command->info('👁️  Phase 8: Monitoring and Oversight');
         $this->call([
             ObserverSeeder::class,
-            DelegateAccreditationSeeder::class,
+            // DelegateAccreditationSeeder::class, // DISABLED - table not in schema
             ComplaintSeeder::class,
             AdjudicationSeeder::class,
         ]);
@@ -116,12 +119,10 @@ class DatabaseSeeder extends Seeder
         ]);
         $this->command->newLine();
 
-        // Phase 11: Results and Audits
-        $this->command->info('📈 Phase 11: Results and Audits');
+        // Phase 11: Results
+        $this->command->info('📈 Phase 11: Results');
         $this->call([
             ResultSeeder::class,
-            ResultHistorySeeder::class, // NEW: Result change history
-            ResultAuditSeeder::class,
         ]);
         $this->command->newLine();
 
@@ -141,13 +142,6 @@ class DatabaseSeeder extends Seeder
         ]);
         $this->command->newLine();
 
-        // Phase 14: System Audit Logs
-        $this->command->info('🔍 Phase 14: System Audit Logs');
-        $this->call([
-            SystemAuditLogSeeder::class,
-        ]);
-        $this->command->newLine();
-
         // Summary
         $this->command->info('✅ Database seeding completed successfully!');
         $this->command->newLine();
@@ -155,27 +149,26 @@ class DatabaseSeeder extends Seeder
         $this->command->table(
             ['Entity', 'Count'],
             [
-                ['Users', DB::table('users')->count()],
-                ['Roles', DB::table('roles')->count()],
-                ['Permissions', DB::table('permissions')->count()],
-                ['Role Assignments', DB::table('model_has_roles')->count()],
-                ['Role Permissions', DB::table('role_has_permissions')->count()],
-                ['System Audit Logs', DB::table('system_audit_logs')->count()],
+                ['Users', DB::table('user')->count()],
+                ['Roles', DB::table('role')->count()],
+                ['Role Assignments', DB::table('role_assignment')->count()],
                 ['Parties', DB::table('party')->count()],
                 ['Alliances', DB::table('alliance')->count()],
                 ['Party-Alliance Links', DB::table('party_alliance')->count()],
                 ['Governorates', DB::table('governorate')->count()],
                 ['Electoral Zones', DB::table('electoral_zone')->count()],
+                ['Zone Communities', DB::table('zone_community_seat')->count()],
+                ['Zone Districts', DB::table('zone_district')->count()],
                 ['Districts', DB::table('district')->count()],
                 ['Cities', DB::table('city')->count()],
                 ['Elections', DB::table('election')->count()],
                 ['Election Phases', DB::table('election_phase')->count()],
                 ['Polling Centers', DB::table('polling_center')->count()],
                 ['Polling Stations', DB::table('polling_station')->count()],
-                ['Voting Machines', DB::table('voting_machine')->count()],
                 ['Ballots', DB::table('ballot')->count()],
                 ['Voters', DB::table('voter')->count()],
                 ['Candidates', DB::table('candidate')->count()],
+                ['Candidate-Party Links', DB::table('candidate_party')->count()],
                 ['Electoral Lists', DB::table('list')->count()],
                 ['List Candidates', DB::table('list_candidate')->count()],
                 ['Staff Members', DB::table('staff')->count()],
@@ -189,16 +182,16 @@ class DatabaseSeeder extends Seeder
                 ['Observer Missions', DB::table('observer_mission')->count()],
                 ['Observer Accreditations', DB::table('observer_accreditation')->count()],
                 ['Observer Reports', DB::table('observer_report')->count()],
-                ['Delegate Accreditations', DB::table('delegate_accreditation')->count()],
+                // ['Delegate Accreditations', DB::table('delegate_accreditation')->count()], // DISABLED - table not in schema
                 ['Complaints', DB::table('complaint')->count()],
                 ['Adjudications', DB::table('adjudication')->count()],
                 ['Voter Opinions', DB::table('voter_opinion')->count()],
                 ['Vote Batches', DB::table('vote_batch')->count()],
                 ['Individual Votes', DB::table('vote')->count()],
                 ['Count Records', DB::table('count_record')->count()],
-                ['Results', DB::table('results')->count()],
-                ['Result History', DB::table('result_history')->count()],
-                ['Result Audits', DB::table('result_audits')->count()],
+                ['Count List Totals', DB::table('count_list_total')->count()],
+                ['Count Candidate Totals', DB::table('count_candidate_total')->count()],
+                ['Results', DB::table('result')->count()],
                 ['Debates', DB::table('debate')->count()],
                 ['Debate Participants', DB::table('debate_participant')->count()],
                 ['Media Reports', DB::table('media_report')->count()],

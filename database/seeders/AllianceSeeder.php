@@ -50,8 +50,6 @@ class AllianceSeeder extends Seeder
                 'description' => $alliance['description'],
                 'formed_on' => $alliance['formed_on'],
                 'dissolved_on' => null,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
 
             // Add 2-4 parties to each alliance
@@ -66,8 +64,6 @@ class AllianceSeeder extends Seeder
                     'role' => $partyIdx === 0 ? 'Lead' : 'Member',
                     'start_on' => $alliance['formed_on'],
                     'end_on' => null,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
             }
         }

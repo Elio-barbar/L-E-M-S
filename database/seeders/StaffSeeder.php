@@ -21,38 +21,46 @@ class StaffSeeder extends Seeder
             return;
         }
 
-        $firstNames = ['Ahmad', 'Mohammad', 'Ali', 'Hassan', 'Fatima', 'Zeinab', 'Maria', 'Georges', 
-                       'Antoine', 'Pierre', 'Sara', 'Layla', 'Rania', 'Nadia'];
-        $lastNames = ['Khoury', 'Haddad', 'Salem', 'Nassar', 'Hariri', 'Aoun', 'Gemayel', 
-                      'Chamoun', 'Berri', 'Jumblatt'];
+        $firstNamesAr = ['محمد', 'علي', 'حسن', 'أحمد', 'فاطمة', 'زينب', 'مريم', 'جورج', 'أنطوان', 'بيار'];
+        $firstNamesEn = ['Ahmad', 'Mohammad', 'Ali', 'Hassan', 'Fatima', 'Zeinab', 'Maria', 'Georges', 'Antoine', 'Pierre'];
+        
+        $middleNamesAr = ['أحمد', 'علي', 'حسن', 'يوسف', 'جورج', 'ميشال'];
+        $middleNamesEn = ['Ahmad', 'Ali', 'Hassan', 'Youssef', 'Georges', 'Michel'];
+        
+        $lastNamesAr = ['خوري', 'حداد', 'سالم', 'نصار', 'الحريري', 'عون', 'الجميل', 'شمعون', 'بري', 'جنبلاط'];
+        $lastNamesEn = ['Khoury', 'Haddad', 'Salem', 'Nassar', 'Hariri', 'Aoun', 'Gemayel', 'Chamoun', 'Berri', 'Jumblatt'];
 
         $duties = ['Opening', 'Voting', 'Counting', 'IT', 'Security'];
         $roleTypes = ['Manager', 'Clerk', 'Security', 'IT'];
 
-        // Create 50 staff members
+        // Get some users to link to staff (optional - some staff may not have user accounts)
+        $users = DB::table('user')->limit(20)->get();
+
+        // Create 50 staff members with split names
         $staffIds = [];
+        $userIndex = 0;
+        
         for ($i = 0; $i < 50; $i++) {
-            $firstName = $firstNames[array_rand($firstNames)];
-            $lastName = $lastNames[array_rand($lastNames)];
+            $fidx = array_rand($firstNamesEn);
+            $midx = array_rand($middleNamesEn);
+            $lidx = array_rand($lastNamesEn);
             
             $staffId = (string) Str::uuid();
             $staffIds[] = $staffId;
 
-            $trainings = [
-                ['name' => 'Electoral Procedures', 'date' => '2022-03-15', 'passed' => true],
-                ['name' => 'Voter Registration', 'date' => '2022-03-20', 'passed' => true],
-            ];
-
             DB::table('staff')->insert([
                 'staff_id' => $staffId,
+                'user_id' => ($users->count() > 0 && $userIndex < $users->count()) ? $users[$userIndex++]->user_id : null,
                 'national_id' => sprintf('%d', rand(10000000, 99999999)),
-                'full_name' => $firstName . ' ' . $lastName,
+                'first_name_ar' => $firstNamesAr[$fidx],
+                'middle_name_ar' => $middleNamesAr[$midx],
+                'last_name_ar' => $lastNamesAr[$lidx],
+                'first_name_en' => $firstNamesEn[$fidx],
+                'middle_name_en' => $middleNamesEn[$midx],
+                'last_name_en' => $lastNamesEn[$lidx],
                 'role_type' => $roleTypes[array_rand($roleTypes)],
-                'trainings_json' => json_encode($trainings),
                 'contact_phone' => '+961' . rand(70000000, 79999999),
-                'email' => strtolower($firstName . '.' . $lastName . rand(1, 999) . '@elections.gov.lb'),
-                'created_at' => now(),
-                'updated_at' => now(),
+                'email' => strtolower($firstNamesEn[$fidx] . '.' . $lastNamesEn[$lidx] . rand(1, 999) . '@elections.gov.lb'),
             ]);
         }
 
@@ -82,8 +90,6 @@ class StaffSeeder extends Seeder
                     'duty' => $duty,
                     'shift_start_ts' => '2022-05-15 07:00:00',
                     'shift_end_ts' => '2022-05-15 19:00:00',
-                    'created_at' => now()->subDays(rand(5, 30)),
-                    'updated_at' => now()->subDays(rand(0, 15)),
                 ]);
             }
         }

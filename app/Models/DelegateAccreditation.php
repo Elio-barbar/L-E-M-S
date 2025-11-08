@@ -13,6 +13,7 @@ class DelegateAccreditation extends Model
     protected $primaryKey = 'acc_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'acc_id',

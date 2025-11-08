@@ -105,8 +105,6 @@ class SurveySeeder extends Seeder
                     'field_end' => $fieldEnd,
                     'margin_error' => $marginError,
                     'url' => 'https://surveys.lebanon.org/' . Str::slug($surveyTitle),
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
 
                 $surveyCount++;
@@ -137,8 +135,6 @@ class SurveySeeder extends Seeder
                         'subject_id' => $listId,
                         'metric' => 'Intent',
                         'value_pct' => round($normalizedSupport, 2),
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                     
                     $resultCount++;
@@ -175,8 +171,6 @@ class SurveySeeder extends Seeder
                             'subject_id' => $listId,
                             'metric' => 'Intent',
                             'value_pct' => round($normalizedSupport, 2),
-                            'created_at' => now(),
-                            'updated_at' => now(),
                         ]);
                         
                         $resultCount++;
@@ -195,8 +189,6 @@ class SurveySeeder extends Seeder
                         'subject_id' => $party->party_id,
                         'metric' => 'Approval',
                         'value_pct' => $approval,
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                     
                     $resultCount++;
@@ -224,8 +216,6 @@ class SurveySeeder extends Seeder
                         'subject_id' => $candidate->candidate_id,
                         'metric' => 'Approval',
                         'value_pct' => $approval,
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                     
                     $resultCount++;

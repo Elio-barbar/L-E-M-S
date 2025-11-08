@@ -11,18 +11,24 @@ class Adjudication extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'adjudication';
+    protected $primaryKey = 'adj_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = false;
+
     protected $fillable = [
+        'adj_id',
         'complaint_id',
-        'adjudicated_by',
+        'body',
         'decision',
-        'reasoning',
-        'actions_taken',
-        'adjudicated_at',
+        'decision_ts',
+        'notes',
+        'attachments_url'
     ];
 
     protected $casts = [
-        'actions_taken' => 'array',
-        'adjudicated_at' => 'datetime',
+        'decision_ts' => 'datetime'
     ];
 
     public function complaint(): BelongsTo

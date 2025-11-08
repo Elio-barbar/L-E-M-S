@@ -28,8 +28,6 @@ class ElectionSeeder extends Seeder
                 'status' => 'Certified',
                 'law_version' => 'Law 44/2017',
                 'notes' => 'Parliamentary elections held under proportional representation system',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'election_id' => (string) Str::uuid(),
@@ -44,8 +42,6 @@ class ElectionSeeder extends Seeder
                 'status' => 'Planned',
                 'law_version' => 'Law 44/2017',
                 'notes' => 'Upcoming parliamentary elections',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
         ];
 

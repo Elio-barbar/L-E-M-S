@@ -14,34 +14,64 @@ class ObserverAccreditation extends Model
 
     protected $table = 'observer_accreditation';
     protected $primaryKey = 'obs_acc_id';
+    public $timestamps = false;
 
     protected $fillable = [
+        'obs_acc_id',
         'mission_id',
-        'election_id',
-        'holder_name',
-        'observer_id_number',
         'badge_no',
+        'holder_first_name_ar', // UPDATED: Split name
+        'holder_middle_name_ar', // UPDATED: Split name
+        'holder_last_name_ar', // UPDATED: Split name
+        'holder_first_name_en', // UPDATED: Split name
+        'holder_middle_name_en', // UPDATED: Split name
+        'holder_last_name_en', // UPDATED: Split name
         'valid_from',
-        'valid_to',
-        'status',
+        'valid_to'
     ];
 
+    // Helper accessors for full names
+    public function getHolderFullNameArAttribute()
+    {
+        return trim(implode(' ', array_filter([
+            $this->holder_first_name_ar,
+            $this->holder_middle_name_ar,
+            $this->holder_last_name_ar
+        ])));
+    }
+
+    public function getHolderFullNameEnAttribute()
+    {
+        return trim(implode(' ', array_filter([
+            $this->holder_first_name_en,
+            $this->holder_middle_name_en,
+            $this->holder_last_name_en
+        ])));
+    }
+
     // Attribute aliases
-    protected $appends = ['observer_name', 'badge_number'];
+    protected $appends = ['holder_full_name_en', 'holder_full_name_ar', 'badge_number'];
 
     protected $casts = [
         'valid_from' => 'datetime',
         'valid_to' => 'datetime',
     ];
 
+    // Accessor for full English name (for API compatibility)
     public function getObserverNameAttribute()
     {
-        return $this->holder_name;
+        return $this->holder_full_name_en;
     }
 
+    // Mutator to set split names from a single name string
     public function setObserverNameAttribute($value)
     {
-        $this->attributes['holder_name'] = $value;
+        if ($value) {
+            $parts = explode(' ', trim($value));
+            $this->holder_first_name_en = $parts[0] ?? '';
+            $this->holder_middle_name_en = isset($parts[2]) ? $parts[1] : null;
+            $this->holder_last_name_en = isset($parts[2]) ? $parts[2] : ($parts[1] ?? '');
+        }
     }
 
     public function getBadgeNumberAttribute()

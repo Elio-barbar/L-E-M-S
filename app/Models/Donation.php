@@ -13,6 +13,7 @@ class Donation extends Model
     protected $primaryKey = 'donation_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'donation_id','election_id','donor_id','candidate_id','list_id','party_id','amount','currency','method','date_received','is_anonymous','compliance_status','notes'

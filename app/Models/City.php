@@ -12,22 +12,25 @@ class City extends Model
     use HasFactory, HasUuids;
 
     protected $table = 'city';
+    protected $primaryKey = 'city_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
-        'name_en',
-        'name_ar',
-        'name_fr',
+        'city_id',
         'district_id',
-        'population',
-        'area_km2',
+        'name_ar',
+        'name_en',
+        'is_capital'
     ];
 
     protected $casts = [
-        'area_km2' => 'decimal:2',
+        'is_capital' => 'boolean'
     ];
 
     public function district(): BelongsTo
     {
-        return $this->belongsTo(District::class);
+        return $this->belongsTo(District::class, 'district_id', 'district_id');
     }
 }

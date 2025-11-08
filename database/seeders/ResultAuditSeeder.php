@@ -129,8 +129,6 @@ class ResultAuditSeeder extends Seeder
                     'discrepancies' => $discrepancies,
                     'audit_started_at' => $auditStarted,
                     'audit_completed_at' => $auditCompleted,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
 
                 $auditCount++;

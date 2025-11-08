@@ -16,11 +16,22 @@ class UpdateCandidateRequest extends FormRequest
         $id = $this->route('id') ?? $this->route('candidate');
         return [
             'national_id' => ['sometimes','string','max:50'],
-            'full_name_ar' => ['sometimes','string','max:150'],
-            'full_name_en' => ['nullable','string','max:150'],
+            // UPDATED: Split names into first, middle, last for AR and EN
+            'first_name_ar' => ['nullable','string','max:50'],
+            'middle_name_ar' => ['nullable','string','max:50'],
+            'last_name_ar' => ['nullable','string','max:50'],
+            'first_name_en' => ['sometimes','string','max:50'],
+            'middle_name_en' => ['nullable','string','max:50'],
+            'last_name_en' => ['sometimes','string','max:50'],
             'dob' => ['nullable','date'],
             'gender' => ['nullable','in:M,F,Other'],
+            'religion_community' => ['nullable','string','max:60'],
+            'photo_url' => ['nullable','url','max:250'],
+            'education' => ['nullable','string','max:200'],
             'contact_email' => ['nullable','email','max:150'],
+            'phone' => ['nullable','string','max:30'],
+            'website' => ['nullable','url','max:200'],
+            'status' => ['sometimes','in:Approved,Rejected,Withdrawn'],
         ];
     }
 }

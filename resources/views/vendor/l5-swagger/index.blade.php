@@ -122,6 +122,9 @@
 <script src="{{ l5_swagger_asset($documentation, 'swagger-ui-bundle.js') }}"></script>
 <script src="{{ l5_swagger_asset($documentation, 'swagger-ui-standalone-preset.js') }}"></script>
 <script>
+    /* eslint-disable */
+    /* jshint ignore:start */
+    // @ts-nocheck
     // Note: This file uses Laravel Blade template syntax (@foreach, {!! !!}, etc.)
     // IDE warnings about TypeScript/JavaScript syntax are expected and can be ignored
     window.onload = function() {

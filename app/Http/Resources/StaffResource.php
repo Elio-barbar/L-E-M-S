@@ -11,10 +11,21 @@ class StaffResource extends JsonResource
         return [
             'staff_id' => $this->staff_id,
             'national_id' => $this->national_id,
-            'full_name' => $this->full_name,
-            'role' => $this->role_type,
-            'phone' => $this->contact_phone,
+            'user_id' => $this->user_id,
+            // Full names using model accessors
+            'full_name_ar' => $this->full_name_ar,
+            'full_name_en' => $this->full_name_en,
+            // Individual name fields (optional - for forms that need them)
+            'first_name_ar' => $this->first_name_ar,
+            'middle_name_ar' => $this->middle_name_ar,
+            'last_name_ar' => $this->last_name_ar,
+            'first_name_en' => $this->first_name_en,
+            'middle_name_en' => $this->middle_name_en,
+            'last_name_en' => $this->last_name_en,
+            'role_type' => $this->role_type,
+            'contact_phone' => $this->contact_phone,
             'email' => $this->email,
+            'user' => $this->whenLoaded('user'),
         ];
     }
 }

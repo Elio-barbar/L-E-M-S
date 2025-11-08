@@ -13,8 +13,22 @@ class VotingEligibility extends Model
     protected $primaryKey = 'elig_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
-    protected $fillable = ['elig_id','election_id','voter_id','zone_id','district_id','is_eligible','reason','assigned_by_rule_version'];
+    protected $fillable = [
+        'elig_id',
+        'election_id',
+        'voter_id',
+        'zone_id',
+        'district_id',
+        'is_eligible',
+        'reason',
+        'assigned_by_rule_version'
+    ];
+
+    protected $casts = [
+        'is_eligible' => 'boolean'
+    ];
 
     public function voter()
     {
@@ -24,5 +38,15 @@ class VotingEligibility extends Model
     public function election()
     {
         return $this->belongsTo(Election::class, 'election_id', 'election_id');
+    }
+
+    public function zone()
+    {
+        return $this->belongsTo(ElectoralZone::class, 'zone_id', 'zone_id');
+    }
+
+    public function district()
+    {
+        return $this->belongsTo(District::class, 'district_id', 'district_id');
     }
 }

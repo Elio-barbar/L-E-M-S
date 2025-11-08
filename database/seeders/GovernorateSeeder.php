@@ -30,8 +30,6 @@ class GovernorateSeeder extends Seeder
                 'name_en' => $gov['name_en'],
                 'name_ar' => $gov['name_ar'],
                 'code' => $gov['code'],
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         }
 

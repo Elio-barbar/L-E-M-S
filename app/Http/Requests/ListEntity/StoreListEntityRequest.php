@@ -19,10 +19,11 @@ class StoreListEntityRequest extends FormRequest
             'name' => ['required','string','max:150'],
             'slogan' => ['nullable','string','max:200'],
             'list_no' => ['nullable','integer'],
-            'party_id' => ['nullable','string','max:36'],
-            'alliance_id' => ['nullable','string','max:36'],
-            'submitting_agent_name' => ['nullable','string','max:150'],
+            'submitting_agent_voter_id' => ['nullable','string','max:36','exists:voter,voter_id'],
             'deposit_receipt_no' => ['nullable','string','max:50'],
+            'approved' => ['nullable','boolean'],
+            'color' => ['nullable','string','max:30'],
+            'logo_url' => ['nullable','string','max:250','url'],
         ];
     }
 }

@@ -14,58 +14,60 @@ class Result extends Model
 {
     use HasFactory, HasUuids, LogsActivity;
 
+    protected $table = 'result';
+    protected $primaryKey = 'result_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = false;
+
     protected $fillable = [
+        'result_id',
         'election_id',
-        'electoral_zone_id',
+        'zone_id',
         'candidate_id',
         'list_id',
-        'total_votes',
-        'preferential_votes',
-        'vote_percentage',
+        'total_list_votes_in_zone',
+        'total_preferential_votes',
+        'rank_in_list',
         'seats_won',
-        'rank',
         'is_winner',
-        'is_published',
-        'published_at',
-        'notes',
+        'status',
+        'published_at'
     ];
 
     protected $casts = [
         'is_winner' => 'boolean',
-        'is_published' => 'boolean',
         'published_at' => 'datetime',
-        'vote_percentage' => 'decimal:2',
+        'total_list_votes_in_zone' => 'integer',
+        'total_preferential_votes' => 'integer',
+        'rank_in_list' => 'integer',
+        'seats_won' => 'integer'
     ];
 
-    public function election(): BelongsTo
+    public function election()
     {
-        return $this->belongsTo(Election::class);
+        return $this->belongsTo(Election::class, 'election_id', 'election_id');
     }
 
-    public function electoralZone(): BelongsTo
+    public function zone()
     {
-        return $this->belongsTo(ElectoralZone::class);
+        return $this->belongsTo(ElectoralZone::class, 'zone_id', 'zone_id');
     }
 
-    public function candidate(): BelongsTo
+    public function candidate()
     {
-        return $this->belongsTo(Candidate::class);
+        return $this->belongsTo(Candidate::class, 'candidate_id', 'candidate_id');
     }
 
-    public function list(): BelongsTo
+    public function list()
     {
-        return $this->belongsTo(ListEntity::class, 'list_id');
-    }
-
-    public function history(): HasMany
-    {
-        return $this->hasMany(ResultHistory::class);
+        return $this->belongsTo(ListEntity::class, 'list_id', 'list_id');
     }
 
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['total_votes', 'seats_won', 'is_winner', 'is_published', 'rank'])
+            ->logOnly(['total_votes', 'seats_won', 'is_winner', 'is_published', 'rank_position'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

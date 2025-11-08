@@ -13,21 +13,20 @@ class ObserverReport extends Model
 
     protected $table = 'observer_report';
     protected $primaryKey = 'obs_report_id';
+    public $timestamps = false;
 
     protected $fillable = [
+        'obs_report_id',
         'mission_id',
         'election_id',
         'scope',
         'submitted_ts',
-        'findings_json',
-        'scorecards_json',
-        'url',
+        'summary', // UPDATED: Changed from findings_json and scorecards_json to summary TEXT
+        'url'
     ];
 
     protected $casts = [
-        'findings_json' => 'array',
-        'scorecards_json' => 'array',
-        'submitted_ts' => 'datetime',
+        'submitted_ts' => 'datetime'
     ];
 
     public function mission(): BelongsTo

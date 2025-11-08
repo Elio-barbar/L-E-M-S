@@ -27,8 +27,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Admin user logged in successfully',
-                'created_at' => now()->subDays(5),
-                'updated_at' => now()->subDays(5),
             ],
             [
                 'id' => Str::uuid(),
@@ -44,8 +42,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Created new election',
-                'created_at' => now()->subDays(4),
-                'updated_at' => now()->subDays(4),
             ],
             [
                 'id' => Str::uuid(),
@@ -58,8 +54,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Updated election status to Ongoing',
-                'created_at' => now()->subDays(3),
-                'updated_at' => now()->subDays(3),
             ],
             [
                 'id' => Str::uuid(),
@@ -76,8 +70,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Registered new candidate',
-                'created_at' => now()->subDays(2),
-                'updated_at' => now()->subDays(2),
             ],
             [
                 'id' => Str::uuid(),
@@ -90,8 +82,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Viewed voter list',
-                'created_at' => now()->subDays(1),
-                'updated_at' => now()->subDays(1),
             ],
             [
                 'id' => Str::uuid(),
@@ -104,8 +94,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Activated polling center',
-                'created_at' => now()->subHours(12),
-                'updated_at' => now()->subHours(12),
             ],
             [
                 'id' => Str::uuid(),
@@ -121,8 +109,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Added new polling station staff member',
-                'created_at' => now()->subHours(6),
-                'updated_at' => now()->subHours(6),
             ],
             [
                 'id' => Str::uuid(),
@@ -138,8 +124,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Exported voter registration report',
-                'created_at' => now()->subHours(3),
-                'updated_at' => now()->subHours(3),
             ],
             [
                 'id' => Str::uuid(),
@@ -155,8 +139,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Deleted resolved complaint',
-                'created_at' => now()->subHours(1),
-                'updated_at' => now()->subHours(1),
             ],
             [
                 'id' => Str::uuid(),
@@ -169,8 +151,6 @@ class SystemAuditLogSeeder extends Seeder
                 'ip_address' => '192.168.1.100',
                 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'description' => 'Admin user logged out',
-                'created_at' => now()->subMinutes(30),
-                'updated_at' => now()->subMinutes(30),
             ],
         ];
 

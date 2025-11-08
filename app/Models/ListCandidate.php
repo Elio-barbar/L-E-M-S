@@ -10,8 +10,20 @@ class ListCandidate extends Model
     protected $primaryKey = 'list_candidate_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
-    protected $fillable = ['list_candidate_id','list_id','candidate_id','order_on_list','preferred_seat_quota_code','eligibility_checked','disqualified_reason'];
+    protected $fillable = [
+        'list_candidate_id',
+        'list_id',
+        'candidate_id',
+        'order_on_list', // Now nullable
+        'eligibility_checked'
+        // REMOVED: preferred_seat_quota_code, disqualified_reason
+    ];
+
+    protected $casts = [
+        'eligibility_checked' => 'boolean'
+    ];
 
     public function list()
     {

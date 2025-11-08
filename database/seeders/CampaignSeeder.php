@@ -39,8 +39,6 @@ class CampaignSeeder extends Seeder
                     'approved' => $approved,
                     'approval_ts' => $approved ? now()->subDays(rand(1, 60)) : null,
                     'takedown_ts' => (!$approved && rand(1, 5) === 1) ? now()->subDays(rand(1, 30)) : null,
-                    'created_at' => now()->subDays(rand(1, 90)),
-                    'updated_at' => now()->subDays(rand(0, 45)),
                 ]);
             }
 
@@ -54,12 +52,10 @@ class CampaignSeeder extends Seeder
                     'election_id' => $election->election_id,
                     'subject_type' => 'Candidate',
                     'subject_id' => $candidate->candidate_id,
-                    'name' => 'Town Hall Meeting - ' . $candidate->full_name_en,
+                    'name' => 'Town Hall Meeting - ' . trim(($candidate->first_name_en ?? '') . ' ' . ($candidate->last_name_en ?? '')),
                     'start_ts' => $startDate . ' 18:00:00',
                     'end_ts' => $startDate . ' 21:00:00',
                     'venue' => 'Community Center, District ' . rand(1, 13),
-                    'created_at' => now()->subDays(rand(60, 120)),
-                    'updated_at' => now()->subDays(rand(0, 60)),
                 ]);
             }
         }
@@ -80,8 +76,6 @@ class CampaignSeeder extends Seeder
                     'approved' => rand(1, 100) > 15,
                     'approval_ts' => rand(1, 100) > 15 ? now()->subDays(rand(1, 60)) : null,
                     'takedown_ts' => null,
-                    'created_at' => now()->subDays(rand(1, 90)),
-                    'updated_at' => now()->subDays(rand(0, 45)),
                 ]);
             }
         }
@@ -102,8 +96,6 @@ class CampaignSeeder extends Seeder
                     'approved' => true,
                     'approval_ts' => now()->subDays(rand(1, 60)),
                     'takedown_ts' => null,
-                    'created_at' => now()->subDays(rand(1, 90)),
-                    'updated_at' => now()->subDays(rand(0, 45)),
                 ]);
             }
         }

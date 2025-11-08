@@ -7,10 +7,15 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * DISABLED: This table is commented out in the SQL schema.
+     * Not needed now, can be added later if required.
      */
     public function up(): void
     {
+        // DISABLED - system_audit_log table not in current schema
+        return;
+        
+        /*
         Schema::create('system_audit_logs', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -30,6 +35,7 @@ return new class extends Migration
             $table->index('entity_type');
             $table->index('created_at');
         });
+        */
     }
 
     /**
@@ -37,6 +43,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('system_audit_logs');
+        // Schema::dropIfExists('system_audit_logs');
     }
 };

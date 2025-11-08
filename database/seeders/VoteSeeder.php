@@ -44,7 +44,6 @@ class VoteSeeder extends Seeder
                 
                 // 70% of voters also choose a preferential candidate
                 $prefCandidate = null;
-                $prefRank = null;
                 
                 if (rand(1, 100) <= 70) {
                     // Get candidates from the chosen list
@@ -55,7 +54,6 @@ class VoteSeeder extends Seeder
                     
                     if (count($listCandidates) > 0) {
                         $prefCandidate = $listCandidates[array_rand($listCandidates)];
-                        $prefRank = rand(1, 3); // Rank preference 1-3
                     }
                 }
 
@@ -73,24 +71,17 @@ class VoteSeeder extends Seeder
                     $invalidReason = $reasons[array_rand($reasons)];
                 }
 
+                // UPDATED: Only use fields that exist in migration (removed preference_rank, voter demographics, method)
                 DB::table('vote')->insert([
                     'vote_id' => (string) Str::uuid(),
                     'batch_id' => $batch->batch_id,
                     'ballot_id' => $batch->ballot_id,
+                    'voter_id' => null, // Could link to actual voters if needed
                     'list_id' => $isValid ? $list->list_id : null,
                     'preferential_candidate_id' => $isValid ? $prefCandidate : null,
-                    'preference_rank' => $prefRank,
                     'recorded_ts' => $batch->opened_ts, // Vote recorded during batch time
-                    'voter_age_at_vote' => rand(18, 85),
-                    'voter_gender' => ['M', 'F'][rand(0, 1)],
-                    'voter_religion' => $religions[array_rand($religions)],
-                    'voter_district' => count($districts) > 0 ? $districts[array_rand($districts)] : null,
-                    'voter_city' => count($cities) > 0 ? $cities[array_rand($cities)] : null,
-                    'method' => $methods[array_rand($methods)],
                     'is_valid' => $isValid,
                     'invalid_reason' => $invalidReason,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
                 
                 $voteCount++;

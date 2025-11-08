@@ -60,8 +60,6 @@ class VoterOpinionSeeder extends Seeder
                     'survey_date' => now()->subDays(rand(1, 90))->format('Y-m-d'),
                     'notes' => rand(1, 3) === 1 ? 'Survey conducted via phone interview' : null,
                     'recorded_by' => $users->count() > 0 ? $users->random()->id : null,
-                    'created_at' => now()->subDays(rand(1, 90)),
-                    'updated_at' => now()->subDays(rand(0, 45)),
                 ]);
             }
         }

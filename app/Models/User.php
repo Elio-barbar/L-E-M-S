@@ -7,14 +7,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Spatie\Permission\Traits\HasRoles;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, HasRoles, LogsActivity;
+    use HasApiTokens, HasFactory, Notifiable, LogsActivity;
+
+    protected $table = 'user';
+    protected $primaryKey = 'user_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = false;
 
     /**
      * The attributes that are mass assignable.
@@ -22,11 +27,18 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'user_id',
+        'username',
+        'password_hash',
+        'first_name_en', // UPDATED: Split name
+        'middle_name_en', // UPDATED: Split name
+        'last_name_en', // UPDATED: Split name
+        'first_name_ar', // UPDATED: Split name
+        'middle_name_ar', // UPDATED: Split name
+        'last_name_ar', // UPDATED: Split name
         'email',
-        'password',
         'phone',
-        'status',
+        'status'
     ];
 
     /**
@@ -35,7 +47,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
-        'password',
+        'password_hash',
         'remember_token',
     ];
 
@@ -47,27 +59,72 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'last_login_at' => 'datetime',
-        'password' => 'hashed',
+        'password_hash' => 'hashed',
     ];
 
-    /**
-     * Get user's permissions through roles
-     */
-    public function getAllPermissionsAttribute()
+    // Helper accessor to get full name in Arabic
+    public function getFullNameArAttribute()
     {
-        return $this->getAllPermissions()->pluck('name');
+        return trim(implode(' ', array_filter([
+            $this->first_name_ar,
+            $this->middle_name_ar,
+            $this->last_name_ar
+        ])));
+    }
+
+    // Helper accessor to get full name in English
+    public function getFullNameEnAttribute()
+    {
+        return trim(implode(' ', array_filter([
+            $this->first_name_en,
+            $this->middle_name_en,
+            $this->last_name_en
+        ])));
+    }
+
+    public function roleAssignments()
+    {
+        return $this->hasMany(RoleAssignment::class, 'user_id', 'user_id');
+    }
+
+    public function staffRecords()
+    {
+        return $this->hasMany(Staff::class, 'user_id', 'user_id');
     }
 
     /**
-     * Update last login info
+     * Get user's roles through role_assignment table
      */
-    public function updateLastLogin($ip): void
+    public function roles()
     {
-        $this->update([
-            'last_login_at' => now(),
-            'last_login_ip' => $ip,
-        ]);
+        return $this->belongsToMany(
+            Role::class,
+            'role_assignment',
+            'user_id',
+            'role_id',
+            'user_id',
+            'role_id'
+        );
     }
+
+    /**
+     * Check if user has a specific role
+     */
+    public function hasRole($roleCode)
+    {
+        return $this->roles()->where('code', $roleCode)->exists();
+    }
+
+    /**
+     * Update last login info (DISABLED - columns don't exist in current schema)
+     */
+    // public function updateLastLogin($ip): void
+    // {
+    //     $this->update([
+    //         'last_login_at' => now(),
+    //         'last_login_ip' => $ip,
+    //     ]);
+    // }
 
     /**
      * Configure activity logging options

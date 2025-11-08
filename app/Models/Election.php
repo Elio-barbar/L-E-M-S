@@ -15,6 +15,7 @@ class Election extends Model
     protected $primaryKey = 'election_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'election_id', 'code', 'name', 'type', 'decree_no', 'announcement_date', 'election_date', 'start_time', 'end_time', 'status', 'law_version', 'notes'

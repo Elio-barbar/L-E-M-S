@@ -34,6 +34,13 @@ class ListSeeder extends Seeder
             return;
         }
 
+        // Get voters to use as submitting agents
+        $voters = DB::table('voter')->limit(20)->get();
+        
+        if ($voters->count() === 0) {
+            $this->command->warn('No voters found. Lists will be created without submitting agents.');
+        }
+
         $listNames = [
             'Lebanese Forces List', 'Free Patriotic Movement List', 'Future Movement List',
             'Hezbollah-Amal List', 'Progressive Socialist Party List', 'Lebanese Democratic Party List',
@@ -58,6 +65,7 @@ class ListSeeder extends Seeder
 
         $listNo = 1;
         $candidateIndex = 0;
+        $voterIndex = 0;
 
         foreach ($zones as $zone) {
             // Create 2-3 lists per zone
@@ -74,13 +82,14 @@ class ListSeeder extends Seeder
                     'name' => $listName . ' - ' . $zone->name_en,
                     'slogan' => $slogans[array_rand($slogans)],
                     'list_no' => $listNo,
-                    'submitting_agent_name' => 'Agent ' . $listNo,
+                    'submitting_agent_voter_id' => $voters->count() > 0 ? $voters[$voterIndex % $voters->count()]->voter_id : null,
                     'deposit_receipt_no' => 'DEP-2022-' . str_pad($listNo, 4, '0', STR_PAD_LEFT),
                     'approved' => rand(1, 100) > 10,
                     'color' => $colors[array_rand($colors)],
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                    'logo_url' => 'https://example.com/logos/list_' . $listNo . '.png',
                 ]);
+
+                $voterIndex++;
 
                 // Add 4-6 candidates to each list
                 $numCandidates = rand(4, min(6, $candidates->count() - $candidateIndex));
@@ -93,11 +102,7 @@ class ListSeeder extends Seeder
                         'list_id' => $listId,
                         'candidate_id' => $candidate->candidate_id,
                         'order_on_list' => $j + 1,
-                        'preferred_seat_quota_code' => null,
                         'eligibility_checked' => true,
-                        'disqualified_reason' => null,
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                 }
 
@@ -105,6 +110,6 @@ class ListSeeder extends Seeder
             }
         }
 
-        $this->command->info('Lists and list candidates seeded successfully!');
+        $this->command->info('List entities and list candidates seeded successfully!');
     }
 }

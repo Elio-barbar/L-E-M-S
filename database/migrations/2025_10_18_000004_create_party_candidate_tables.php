@@ -16,11 +16,11 @@ return new class extends Migration
             $table->string('party_id', 36)->primary();
             $table->string('name', 150);
             $table->string('acronym', 30)->nullable();
-            $table->string('registration_no', 50)->nullable();
+            $table->string('registration_no', 50)->nullable()->unique();
             $table->date('founded_on')->nullable();
             $table->text('hq_address')->nullable();
+            $table->string('logo_url', 250)->nullable(); // NEW FIELD
             $table->string('website', 200)->nullable();
-            $table->timestamps(0);
         });
 
         Schema::create('alliance', function (Blueprint $table) {
@@ -48,8 +48,13 @@ return new class extends Migration
         Schema::create('candidate', function (Blueprint $table) {
             $table->string('candidate_id', 36)->primary();
             $table->string('national_id', 20)->unique();
-            $table->string('full_name_ar', 150);
-            $table->string('full_name_en', 150)->nullable();
+            // UPDATED: Split names into first, middle, last for AR and EN
+            $table->string('first_name_ar', 50)->nullable();
+            $table->string('middle_name_ar', 50)->nullable();
+            $table->string('last_name_ar', 50)->nullable();
+            $table->string('first_name_en', 50);
+            $table->string('middle_name_en', 50)->nullable();
+            $table->string('last_name_en', 50);
             $table->date('dob')->nullable();
             $table->enum('gender', ['M','F','Other'])->nullable();
             $table->string('religion_community', 60)->nullable();
@@ -59,7 +64,6 @@ return new class extends Migration
             $table->string('phone', 40)->nullable();
             $table->string('website', 200)->nullable();
             $table->enum('status', ['Approved','Rejected','Withdrawn'])->default('Approved');
-            $table->timestamps(0);
         });
 
         Schema::create('list', function (Blueprint $table) {
@@ -69,28 +73,25 @@ return new class extends Migration
             $table->string('name', 150);
             $table->string('slogan', 200)->nullable();
             $table->integer('list_no')->nullable();
-            $table->string('submitting_agent_name', 150)->nullable();
+            $table->string('submitting_agent_voter_id', 36)->nullable(); // UPDATED: References voter table
             $table->string('deposit_receipt_no', 50)->nullable();
             $table->boolean('approved')->default(false);
             $table->string('color', 30)->nullable();
+            $table->string('logo_url', 250)->nullable(); // NEW FIELD
             $table->unique(['election_id','zone_id','list_no']);
             $table->unique(['election_id','zone_id','name']);
             // Foreign keys are added in a MySQL-only migration to avoid SQLite test failures
-            $table->timestamps(0);
         });
 
         Schema::create('list_candidate', function (Blueprint $table) {
             $table->string('list_candidate_id', 36)->primary();
             $table->string('list_id', 36);
             $table->string('candidate_id', 36);
-            $table->integer('order_on_list');
-            $table->string('preferred_seat_quota_code', 40)->nullable();
+            $table->integer('order_on_list')->nullable(); // Made nullable
             $table->boolean('eligibility_checked')->default(false);
-            $table->text('disqualified_reason')->nullable();
-            $table->unique(['list_id','order_on_list']);
+            // REMOVED: preferred_seat_quota_code, disqualified_reason (simplified)
             $table->unique(['list_id','candidate_id']);
             // Foreign keys for list_candidate are applied via the MySQL-only FK migration
-            $table->timestamps(0);
         });
     }
 

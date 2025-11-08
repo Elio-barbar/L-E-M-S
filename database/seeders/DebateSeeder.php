@@ -98,8 +98,6 @@ class DebateSeeder extends Seeder
                         ? 'https://lbci.com.lb/debates/replay-' . strtolower(str_replace(' ', '-', $topic))
                         : null,
                     'status' => $status,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
 
                 $debateCount++;
@@ -122,8 +120,6 @@ class DebateSeeder extends Seeder
                         'debate_id' => $debateId,
                         'candidate_id' => $candidate->candidate_id,
                         'role' => 'Speaker',
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                     
                     $participantCount++;
@@ -135,8 +131,6 @@ class DebateSeeder extends Seeder
                     'debate_id' => $debateId,
                     'candidate_id' => null, // External moderator
                     'role' => 'Moderator',
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
                 
                 $participantCount++;

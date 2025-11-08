@@ -22,11 +22,16 @@ Route::get('governorate', function() { return response()->json(['data' => DB::ta
 Route::get('district', function() { return response()->json(['data' => DB::table('district')->get(), 'total' => DB::table('district')->count()]); });
 Route::get('city', function() { return response()->json(['data' => DB::table('city')->get(), 'total' => DB::table('city')->count()]); });
 Route::get('electoral_zone', function() { return response()->json(['data' => DB::table('electoral_zone')->get(), 'total' => DB::table('electoral_zone')->count()]); });
+// NEW: Missing pivot tables
+Route::get('zone_community_seat', function() { return response()->json(['data' => DB::table('zone_community_seat')->get(), 'total' => DB::table('zone_community_seat')->count()]); });
+Route::get('zone_district', function() { return response()->json(['data' => DB::table('zone_district')->get(), 'total' => DB::table('zone_district')->count()]); });
 Route::get('polling_center', function() { return response()->json(['data' => DB::table('polling_center')->get(), 'total' => DB::table('polling_center')->count()]); });
 Route::get('polling_station', function() { return response()->json(['data' => DB::table('polling_station')->get(), 'total' => DB::table('polling_station')->count()]); });
 Route::get('party', function() { return response()->json(['data' => DB::table('party')->get(), 'total' => DB::table('party')->count()]); });
 Route::get('alliance', function() { return response()->json(['data' => DB::table('alliance')->get(), 'total' => DB::table('alliance')->count()]); });
 Route::get('party_alliance', function() { return response()->json(['data' => DB::table('party_alliance')->get(), 'total' => DB::table('party_alliance')->count()]); });
+// NEW: Missing candidate_party pivot table
+Route::get('candidate_party', function() { return response()->json(['data' => DB::table('candidate_party')->get(), 'total' => DB::table('candidate_party')->count()]); });
 Route::get('candidate', function() { return response()->json(['data' => DB::table('candidate')->get(), 'total' => DB::table('candidate')->count()]); });
 Route::get('list', function() { return response()->json(['data' => DB::table('list')->get(), 'total' => DB::table('list')->count()]); });
 Route::get('list_candidate', function() { return response()->json(['data' => DB::table('list_candidate')->get(), 'total' => DB::table('list_candidate')->count()]); });
@@ -36,15 +41,21 @@ Route::get('registration', function() { return response()->json(['data' => DB::t
 Route::get('voter_opinion', function() { return response()->json(['data' => DB::table('voter_opinion')->get(), 'total' => DB::table('voter_opinion')->count()]); });
 Route::get('staff', function() { return response()->json(['data' => DB::table('staff')->get(), 'total' => DB::table('staff')->count()]); });
 Route::get('staff_assignment', function() { return response()->json(['data' => DB::table('staff_assignment')->get(), 'total' => DB::table('staff_assignment')->count()]); });
-Route::get('delegate_accreditation', function() { return response()->json(['data' => DB::table('delegate_accreditation')->get(), 'total' => DB::table('delegate_accreditation')->count()]); });
-Route::get('voting_machine', function() { return response()->json(['data' => DB::table('voting_machine')->get(), 'total' => DB::table('voting_machine')->count()]); });
+// REMOVED: These tables don't exist (commented in SQL as "not needed now")
+// Route::get('delegate_accreditation', function() { return response()->json(['data' => DB::table('delegate_accreditation')->get(), 'total' => DB::table('delegate_accreditation')->count()]); });
+// Route::get('voting_machine', function() { return response()->json(['data' => DB::table('voting_machine')->get(), 'total' => DB::table('voting_machine')->count()]); });
 Route::get('ballot', function() { return response()->json(['data' => DB::table('ballot')->get(), 'total' => DB::table('ballot')->count()]); });
 Route::get('vote_batch', function() { return response()->json(['data' => DB::table('vote_batch')->get(), 'total' => DB::table('vote_batch')->count()]); });
 Route::get('vote', function() { return response()->json(['data' => DB::table('vote')->get(), 'total' => DB::table('vote')->count()]); });
 Route::get('count_record', function() { return response()->json(['data' => DB::table('count_record')->get(), 'total' => DB::table('count_record')->count()]); });
-Route::get('results', function() { return response()->json(['data' => DB::table('results')->get(), 'total' => DB::table('results')->count()]); });
-Route::get('result_history', function() { return response()->json(['data' => DB::table('result_history')->get(), 'total' => DB::table('result_history')->count()]); });
-Route::get('result_audits', function() { return response()->json(['data' => DB::table('result_audits')->get(), 'total' => DB::table('result_audits')->count()]); });
+// NEW: Missing count total tables
+Route::get('count_list_total', function() { return response()->json(['data' => DB::table('count_list_total')->get(), 'total' => DB::table('count_list_total')->count()]); });
+Route::get('count_candidate_total', function() { return response()->json(['data' => DB::table('count_candidate_total')->get(), 'total' => DB::table('count_candidate_total')->count()]); });
+// Fixed: 'results' table doesn't exist, should be 'result' (singular)
+Route::get('result', function() { return response()->json(['data' => DB::table('result')->get(), 'total' => DB::table('result')->count()]); });
+// REMOVED: These tables don't exist (commented in SQL as "Future enhancements")
+// Route::get('result_history', function() { return response()->json(['data' => DB::table('result_history')->get(), 'total' => DB::table('result_history')->count()]); });
+// Route::get('result_audits', function() { return response()->json(['data' => DB::table('result_audits')->get(), 'total' => DB::table('result_audits')->count()]); });
 Route::get('donor', function() { return response()->json(['data' => DB::table('donor')->get(), 'total' => DB::table('donor')->count()]); });
 Route::get('donation', function() { return response()->json(['data' => DB::table('donation')->get(), 'total' => DB::table('donation')->count()]); });
 Route::get('campaign_material', function() { return response()->json(['data' => DB::table('campaign_material')->get(), 'total' => DB::table('campaign_material')->count()]); });
@@ -52,6 +63,9 @@ Route::get('campaign_event', function() { return response()->json(['data' => DB:
 Route::get('debate', function() { return response()->json(['data' => DB::table('debate')->get(), 'total' => DB::table('debate')->count()]); });
 Route::get('debate_participant', function() { return response()->json(['data' => DB::table('debate_participant')->get(), 'total' => DB::table('debate_participant')->count()]); });
 Route::get('media_report', function() { return response()->json(['data' => DB::table('media_report')->get(), 'total' => DB::table('media_report')->count()]); });
+// NEW: Missing tags and media_tag tables
+Route::get('tags', function() { return response()->json(['data' => DB::table('tags')->get(), 'total' => DB::table('tags')->count()]); });
+Route::get('media_tag', function() { return response()->json(['data' => DB::table('media_tag')->get(), 'total' => DB::table('media_tag')->count()]); });
 Route::get('survey', function() { return response()->json(['data' => DB::table('survey')->get(), 'total' => DB::table('survey')->count()]); });
 Route::get('survey_result', function() { return response()->json(['data' => DB::table('survey_result')->get(), 'total' => DB::table('survey_result')->count()]); });
 Route::get('complaint', function() { return response()->json(['data' => DB::table('complaint')->get(), 'total' => DB::table('complaint')->count()]); });
@@ -62,12 +76,16 @@ Route::get('observer_report', function() { return response()->json(['data' => DB
 Route::get('notification', function() { return response()->json(['data' => DB::table('notification')->get(), 'total' => DB::table('notification')->count()]); });
 
 // NEW: Missing 6 tables for 50/50 complete schema (using actual database table names)
-Route::get('user', function() { return response()->json(['data' => DB::table('users')->get(), 'total' => DB::table('users')->count()]); });
-Route::get('role', function() { return response()->json(['data' => DB::table('roles')->get(), 'total' => DB::table('roles')->count()]); });
-Route::get('role_assignment', function() { return response()->json(['data' => DB::table('model_has_roles')->get(), 'total' => DB::table('model_has_roles')->count()]); });
-Route::get('permission', function() { return response()->json(['data' => DB::table('permissions')->get(), 'total' => DB::table('permissions')->count()]); });
-Route::get('role_permission', function() { return response()->json(['data' => DB::table('role_has_permissions')->get(), 'total' => DB::table('role_has_permissions')->count()]); });
-Route::get('system_audit_log', function() { return response()->json(['data' => DB::table('system_audit_logs')->get(), 'total' => DB::table('system_audit_logs')->count()]); });
+Route::get('user', function() { return response()->json(['data' => DB::table('user')->get(), 'total' => DB::table('user')->count()]); });
+// Fixed: Use custom 'role' table (not Spatie 'roles')
+Route::get('role', function() { return response()->json(['data' => DB::table('role')->get(), 'total' => DB::table('role')->count()]); });
+// Fixed: Use custom 'role_assignment' table (not Spatie 'model_has_roles')
+Route::get('role_assignment', function() { return response()->json(['data' => DB::table('role_assignment')->get(), 'total' => DB::table('role_assignment')->count()]); });
+// REMOVED: Permission system not needed now per SQL schema (commented as "can be skipped for now")
+// Route::get('permission', function() { return response()->json(['data' => DB::table('permissions')->get(), 'total' => DB::table('permissions')->count()]); });
+// Route::get('role_permission', function() { return response()->json(['data' => DB::table('role_has_permissions')->get(), 'total' => DB::table('role_has_permissions')->count()]); });
+// REMOVED: system_audit_log commented in SQL as "not needed now, can be added later if required"
+// Route::get('system_audit_log', function() { return response()->json(['data' => DB::table('system_audit_logs')->get(), 'total' => DB::table('system_audit_logs')->count()]); });
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
@@ -78,6 +96,9 @@ Route::prefix('v1')->group(function () {
             Route::get('me', [AuthController::class, 'me']);
         });
     });
+
+    // Statistics endpoint - public access for dashboard
+    Route::get('statistics', [\App\Http\Controllers\API\V1\StatisticsController::class, 'index']);
 
     // Election resource
     Route::get('elections', [ElectionController::class, 'index']);

@@ -35,7 +35,7 @@ class BallotSeeder extends Seeder
                 'election_id' => $election->election_id,
                 'zone_id' => $zone->zone_id,
                 'design_version' => 1,
-                'security_features_json' => json_encode($securityFeatures),
+                'security_features' => json_encode($securityFeatures),
                 'type' => 'Paper', // Lebanese elections use paper ballots
             ]);
         }
