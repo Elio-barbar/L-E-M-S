@@ -292,4 +292,85 @@ class CandidateController extends Controller
         $candidate->delete();
         return response()->json(['success' => true], 204);
     }
+
+    #[OA\Get(
+        path: '/api/v1/candidates/{id}/full',
+        summary: 'Get complete candidate information with relationships',
+        description: 'Returns detailed candidate information including all party affiliations and electoral lists',
+        security: [['sanctum' => []]],
+        tags: ['Candidates'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'Candidate UUID',
+                required: true,
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Complete candidate data retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                                new OA\Property(property: 'full_name_en', type: 'string', example: 'Jane Marie Smith'),
+                                new OA\Property(property: 'full_name_ar', type: 'string', example: 'جين ماري سميث'),
+                                new OA\Property(property: 'status', type: 'string', example: 'Approved'),
+                                new OA\Property(property: 'contact_email', type: 'string', format: 'email'),
+                                new OA\Property(property: 'phone', type: 'string'),
+                                new OA\Property(property: 'religion_community', type: 'string'),
+                                new OA\Property(
+                                    property: 'parties',
+                                    type: 'array',
+                                    items: new OA\Items(
+                                        properties: [
+                                            new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                                            new OA\Property(property: 'name', type: 'string', example: 'Future Movement'),
+                                            new OA\Property(property: 'acronym', type: 'string', example: 'FM'),
+                                            new OA\Property(property: 'logo_url', type: 'string', format: 'url'),
+                                            new OA\Property(property: 'start_date', type: 'string', format: 'date', example: '2020-01-15'),
+                                            new OA\Property(property: 'end_date', type: 'string', format: 'date', nullable: true, example: null),
+                                            new OA\Property(property: 'is_current', type: 'boolean', example: true)
+                                        ]
+                                    )
+                                ),
+                                new OA\Property(
+                                    property: 'lists',
+                                    type: 'array',
+                                    items: new OA\Items(
+                                        properties: [
+                                            new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                                            new OA\Property(property: 'name', type: 'string', example: 'Change and Reform Bloc'),
+                                            new OA\Property(property: 'list_no', type: 'integer', example: 12),
+                                            new OA\Property(property: 'order_on_list', type: 'integer', example: 3),
+                                            new OA\Property(property: 'eligibility_checked', type: 'boolean', example: true)
+                                        ]
+                                    )
+                                )
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'Candidate not found'),
+            new OA\Response(response: 401, description: 'Unauthenticated')
+        ]
+    )]
+    public function showFull(string $id): JsonResponse
+    {
+        $candidate = Candidate::with(['parties', 'lists'])
+            ->findOrFail($id);
+        
+        return response()->json([
+            'success' => true, 
+            'data' => new CandidateResource($candidate)
+        ]);
+    }
 }

@@ -111,23 +111,33 @@ class ObserverSeeder extends Seeder
                     if (rand(0, 1)) {
                         $reportCount = rand(1, 3);
                         for ($j = 0; $j < $reportCount; $j++) {
+                            // Generate a summary instead of JSON fields
+                            $transparency = rand(3, 5);
+                            $organization = rand(3, 5);
+                            $accessibility = rand(3, 5);
+                            $security = rand(4, 5);
+                            
+                            $summary = "OBSERVER REPORT SUMMARY\n\n";
+                            $summary .= "Overall Assessment: The electoral process was conducted in a transparent manner.\n\n";
+                            $summary .= "Scores:\n";
+                            $summary .= "- Transparency: {$transparency}/5\n";
+                            $summary .= "- Organization: {$organization}/5\n";
+                            $summary .= "- Accessibility: {$accessibility}/5\n";
+                            $summary .= "- Security: {$security}/5\n\n";
+                            $summary .= "Issues Identified:\n";
+                            $summary .= "- Minor delays in opening\n";
+                            $summary .= "- Some confusion with voter lists\n\n";
+                            $summary .= "Recommendations:\n";
+                            $summary .= "- Better training for staff\n";
+                            $summary .= "- Improved signage\n";
+                            
                             DB::table('observer_report')->insert([
                                 'obs_report_id' => (string) Str::uuid(),
                                 'mission_id' => $missionId,
                                 'election_id' => $election->election_id,
                                 'scope' => ['Station', 'District', 'Zone', 'National'][array_rand(['Station', 'District', 'Zone', 'National'])],
                                 'submitted_ts' => rand(0, 1) ? now()->subDays(rand(1, 30)) : null,
-                                'findings_json' => json_encode([
-                                    'overall' => 'The electoral process was conducted in a transparent manner.',
-                                    'issues' => ['Minor delays in opening', 'Some confusion with voter lists'],
-                                    'recommendations' => ['Better training for staff', 'Improved signage']
-                                ]),
-                                'scorecards_json' => json_encode([
-                                    'transparency' => rand(3, 5),
-                                    'organization' => rand(3, 5),
-                                    'accessibility' => rand(3, 5),
-                                    'security' => rand(4, 5),
-                                ]),
+                                'summary' => $summary,
                                 'url' => 'https://reports.example.com/report-' . Str::random(8),
                             ]);
                         }

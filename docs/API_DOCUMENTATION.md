@@ -8,6 +8,20 @@ API Version Prefix: `/v1`
 
 ---
 
+## 🔗 New: Relationship Endpoints (Full Data)
+
+**Special `/full` endpoints** return complete data with all relationships in a single API call:
+
+- `GET /v1/candidates/{id}/full` - Candidate with parties and lists
+- `GET /v1/lists/{id}/full` - List with candidates, election, and zone
+- `GET /v1/voters/{id}/full` - Voter with registrations, eligibilities, and opinions
+- `GET /v1/centers/{id}/full` - Center with district and stations
+
+**📖 Detailed documentation:** [RELATIONSHIP_ENDPOINTS_SUMMARY.md](./RELATIONSHIP_ENDPOINTS_SUMMARY.md)  
+**📖 Candidate relationships guide:** [CANDIDATE_RELATIONSHIPS_GUIDE.md](./CANDIDATE_RELATIONSHIPS_GUIDE.md)
+
+---
+
 ## Table of Contents
 
 1. [Authentication](#authentication)
@@ -341,6 +355,18 @@ Get all candidates with optional filters.
 
 Get detailed candidate information with party affiliations and list memberships.
 
+#### Get Candidate (Full Data with Relationships) 🆕
+**GET** `/v1/candidates/{id}/full`
+
+Get complete candidate information including **all party affiliations** (with dates) and **all list memberships** (with order positions). This is a single-call endpoint that eagerly loads all relationships.
+
+**Response includes:**
+- Basic candidate info (name, biography, photo, status)
+- Full party history with pivot data (start_date, end_date, is_current)
+- All list memberships with position info (order_on_list, eligibility_checked)
+
+📖 **See detailed examples:** [RELATIONSHIP_ENDPOINTS_SUMMARY.md](./RELATIONSHIP_ENDPOINTS_SUMMARY.md#1-candidates-full-endpoint)
+
 #### Create Candidate
 **POST** `/v1/candidates` 🔒 *Requires: Election Manager | Admin*
 
@@ -377,6 +403,20 @@ Get all electoral lists.
 **GET** `/v1/lists/{id}`
 
 Get list with all candidates.
+
+#### Get List (Full Data with Relationships) 🆕
+**GET** `/v1/lists/{id}/full`
+
+Get complete electoral list information including **all candidates** (sorted by order_on_list), **election details**, **zone info**, and **submitting agent**. Perfect for displaying full list pages with complete context.
+
+**Response includes:**
+- Basic list info (name, slogan, color, logo)
+- Complete candidates array with full names, religions, photos, order positions
+- Election details (name, type, date, status)
+- Electoral zone information
+- Submitting agent (voter) details
+
+📖 **See detailed examples:** [RELATIONSHIP_ENDPOINTS_SUMMARY.md](./RELATIONSHIP_ENDPOINTS_SUMMARY.md#2-lists-full-endpoint)
 
 #### Create List
 **POST** `/v1/lists` 🔒 *Requires: Election Manager | Admin*
@@ -421,6 +461,20 @@ Get paginated list of voters.
 **GET** `/v1/voters/{id}`
 
 Get detailed voter information including registration and eligibility.
+
+#### Get Voter (Full Data with Relationships) 🆕
+**GET** `/v1/voters/{id}/full`
+
+Get complete voter information including **domicile district**, **all registrations**, **voting eligibilities**, and **voter opinions**. This provides a comprehensive voter profile with complete history.
+
+**Response includes:**
+- Basic voter info (name, ID, DOB, religion, contact)
+- Domicile district information
+- Complete registration history (all elections)
+- Voting eligibility records across elections
+- All voter opinions/surveys submitted
+
+📖 **See detailed examples:** [RELATIONSHIP_ENDPOINTS_SUMMARY.md](./RELATIONSHIP_ENDPOINTS_SUMMARY.md#3-voters-full-endpoint)
 
 #### Create Voter
 **POST** `/v1/voters` 🔒 *Requires: Election Manager | Admin*
@@ -519,6 +573,19 @@ Get all voter registrations.
 
 #### Get Center
 **GET** `/v1/centers/{id}`
+
+#### Get Center (Full Data with Relationships) 🆕
+**GET** `/v1/centers/{id}/full`
+
+Get complete polling center information including **district details** and **all polling stations**. Perfect for operational dashboards and station management.
+
+**Response includes:**
+- Basic center info (name, address, capacity, accessibility)
+- District information (governorate, name, code)
+- Complete list of all polling stations at this center
+- Station-level details (codes, capacities, equipment)
+
+📖 **See detailed examples:** [RELATIONSHIP_ENDPOINTS_SUMMARY.md](./RELATIONSHIP_ENDPOINTS_SUMMARY.md#4-polling-centers-full-endpoint)
 
 #### Create Center
 **POST** `/v1/centers` 🔒 *Requires: Election Manager | Admin*

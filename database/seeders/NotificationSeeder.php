@@ -183,7 +183,10 @@ class NotificationSeeder extends Seeder
                     );
 
                     // Generate delivery stats for sent notifications
-                    $stats = null;
+                    $deliveredCount = 0;
+                    $failedCount = 0;
+                    $deliveryNotes = null;
+                    
                     if ($status === 'Sent') {
                         $totalRecipients = match($audience) {
                             'Voter' => rand(50000, 200000),
@@ -193,15 +196,11 @@ class NotificationSeeder extends Seeder
                             'All' => rand(100000, 300000),
                         };
                         
-                        $delivered = (int)($totalRecipients * rand(85, 98) / 100);
-                        $failed = $totalRecipients - $delivered;
+                        $deliveredCount = (int)($totalRecipients * rand(85, 98) / 100);
+                        $failedCount = $totalRecipients - $deliveredCount;
+                        $deliveryRate = round(($deliveredCount / $totalRecipients) * 100, 2);
                         
-                        $stats = json_encode([
-                            'total_recipients' => $totalRecipients,
-                            'delivered' => $delivered,
-                            'failed' => $failed,
-                            'delivery_rate' => round(($delivered / $totalRecipients) * 100, 2) . '%',
-                        ]);
+                        $deliveryNotes = "Total Recipients: {$totalRecipients}, Delivery Rate: {$deliveryRate}%";
                     }
 
                     DB::table('notification')->insert([
@@ -214,7 +213,9 @@ class NotificationSeeder extends Seeder
                         'scheduled_ts' => $scheduledDate,
                         'sent_ts' => $sentDate,
                         'status' => $status,
-                        'stats_json' => $stats,
+                        'delivered_count' => $deliveredCount,
+                        'failed_count' => $failedCount,
+                        'delivery_notes' => $deliveryNotes,
                     ]);
 
                     $notificationCount++;
@@ -233,12 +234,9 @@ class NotificationSeeder extends Seeder
                     'scheduled_ts' => Carbon::create(2022, 12, 14),
                     'sent_ts' => Carbon::create(2022, 12, 14, 10, 0),
                     'status' => 'Sent',
-                    'stats_json' => json_encode([
-                        'total_recipients' => 5000,
-                        'delivered' => 4875,
-                        'failed' => 125,
-                        'delivery_rate' => '97.5%',
-                    ]),
+                    'delivered_count' => 4875,
+                    'failed_count' => 125,
+                    'delivery_notes' => 'Total Recipients: 5000, Delivery Rate: 97.5%',
                 ]);
                 
                 $notificationCount++;

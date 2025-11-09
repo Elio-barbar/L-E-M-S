@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Details - LEMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .search-box button:hover {
+            background: #5568d3;
+        }
+
+        .candidate-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .candidate-card.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .candidate-header {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .candidate-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #667eea;
+        }
+
+        .candidate-info {
+            flex: 1;
+        }
+
+        .candidate-name {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .candidate-name-ar {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 15px;
+            direction: rtl;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: #667eea;
+            border-radius: 2px;
+        }
+
+        .party-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .party-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: white;
+            padding: 5px;
+            object-fit: contain;
+        }
+
+        .party-info {
+            flex: 1;
+        }
+
+        .party-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .party-acronym {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .party-dates {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .current-badge {
+            background: #28a745;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .list-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .list-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .list-number {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .list-details {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .contact-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .contact-link {
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .contact-link:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗳️ Candidate Details Viewer</h1>
+            <p>Enter a candidate ID to view their complete information including party affiliations and electoral lists</p>
+            
+            <div class="search-box">
+                <input type="text" id="candidateId" placeholder="Enter Candidate UUID (e.g., 25a2f60a-6fcd-48b4-b191-b7eecabb86ad)">
+                <button onclick="loadCandidate()">Load Candidate</button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            Loading candidate data...
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="candidateCard" class="candidate-card"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // Default candidate ID for testing
+        const DEFAULT_CANDIDATE_ID = '25a2f60a-6fcd-48b4-b191-b7eecabb86ad';
+
+        async function loadCandidate() {
+            const candidateId = document.getElementById('candidateId').value.trim() || DEFAULT_CANDIDATE_ID;
+            
+            // Update input with the ID being used
+            document.getElementById('candidateId').value = candidateId;
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('candidateCard').classList.remove('show');
+
+            try {
+                // Call the /full endpoint
+                const response = await fetch(`${API_BASE}/v1/candidates/${candidateId}/full`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error('Failed to load candidate data');
+                }
+
+                displayCandidate(result.data);
+
+            } catch (error) {
+                console.error('Error loading candidate:', error);
+                document.getElementById('error').textContent = `Error: ${error.message}`;
+                document.getElementById('error').style.display = 'block';
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayCandidate(candidate) {
+            const card = document.getElementById('candidateCard');
+
+            const html = `
+                <div class="candidate-header">
+                    <img src="${candidate.photo_url || 'https://via.placeholder.com/150'}" 
+                         alt="${candidate.full_name_en}" 
+                         class="candidate-photo"
+                         onerror="this.src='https://via.placeholder.com/150?text=No+Photo'">
+                    <div class="candidate-info">
+                        <div class="candidate-name">${candidate.full_name_en}</div>
+                        <div class="candidate-name-ar">${candidate.full_name_ar}</div>
+                        <span class="status-badge status-${candidate.status.toLowerCase()}">${candidate.status}</span>
+                        <div class="contact-links">
+                            ${candidate.contact_email ? `<a href="mailto:${candidate.contact_email}" class="contact-link">📧 Email</a>` : ''}
+                            ${candidate.phone ? `<a href="tel:${candidate.phone}" class="contact-link">📞 Call</a>` : ''}
+                            ${candidate.website ? `<a href="${candidate.website}" target="_blank" class="contact-link">🌐 Website</a>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">National ID</div>
+                        <div class="info-value">${candidate.national_id || 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Date of Birth</div>
+                        <div class="info-value">${candidate.dob ? new Date(candidate.dob).toLocaleDateString() : 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Gender</div>
+                        <div class="info-value">${candidate.gender === 'M' ? 'Male' : candidate.gender === 'F' ? 'Female' : candidate.gender}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Religious Community</div>
+                        <div class="info-value">${candidate.religion_community || 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Education</div>
+                        <div class="info-value">${candidate.education || 'N/A'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Candidate ID</div>
+                        <div class="info-value" style="font-size: 12px; word-break: break-all;">${candidate.id}</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">🎭 Party Affiliations</div>
+                    ${candidate.parties && candidate.parties.length > 0 ? 
+                        candidate.parties.map(party => `
+                            <div class="party-card">
+                                ${party.logo_url ? `<img src="${party.logo_url}" class="party-logo" onerror="this.style.display='none'">` : ''}
+                                <div class="party-info">
+                                    <div class="party-name">${party.name}</div>
+                                    <div class="party-acronym">${party.acronym || ''}</div>
+                                    <div class="party-dates">
+                                        Joined: ${party.start_date ? new Date(party.start_date).toLocaleDateString() : 'Unknown'}
+                                        ${party.end_date ? ` • Left: ${new Date(party.end_date).toLocaleDateString()}` : ''}
+                                    </div>
+                                </div>
+                                ${party.is_current ? '<div class="current-badge">CURRENT</div>' : ''}
+                            </div>
+                        `).join('') 
+                        : '<div class="no-data">No party affiliations</div>'
+                    }
+                </div>
+
+                <div class="section">
+                    <div class="section-title">📋 Electoral Lists</div>
+                    ${candidate.lists && candidate.lists.length > 0 ? 
+                        candidate.lists.map(list => `
+                            <div class="list-item">
+                                <div class="list-header">
+                                    <div class="list-name">${list.name}</div>
+                                    <div class="list-number">List #${list.list_no}</div>
+                                </div>
+                                <div class="list-details">
+                                    ${list.order_on_list ? `Position on list: #${list.order_on_list}` : 'Position not specified'}
+                                    ${list.eligibility_checked ? ' • ✓ Eligibility Verified' : ''}
+                                </div>
+                            </div>
+                        `).join('')
+                        : '<div class="no-data">Not on any electoral lists</div>'
+                    }
+                </div>
+            `;
+
+            card.innerHTML = html;
+            card.classList.add('show');
+        }
+
+        // Load default candidate on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('candidateId').value = DEFAULT_CANDIDATE_ID;
+            loadCandidate();
+        });
+
+        // Allow Enter key to trigger search
+        document.getElementById('candidateId').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loadCandidate();
+            }
+        });
+    </script>
+</body>
+</html>

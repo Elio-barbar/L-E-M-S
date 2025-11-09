@@ -30,6 +30,34 @@ class CandidateResource extends JsonResource
             'phone' => $this->phone,
             'website' => $this->website,
             'status' => $this->status,
+            
+            // Relationships (only included when loaded)
+            'parties' => $this->whenLoaded('parties', function() {
+                return $this->parties->map(function($party) {
+                    return [
+                        'id' => $party->party_id,
+                        'name' => $party->name,
+                        'acronym' => $party->acronym,
+                        'logo_url' => $party->logo_url,
+                        'website' => $party->website,
+                        'start_date' => $party->pivot->start_date,
+                        'end_date' => $party->pivot->end_date,
+                        'is_current' => is_null($party->pivot->end_date),
+                    ];
+                });
+            }),
+            
+            'lists' => $this->whenLoaded('lists', function() {
+                return $this->lists->map(function($list) {
+                    return [
+                        'id' => $list->list_id,
+                        'name' => $list->name,
+                        'list_no' => $list->list_no,
+                        'order_on_list' => $list->pivot->order_on_list,
+                        'eligibility_checked' => $list->pivot->eligibility_checked,
+                    ];
+                });
+            }),
         ];
     }
 }

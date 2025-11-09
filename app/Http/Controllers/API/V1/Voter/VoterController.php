@@ -282,4 +282,18 @@ class VoterController extends Controller
         $voter->delete();
         return response()->json(['success' => true], 204);
     }
+
+    /**
+     * Get complete voter information with all relationships
+     */
+    public function showFull(string $id): JsonResponse
+    {
+        $voter = Voter::with(['domicileDistrict', 'registrations', 'votingEligibilities', 'voterOpinions'])
+            ->findOrFail($id);
+        
+        return response()->json([
+            'success' => true, 
+            'data' => new VoterResource($voter)
+        ]);
+    }
 }

@@ -231,4 +231,18 @@ class ListEntityController extends Controller
         $item->delete();
         return response()->json(['success' => true], 204);
     }
+
+    /**
+     * Get complete list information with all relationships
+     */
+    public function showFull(string $id): JsonResponse
+    {
+        $list = ListEntity::with(['candidates', 'election', 'zone', 'submittingAgent'])
+            ->findOrFail($id);
+        
+        return response()->json([
+            'success' => true, 
+            'data' => new ListEntityResource($list)
+        ]);
+    }
 }

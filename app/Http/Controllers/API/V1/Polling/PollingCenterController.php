@@ -270,4 +270,18 @@ class PollingCenterController extends Controller
         $center->delete();
         return response()->json(['success' => true], 204);
     }
+
+    /**
+     * Get complete polling center information with all relationships
+     */
+    public function showFull(string $id): JsonResponse
+    {
+        $center = PollingCenter::with(['district', 'pollingStations'])
+            ->findOrFail($id);
+        
+        return response()->json([
+            'success' => true, 
+            'data' => new PollingCenterResource($center)
+        ]);
+    }
 }

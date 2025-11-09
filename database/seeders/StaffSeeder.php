@@ -21,27 +21,88 @@ class StaffSeeder extends Seeder
             return;
         }
 
-        $firstNamesAr = ['محمد', 'علي', 'حسن', 'أحمد', 'فاطمة', 'زينب', 'مريم', 'جورج', 'أنطوان', 'بيار'];
-        $firstNamesEn = ['Ahmad', 'Mohammad', 'Ali', 'Hassan', 'Fatima', 'Zeinab', 'Maria', 'Georges', 'Antoine', 'Pierre'];
+        // Real staff members like the ones you provided
+        $realStaff = [
+            ['first_name_en' => 'Jean-Pierre', 'middle_name_en' => 'Georges', 'last_name_en' => 'Nader',
+             'first_name_ar' => 'جان بيار', 'middle_name_ar' => 'جورج', 'last_name_ar' => 'نادر',
+             'role_type' => 'Manager'],
+            ['first_name_en' => 'Antoine', 'middle_name_en' => 'Boutros', 'last_name_en' => 'Khoury',
+             'first_name_ar' => 'أنطوان', 'middle_name_ar' => 'بطرس', 'last_name_ar' => 'خوري',
+             'role_type' => 'Clerk'],
+            ['first_name_en' => 'Rita', 'middle_name_en' => 'Elias', 'last_name_en' => 'Haddad',
+             'first_name_ar' => 'ريتا', 'middle_name_ar' => 'الياس', 'last_name_ar' => 'حداد',
+             'role_type' => 'Clerk'],
+            ['first_name_en' => 'Elie', 'middle_name_en' => 'Joseph', 'last_name_en' => 'Sarkis',
+             'first_name_ar' => 'إيلي', 'middle_name_ar' => 'جوزيف', 'last_name_ar' => 'سركيس',
+             'role_type' => 'IT'],
+        ];
+
+        // More realistic Lebanese staff names
+        $maleFirstNamesEn = ['Antoine', 'Georges', 'Pierre', 'Michel', 'Elie', 'Joseph', 'Samir', 'Fadi', 'Tony', 'Karim',
+                              'Ahmad', 'Mohammad', 'Ali', 'Hassan', 'Bilal', 'Youssef', 'Walid', 'Rami', 'Sami', 'Nabil'];
+        $maleFirstNamesAr = ['أنطوان', 'جورج', 'بيار', 'ميشال', 'إيلي', 'جوزيف', 'سمير', 'فادي', 'طوني', 'كريم',
+                              'أحمد', 'محمد', 'علي', 'حسن', 'بلال', 'يوسف', 'وليد', 'رامي', 'سامي', 'نبيل'];
         
-        $middleNamesAr = ['أحمد', 'علي', 'حسن', 'يوسف', 'جورج', 'ميشال'];
-        $middleNamesEn = ['Ahmad', 'Ali', 'Hassan', 'Youssef', 'Georges', 'Michel'];
+        $femaleFirstNamesEn = ['Rita', 'Marie', 'Therese', 'Nicole', 'Nadia', 'Maya', 'Rola', 'Carla', 'Lina', 'Hala',
+                                'Fatima', 'Zeinab', 'Sara', 'Layla', 'Rima', 'Dima', 'Nour', 'Jana', 'Lea', 'Mira'];
+        $femaleFirstNamesAr = ['ريتا', 'ماري', 'تيريز', 'نيكول', 'نادية', 'مايا', 'رولا', 'كارلا', 'لينا', 'هالة',
+                                'فاطمة', 'زينب', 'سارة', 'ليلى', 'ريما', 'ديما', 'نور', 'جنى', 'ليا', 'ميرا'];
         
-        $lastNamesAr = ['خوري', 'حداد', 'سالم', 'نصار', 'الحريري', 'عون', 'الجميل', 'شمعون', 'بري', 'جنبلاط'];
-        $lastNamesEn = ['Khoury', 'Haddad', 'Salem', 'Nassar', 'Hariri', 'Aoun', 'Gemayel', 'Chamoun', 'Berri', 'Jumblatt'];
+        $middleNamesAr = ['أحمد', 'علي', 'حسن', 'يوسف', 'جورج', 'ميشال', 'أنطوان', 'بطرس', 'الياس', 'طوني',
+                          'سامي', 'فريد', 'كريم', 'وليد', 'نبيل', 'رياض', 'غسان', 'باسم', 'عماد', 'جوزيف'];
+        $middleNamesEn = ['Ahmad', 'Ali', 'Hassan', 'Youssef', 'Georges', 'Michel', 'Antoine', 'Boutros', 'Elias', 'Tony',
+                          'Sami', 'Farid', 'Karim', 'Walid', 'Nabil', 'Riyad', 'Ghassan', 'Bassam', 'Imad', 'Joseph'];
+        
+        $lastNamesAr = ['خوري', 'حداد', 'نادر', 'سركيس', 'كرم', 'نصار', 'سعد', 'عون', 'الجميل', 'فرنجية',
+                        'طرابلسي', 'ضو', 'بشارة', 'معوض', 'الخازن', 'السيد', 'كنعان', 'عبيد', 'غانم', 'رعد'];
+        $lastNamesEn = ['Khoury', 'Haddad', 'Nader', 'Sarkis', 'Karam', 'Nassar', 'Saad', 'Aoun', 'Gemayel', 'Frangieh',
+                        'Traboulsi', 'Daou', 'Bechara', 'Moawad', 'Khazin', 'Sayyed', 'Kanaan', 'Obeid', 'Ghanem', 'Raad'];
 
         $duties = ['Opening', 'Voting', 'Counting', 'IT', 'Security'];
         $roleTypes = ['Manager', 'Clerk', 'Security', 'IT'];
 
         // Get some users to link to staff (optional - some staff may not have user accounts)
-        $users = DB::table('user')->limit(20)->get();
+        $users = DB::table('user')->get();
 
-        // Create 50 staff members with split names
+        // Create staff IDs array
         $staffIds = [];
         $userIndex = 0;
+
+        // Insert predefined real staff
+        foreach ($realStaff as $staff) {
+            $staffId = (string) Str::uuid();
+            $staffIds[] = $staffId;
+
+            DB::table('staff')->insert([
+                'staff_id' => $staffId,
+                'user_id' => ($users->count() > 0 && $userIndex < $users->count()) ? $users[$userIndex++]->user_id : null,
+                'national_id' => sprintf('%d', rand(10000000, 99999999)),
+                'first_name_ar' => $staff['first_name_ar'],
+                'middle_name_ar' => $staff['middle_name_ar'],
+                'last_name_ar' => $staff['last_name_ar'],
+                'first_name_en' => $staff['first_name_en'],
+                'middle_name_en' => $staff['middle_name_en'],
+                'last_name_en' => $staff['last_name_en'],
+                'role_type' => $staff['role_type'],
+                'contact_phone' => '+961' . rand(70000000, 79999999),
+                'email' => strtolower(str_replace(['-', ' '], '', $staff['first_name_en']) . '.' . $staff['last_name_en']) . '@elections.gov.lb',
+            ]);
+        }
         
+        // Create 50 additional staff members with realistic names
         for ($i = 0; $i < 50; $i++) {
-            $fidx = array_rand($firstNamesEn);
+            $gender = rand(0, 1) ? 'M' : 'F';
+            
+            if ($gender === 'M') {
+                $fidx = array_rand($maleFirstNamesEn);
+                $firstNameEn = $maleFirstNamesEn[$fidx];
+                $firstNameAr = $maleFirstNamesAr[$fidx];
+            } else {
+                $fidx = array_rand($femaleFirstNamesEn);
+                $firstNameEn = $femaleFirstNamesEn[$fidx];
+                $firstNameAr = $femaleFirstNamesAr[$fidx];
+            }
+            
             $midx = array_rand($middleNamesEn);
             $lidx = array_rand($lastNamesEn);
             
@@ -52,15 +113,15 @@ class StaffSeeder extends Seeder
                 'staff_id' => $staffId,
                 'user_id' => ($users->count() > 0 && $userIndex < $users->count()) ? $users[$userIndex++]->user_id : null,
                 'national_id' => sprintf('%d', rand(10000000, 99999999)),
-                'first_name_ar' => $firstNamesAr[$fidx],
+                'first_name_ar' => $firstNameAr,
                 'middle_name_ar' => $middleNamesAr[$midx],
                 'last_name_ar' => $lastNamesAr[$lidx],
-                'first_name_en' => $firstNamesEn[$fidx],
+                'first_name_en' => $firstNameEn,
                 'middle_name_en' => $middleNamesEn[$midx],
                 'last_name_en' => $lastNamesEn[$lidx],
                 'role_type' => $roleTypes[array_rand($roleTypes)],
                 'contact_phone' => '+961' . rand(70000000, 79999999),
-                'email' => strtolower($firstNamesEn[$fidx] . '.' . $lastNamesEn[$lidx] . rand(1, 999) . '@elections.gov.lb'),
+                'email' => strtolower($firstNameEn . '.' . $lastNamesEn[$lidx] . rand(1, 999) . '@elections.gov.lb'),
             ]);
         }
 
@@ -94,6 +155,6 @@ class StaffSeeder extends Seeder
             }
         }
 
-        $this->command->info('Staff and Staff Assignments seeded successfully!');
+        $this->command->info('Staff and Staff Assignments seeded successfully with realistic Lebanese names!');
     }
 }

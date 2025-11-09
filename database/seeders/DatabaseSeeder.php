@@ -131,6 +131,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DebateSeeder::class,
             MediaReportSeeder::class,
+            TagSeeder::class,
+            MediaTagSeeder::class,
             SurveySeeder::class,
         ]);
         $this->command->newLine();
@@ -197,6 +199,8 @@ class DatabaseSeeder extends Seeder
                 ['Media Reports', DB::table('media_report')->count()],
                 ['Surveys', DB::table('survey')->count()],
                 ['Survey Results', DB::table('survey_result')->count()],
+                ['Tags', DB::table('tags')->count()],
+                ['Media-Tag Relationships', DB::table('media_tag')->count()],
                 ['Notifications', DB::table('notification')->count()],
             ]
         );

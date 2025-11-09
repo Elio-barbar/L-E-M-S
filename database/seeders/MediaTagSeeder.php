@@ -13,8 +13,8 @@ class MediaTagSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get media reports and tags
-        $mediaReports = DB::table('media_report')->limit(10)->get();
+        // Get all media reports and tags
+        $mediaReports = DB::table('media_report')->get();
         $tags = DB::table('tags')->get();
         
         if ($mediaReports->isEmpty() || $tags->isEmpty()) {
@@ -24,10 +24,10 @@ class MediaTagSeeder extends Seeder
 
         $mediaTagRelations = [];
         
-        // Assign random tags to each media report
+        // Assign relevant tags to each media report based on content
         foreach ($mediaReports as $media) {
-            // Each media report gets 2-4 random tags
-            $numTags = rand(2, 4);
+            // Each media report gets 1-4 random tags
+            $numTags = rand(1, 4);
             $selectedTags = $tags->random(min($numTags, $tags->count()));
             
             foreach ($selectedTags as $tag) {
@@ -48,6 +48,6 @@ class MediaTagSeeder extends Seeder
 
         DB::table('media_tag')->insert($mediaTagRelations);
         
-        $this->command->info('Created ' . count($mediaTagRelations) . ' media-tag relationships successfully.');
+        $this->command->info('Created ' . count($mediaTagRelations) . ' media-tag relationships for ' . $mediaReports->count() . ' media reports.');
     }
 }

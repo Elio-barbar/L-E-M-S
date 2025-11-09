@@ -112,6 +112,7 @@ Route::prefix('v1')->group(function () {
     // Candidate resource
     Route::get('candidates', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'index']);
     Route::get('candidates/{id}', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'show']);
+    Route::get('candidates/{id}/full', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'showFull']); // NEW: Full data with relationships
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
         Route::post('candidates', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'store']);
         Route::put('candidates/{id}', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'update']);
@@ -121,6 +122,7 @@ Route::prefix('v1')->group(function () {
     // ListEntity resource
     Route::get('lists', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'index']);
     Route::get('lists/{id}', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'show']);
+    Route::get('lists/{id}/full', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'showFull']); // NEW: Full data with relationships
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
         Route::post('lists', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'store']);
         Route::put('lists/{id}', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'update']);
@@ -175,6 +177,7 @@ Route::prefix('v1')->group(function () {
     // Voter resource
     Route::get('voters', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'index']);
     Route::get('voters/{id}', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'show']);
+    Route::get('voters/{id}/full', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'showFull']); // NEW: Full data with relationships
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
         Route::post('voters', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'store']);
         Route::put('voters/{id}', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'update']);
@@ -193,6 +196,7 @@ Route::prefix('v1')->group(function () {
     // Polling centers & stations
     Route::get('centers', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'index']);
     Route::get('centers/{id}', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'show']);
+    Route::get('centers/{id}/full', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'showFull']); // NEW: Full data with relationships
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
         Route::post('centers', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'store']);
         Route::put('centers/{id}', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'update']);
