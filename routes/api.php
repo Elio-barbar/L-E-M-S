@@ -100,6 +100,9 @@ Route::prefix('v1')->group(function () {
     // Statistics endpoint - public access for dashboard
     Route::get('statistics', [\App\Http\Controllers\API\V1\StatisticsController::class, 'index']);
 
+    // Global Search endpoint - public access
+    Route::get('search', [\App\Http\Controllers\API\V1\SearchController::class, 'search']);
+
     // Election resource
     Route::get('elections', [ElectionController::class, 'index']);
     Route::get('elections/{id}', [ElectionController::class, 'show']);

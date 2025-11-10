@@ -26,18 +26,19 @@ API Version Prefix: `/v1`
 
 1. [Authentication](#authentication)
 2. [Database Visualizer](#database-visualizer)
-3. [Statistics](#statistics)
-4. [Elections](#elections)
-5. [Candidates & Lists](#candidates--lists)
-6. [Voters & Registration](#voters--registration)
-7. [Polling Centers & Stations](#polling-centers--stations)
-8. [Staff Management](#staff-management)
-9. [Party Dashboard](#party-dashboard)
-10. [Results & Reports](#results--reports)
-11. [Admin Panel](#admin-panel)
-12. [Complaints & Adjudication](#complaints--adjudication)
-13. [Observer Management](#observer-management)
-14. [Direct Table Access](#direct-table-access)
+3. [Global Search](#global-search)
+4. [Statistics](#statistics)
+5. [Elections](#elections)
+6. [Candidates & Lists](#candidates--lists)
+7. [Voters & Registration](#voters--registration)
+8. [Polling Centers & Stations](#polling-centers--stations)
+9. [Staff Management](#staff-management)
+10. [Party Dashboard](#party-dashboard)
+11. [Results & Reports](#results--reports)
+12. [Admin Panel](#admin-panel)
+13. [Complaints & Adjudication](#complaints--adjudication)
+14. [Observer Management](#observer-management)
+15. [Direct Table Access](#direct-table-access)
 
 ---
 
@@ -210,6 +211,132 @@ Search within a specific table.
 **Query Parameters:**
 - `q` - Search query
 - `field` - Field to search in
+
+---
+
+## Global Search
+
+### Search Across All Entities
+**GET** `/v1/search`
+
+Search across all entities in the system (parties, candidates, elections, lists, voters, staff, polling centers, etc.). This is a powerful unified search endpoint.
+
+**Query Parameters:**
+- `q` **(required)** - Search query (minimum 2 characters)
+- `types` *(optional)* - Array of entity types to search. Default: `['parties', 'candidates', 'elections', 'lists', 'voters', 'staff', 'polling_centers', 'polling_stations']`
+  - Available types: `parties`, `candidates`, `elections`, `lists`, `voters`, `staff`, `polling_centers`, `polling_stations`, `zones`, `districts`, `governorates`, `campaign_events`, `campaign_materials`, `donors`, `surveys`, `media_reports`, `debates`
+- `limit` *(optional)* - Maximum results per entity type (1-100). Default: `10`
+- `election_id` *(optional)* - Filter candidates, lists, and campaign data by election
+
+**Example Request:**
+```
+GET /v1/search?q=bassil&types[]=parties&types[]=candidates&limit=5
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "query": "bassil",
+  "total_results": 3,
+  "results": {
+    "parties": [
+      {
+        "id": 1,
+        "type": "party",
+        "name_en": "Free Patriotic Movement",
+        "name_ar": "التيار الوطني الحر",
+        "abbreviation": "FPM",
+        "logo_url": "https://upload.wikimedia.org/...",
+        "founded_date": "2005-08-18",
+        "website": "https://www.fpm.org.lb"
+      }
+    ],
+    "candidates": [
+      {
+        "id": "uuid-1234",
+        "type": "candidate",
+        "full_name_en": "Gebran Gerge Bassil",
+        "full_name_ar": "جبران جرج باسيل",
+        "photo_url": "https://upload.wikimedia.org/...",
+        "religion_community": "Maronite",
+        "status": "Approved",
+        "party": {
+          "name_en": "Free Patriotic Movement",
+          "name_ar": "التيار الوطني الحر",
+          "abbreviation": "FPM"
+        }
+      }
+    ],
+    "lists": [],
+    "elections": []
+  }
+}
+```
+
+**Search by National ID (Voters/Staff):**
+```
+GET /v1/search?q=10123456&types[]=voters&types[]=staff
+```
+
+**Search Specific Entity Type:**
+```
+GET /v1/search?q=beirut&types[]=zones&types[]=polling_centers
+```
+
+**Filter by Election:**
+```
+GET /v1/search?q=hasbani&types[]=candidates&types[]=lists&election_id=1
+```
+
+**Error Response (422):**
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": {
+    "q": ["The q field is required."]
+  }
+}
+```
+
+### Entity-Specific Search Results
+
+Each entity type returns different fields optimized for display:
+
+**Parties:** `id`, `type`, `name`, `acronym`, `logo_url`, `founded_date`, `website`
+
+**Candidates:** `id`, `type`, `full_name_en`, `full_name_ar`, `photo_url`, `religion_community`, `status`, `party` (object with `name`, `acronym`)
+
+**Elections:** `id`, `type`, `name`, `date`, `election_type`, `status`
+
+**Lists:** `id`, `type`, `name`, `slogan`, `color_hex`, `logo_url`, `election_id`, `zone_id`, `candidate_count`
+
+**Voters:** `id`, `type`, `national_id`, `full_name_en`, `full_name_ar`, `religion_community`, `registration_center_id`
+
+**Staff:** `id`, `type`, `national_id`, `full_name_en`, `full_name_ar`, `role`, `contact_email`, `phone`
+
+**Polling Centers:** `id`, `type`, `name_en`, `name_ar`, `address`, `city_id`, `capacity`
+
+**Polling Stations:** `id`, `type`, `station_number`, `center_id`, `center_name_en`, `center_name_ar`, `capacity`
+
+**Electoral Zones:** `id`, `type`, `name_en`, `name_ar`, `governorate_id`, `total_seats`
+
+**Districts:** `id`, `type`, `name_en`, `name_ar`, `governorate_id`
+
+**Governorates:** `id`, `type`, `name_en`, `name_ar`
+
+**Campaign Events:** `id`, `type`, `title`, `event_type`, `date`, `location`, `election_id`, `organizer_id`
+
+**Campaign Materials:** `id`, `type`, `title`, `material_type`, `content_url`, `publish_date`, `election_id`, `creator_id`
+
+**Donors:** `id`, `type`, `name`, `donor_type`, `contact_email`, `phone`, `country`
+
+**Surveys:** `id`, `type`, `title`, `conducted_by`, `date`, `sample_size`, `methodology`
+
+**Media Reports:** `id`, `type`, `title`, `author`, `publish_date`, `source`, `url`, `content_type`
+
+**Debates:** `id`, `type`, `title`, `date`, `location`, `organizer`, `broadcast_channel`, `participant_count`
 
 ---
 
