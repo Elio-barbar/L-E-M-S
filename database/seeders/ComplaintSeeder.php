@@ -13,7 +13,7 @@ class ComplaintSeeder extends Seeder
      */
     public function run(): void
     {
-        $election = DB::table('election')->where('code', 'PARL-2022')->first();
+        $election = DB::table('election')->where('code', 'PE-2022')->first();
         $stations = DB::table('polling_station')->limit(10)->get();
 
         if (!$election) {

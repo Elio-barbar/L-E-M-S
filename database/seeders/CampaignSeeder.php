@@ -10,7 +10,7 @@ class CampaignSeeder extends Seeder
 {
     public function run(): void
     {
-        $election = DB::table('election')->where('code', 'PARL-2022')->first();
+        $election = DB::table('election')->where('code', 'PE-2022')->first();
         $candidates = DB::table('candidate')->where('status', 'Approved')->limit(10)->get();
         $lists = DB::table('list')->where('approved', true)->limit(5)->get();
         $parties = DB::table('party')->limit(5)->get();

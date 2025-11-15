@@ -17,8 +17,8 @@ class ElectionSeeder extends Seeder
         $elections = [
             [
                 'election_id' => (string) Str::uuid(),
-                'code' => 'PARL-2022',
-                'name' => 'Lebanese Parliamentary Elections 2022',
+                'code' => 'PE-2022',
+                'name' => '2022 Parliamentary Election',
                 'type' => 'Parliamentary',
                 'decree_no' => '2022/01',
                 'announcement_date' => '2022-01-15',
@@ -26,13 +26,13 @@ class ElectionSeeder extends Seeder
                 'start_time' => '07:00:00',
                 'end_time' => '19:00:00',
                 'status' => 'Certified',
-                'law_version' => 'Law 44/2017',
-                'notes' => 'Parliamentary elections held under proportional representation system',
+                'law_version' => '44/2017',
+                'notes' => 'Parliamentary elections held under proportional representation system (Law 44/2017)',
             ],
             [
                 'election_id' => (string) Str::uuid(),
-                'code' => 'PARL-2026',
-                'name' => 'Lebanese Parliamentary Elections 2026',
+                'code' => 'PE-2026',
+                'name' => '2026 Parliamentary Election',
                 'type' => 'Parliamentary',
                 'decree_no' => null,
                 'announcement_date' => null,
@@ -40,7 +40,7 @@ class ElectionSeeder extends Seeder
                 'start_time' => '07:00:00',
                 'end_time' => '19:00:00',
                 'status' => 'Planned',
-                'law_version' => 'Law 44/2017',
+                'law_version' => '44/2017',
                 'notes' => 'Upcoming parliamentary elections',
             ],
         ];

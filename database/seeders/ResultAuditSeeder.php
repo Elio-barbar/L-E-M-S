@@ -68,9 +68,9 @@ class ResultAuditSeeder extends Seeder
                 ->where('election_id', $election->election_id)
                 ->get();
 
-            // For past elections (PARL-2022), audit 40% of zones
+            // For past elections (PE-2022), audit 40% of zones
             // For current elections (MUNI-2024), audit 20% (ongoing)
-            $isPastElection = $election->election_id === DB::table('election')->where('code', 'PARL-2022')->value('election_id');
+            $isPastElection = $election->election_id === DB::table('election')->where('code', 'PE-2022')->value('election_id');
             $auditPercentage = $isPastElection ? 0.4 : 0.2;
             
             $numToAudit = max(1, (int)($zones->count() * $auditPercentage));

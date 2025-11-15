@@ -11,7 +11,7 @@ class ListSeeder extends Seeder
     public function run(): void
     {
         // Get the 2022 election
-        $election = DB::table('election')->where('code', 'PARL-2022')->first();
+        $election = DB::table('election')->where('code', 'PE-2022')->first();
         
         if (!$election) {
             $this->command->error('Election must be seeded first!');
@@ -19,7 +19,7 @@ class ListSeeder extends Seeder
         }
 
         // Get Beirut I zone specifically
-        $beirutIZone = DB::table('electoral_zone')->where('code', 'LIKE', '%BEIRUT%1%')->orWhere('name_en', 'LIKE', '%Beirut%I%')->first();
+        $beirutIZone = DB::table('electoral_zone')->where('code', 'BEY1')->first();
         
         // If Beirut I doesn't exist, get any zones
         $zones = $beirutIZone ? collect([$beirutIZone]) : DB::table('electoral_zone')->limit(5)->get();

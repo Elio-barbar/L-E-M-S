@@ -88,9 +88,9 @@ class MediaReportSeeder extends Seeder
         ];
 
         foreach ($elections as $election) {
-            // For PARL-2022: 60 reports (past coverage)
+            // For PE-2022: 60 reports (past coverage)
             // For MUNI-2024: 30 reports (ongoing coverage)
-            $isPastElection = $election->code === 'PARL-2022';
+            $isPastElection = $election->code === 'PE-2022';
             $reportNum = $isPastElection ? 60 : 30;
 
             // Determine coverage period

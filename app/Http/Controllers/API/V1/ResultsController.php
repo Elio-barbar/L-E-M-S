@@ -56,8 +56,8 @@ class ResultsController extends Controller
         Gate::authorize('calculate-results');
 
         $request->validate([
-            'election_id' => 'required|uuid|exists:election,id',
-            'electoral_zone_id' => 'required|uuid|exists:electoral_zone,id',
+            'election_id' => 'required|uuid|exists:election,election_id',
+            'electoral_zone_id' => 'required|uuid|exists:electoral_zone,zone_id',
         ]);
 
         try {
@@ -118,11 +118,11 @@ class ResultsController extends Controller
         $election = Election::findOrFail($electionId);
 
         $results = Result::where('election_id', $electionId)
-            ->where('is_published', true)
-            ->with(['candidate', 'list', 'electoralZone'])
-            ->orderBy('electoral_zone_id')
+            ->where('status', '!=', 'Preliminary')
+            ->with(['candidate', 'list', 'zone'])
+            ->orderBy('zone_id')
             ->orderByDesc('is_winner')
-            ->orderBy('rank')
+            ->orderBy('rank_in_list')
             ->get();
 
         $summary = $this->resultsService->getElectionSummary($electionId);
@@ -200,13 +200,13 @@ class ResultsController extends Controller
         Gate::authorize('view-results');
 
         $request->validate([
-            'election_id' => 'sometimes|uuid|exists:election,id',
+            'election_id' => 'sometimes|uuid|exists:election,election_id',
         ]);
 
         $zone = ElectoralZone::findOrFail($zoneId);
 
-        $query = Result::where('electoral_zone_id', $zoneId)
-            ->where('is_published', true);
+        $query = Result::where('zone_id', $zoneId)
+            ->where('status', '!=', 'Preliminary');
 
         if ($request->has('election_id')) {
             $query->where('election_id', $request->election_id);
@@ -274,8 +274,8 @@ class ResultsController extends Controller
         Gate::authorize('view-results');
 
         $results = Result::where('candidate_id', $candidateId)
-            ->where('is_published', true)
-            ->with(['election', 'electoralZone', 'list'])
+            ->where('status', '!=', 'Preliminary')
+            ->with(['election', 'zone', 'list'])
             ->get();
 
         return response()->json([
@@ -322,8 +322,8 @@ class ResultsController extends Controller
         Gate::authorize('publish-results');
 
         $request->validate([
-            'election_id' => 'required|uuid|exists:election,id',
-            'electoral_zone_id' => 'sometimes|uuid|exists:electoral_zone,id',
+            'election_id' => 'required|uuid|exists:election,election_id',
+            'electoral_zone_id' => 'sometimes|uuid|exists:electoral_zone,zone_id',
         ]);
 
         $published = $this->resultsService->publishResults(
@@ -407,23 +407,25 @@ class ResultsController extends Controller
 
         // Get results by zone
         $zoneResults = Result::where('election_id', $electionId)
-            ->where('is_published', true)
+            ->where('status', '!=', 'Preliminary')
             ->whereNotNull('list_id')
-            ->with(['electoralZone', 'list'])
+            ->with(['zone', 'list'])
             ->get()
-            ->groupBy('electoral_zone_id')
+            ->groupBy('zone_id')
             ->map(function ($results, $zoneId) {
-                $zone = $results->first()->electoralZone;
+                $zone = $results->first()->zone;
+                $zoneTotalVotes = $results->sum('total_list_votes_in_zone');
+                
                 return [
                     'zone_id' => $zoneId,
                     'zone_name' => $zone->name_en,
-                    'total_votes' => $results->sum('total_votes'),
+                    'total_votes' => $zoneTotalVotes,
                     'seats_allocated' => $results->sum('seats_won'),
-                    'lists' => $results->map(function ($result) {
+                    'lists' => $results->map(function ($result) use ($zoneTotalVotes) {
                         return [
                             'list_name' => $result->list->name,
-                            'votes' => $result->total_votes,
-                            'percentage' => $result->vote_percentage,
+                            'votes' => $result->total_list_votes_in_zone,
+                            'percentage' => $zoneTotalVotes > 0 ? round(($result->total_list_votes_in_zone / $zoneTotalVotes) * 100, 2) : 0,
                             'seats' => $result->seats_won,
                         ];
                     })->values(),
@@ -522,20 +524,21 @@ class ResultsController extends Controller
         $election = Election::findOrFail($electionId);
 
         $results = Result::where('election_id', $electionId)
-            ->where('is_published', true)
-            ->with(['candidate', 'list', 'electoralZone'])
+            ->where('status', '!=', 'Preliminary')
+            ->with(['candidate', 'list', 'zone'])
             ->get();
 
         // Group by zone, then by list
         $detailedResults = $results
-            ->groupBy('electoral_zone_id')
+            ->groupBy('zone_id')
             ->map(function ($zoneResults, $zoneId) {
-                $zone = $zoneResults->first()->electoralZone;
+                $zone = $zoneResults->first()->zone;
+                $zoneTotalVotes = $zoneResults->sum('total_list_votes_in_zone');
                 
                 $listResults = $zoneResults
                     ->whereNotNull('list_id')
                     ->groupBy('list_id')
-                    ->map(function ($listResults, $listId) use ($zoneResults) {
+                    ->map(function ($listResults, $listId) use ($zoneResults, $zoneTotalVotes) {
                         $list = $listResults->first()->list;
                         $listTotal = $listResults->first();
                         
@@ -546,9 +549,9 @@ class ResultsController extends Controller
                             ->map(function ($result) {
                                 return [
                                     'candidate_id' => $result->candidate_id,
-                                    'candidate_name' => $result->candidate->full_name,
-                                    'preferential_votes' => $result->preferential_votes,
-                                    'rank' => $result->rank,
+                                    'candidate_name' => $result->candidate->full_name_en ?? 'Unknown',
+                                    'preferential_votes' => $result->total_preferential_votes,
+                                    'rank' => $result->rank_in_list,
                                     'is_winner' => $result->is_winner,
                                 ];
                             })
@@ -557,8 +560,8 @@ class ResultsController extends Controller
                         return [
                             'list_id' => $listId,
                             'list_name' => $list->name,
-                            'total_votes' => $listTotal->total_votes,
-                            'percentage' => $listTotal->vote_percentage,
+                            'total_votes' => $listTotal->total_list_votes_in_zone,
+                            'percentage' => $zoneTotalVotes > 0 ? round(($listTotal->total_list_votes_in_zone / $zoneTotalVotes) * 100, 2) : 0,
                             'seats_won' => $listTotal->seats_won,
                             'candidates' => $candidates,
                         ];

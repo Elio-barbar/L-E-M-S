@@ -125,7 +125,7 @@ class NotificationSeeder extends Seeder
         ];
 
         foreach ($elections as $election) {
-            $isPastElection = $election->code === 'PARL-2022';
+            $isPastElection = $election->code === 'PE-2022';
             
             // Determine timeline
             if ($isPastElection) {

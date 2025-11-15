@@ -14,7 +14,7 @@ class DonorSeeder extends Seeder
     public function run(): void
     {
         // Get election and parties
-        $election = DB::table('election')->where('code', 'PARL-2022')->first();
+        $election = DB::table('election')->where('code', 'PE-2022')->first();
         $parties = DB::table('party')->get();
 
         if (!$election || $parties->count() === 0) {

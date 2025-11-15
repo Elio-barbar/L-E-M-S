@@ -39,4 +39,14 @@ class Party extends Model
         return $this->belongsToMany(Alliance::class, 'party_alliance', 'party_id', 'alliance_id')
             ->withPivot('role', 'start_on', 'end_on');
     }
+
+    // Custom accessor: Get all lists that this party's candidates are in
+    public function lists()
+    {
+        return ListEntity::whereHas('candidates', function ($query) {
+            $query->whereHas('parties', function ($subQuery) {
+                $subQuery->where('party.party_id', $this->party_id);
+            });
+        });
+    }
 }

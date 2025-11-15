@@ -16,12 +16,12 @@ class GovernorateSeeder extends Seeder
         $governorates = [
             ['name_en' => 'Beirut', 'name_ar' => 'بيروت', 'code' => 'BEY'],
             ['name_en' => 'Mount Lebanon', 'name_ar' => 'جبل لبنان', 'code' => 'ML'],
-            ['name_en' => 'North Lebanon', 'name_ar' => 'الشمال', 'code' => 'NL'],
-            ['name_en' => 'South Lebanon', 'name_ar' => 'الجنوب', 'code' => 'SL'],
-            ['name_en' => 'Beqaa', 'name_ar' => 'البقاع', 'code' => 'BQ'],
-            ['name_en' => 'Nabatieh', 'name_ar' => 'النبطية', 'code' => 'NB'],
-            ['name_en' => 'Akkar', 'name_ar' => 'عكار', 'code' => 'AK'],
-            ['name_en' => 'Baalbek-Hermel', 'name_ar' => 'بعلبك-الهرمل', 'code' => 'BH'],
+            ['name_en' => 'North Lebanon', 'name_ar' => 'الشمال', 'code' => 'NOR'],
+            ['name_en' => 'Akkar', 'name_ar' => 'عكار', 'code' => 'AKK'],
+            ['name_en' => 'Bekaa', 'name_ar' => 'البقاع', 'code' => 'BQA'],
+            ['name_en' => 'Baalbek-Hermel', 'name_ar' => 'بعلبك - الهرمل', 'code' => 'BH'],
+            ['name_en' => 'South Lebanon', 'name_ar' => 'الجنوب', 'code' => 'SOU'],
+            ['name_en' => 'Nabatieh', 'name_ar' => 'النبطية', 'code' => 'NAB'],
         ];
 
         foreach ($governorates as $gov) {

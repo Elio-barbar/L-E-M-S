@@ -10,7 +10,7 @@ class VoterOpinionSeeder extends Seeder
 {
     public function run(): void
     {
-        $election = DB::table('election')->where('code', 'PARL-2022')->first();
+        $election = DB::table('election')->where('code', 'PE-2022')->first();
         $voters = DB::table('voter')->limit(30)->get();
         $candidates = DB::table('candidate')->where('status', 'Approved')->limit(15)->get();
         $lists = DB::table('list')->where('approved', true)->limit(5)->get();

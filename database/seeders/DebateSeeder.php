@@ -65,9 +65,9 @@ class DebateSeeder extends Seeder
         ];
 
         foreach ($elections as $election) {
-            // For PARL-2022: 5 completed debates (past)
+            // For PE-2022: 5 completed debates (past)
             // For MUNI-2024: 3 scheduled debates (upcoming)
-            $isPastElection = $election->code === 'PARL-2022';
+            $isPastElection = $election->code === 'PE-2022';
             $debateNum = $isPastElection ? 5 : 3;
 
             for ($i = 0; $i < $debateNum; $i++) {

@@ -115,9 +115,26 @@ class ElectionController extends Controller
     )]
     public function show(string $id): JsonResponse
     {
-        $election = Election::findOrFail($id);
+        $election = Election::with([
+            'phases',
+            'lists.zone',
+            'lists.candidates.parties'
+        ])->findOrFail($id);
+        
+        // Add statistics
+        $statistics = $election->getStatistics();
 
-        return response()->json(['success' => true, 'data' => new ElectionResource($election)]);
+        $data = new ElectionResource($election);
+        $responseData = $data->toArray(request());
+        $responseData['statistics'] = $statistics;
+        $responseData['phases'] = $election->phases;
+        $responseData['lists'] = $election->lists;
+        
+        // Get all zones for this election
+        $zones = $statistics['constituencies'];
+        $responseData['constituencies'] = $zones;
+
+        return response()->json(['success' => true, 'data' => $responseData]);
     }
 
     #[OA\Post(

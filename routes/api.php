@@ -341,3 +341,6 @@ Route::prefix('v1')->group(function () {
 
 // Load additional campaign routes (donations etc.)
 require base_path('routes/api_campaign_extra.php');
+
+// Load new API endpoints (count ingestion, geography, parties, finance, etc.)
+require base_path('routes/api_new_endpoints.php');

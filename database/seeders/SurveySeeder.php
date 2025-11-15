@@ -50,9 +50,9 @@ class SurveySeeder extends Seeder
         ];
 
         foreach ($elections as $election) {
-            // For PARL-2022: 8 surveys (past)
+            // For PE-2022: 8 surveys (past)
             // For MUNI-2024: 5 surveys (ongoing)
-            $isPastElection = $election->code === 'PARL-2022';
+            $isPastElection = $election->code === 'PE-2022';
             $surveyNum = $isPastElection ? 8 : 5;
 
             // Determine survey period (during campaign)

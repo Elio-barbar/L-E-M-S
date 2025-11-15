@@ -10,8 +10,8 @@ class ElectionPhaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Get the PARL-2022 election
-        $election = DB::table('election')->where('code', 'PARL-2022')->first();
+        // Get the PE-2022 election
+        $election = DB::table('election')->where('code', 'PE-2022')->first();
         
         if (!$election) {
             $this->command->error('Election must be seeded first!');

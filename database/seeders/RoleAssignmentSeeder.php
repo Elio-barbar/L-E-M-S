@@ -49,24 +49,40 @@ class RoleAssignmentSeeder extends Seeder
             }
 
             if ($primaryRole) {
-                DB::table('role_assignment')->insert([
-                    'role_asg_id' => (string) Str::uuid(),
-                    'user_id' => $user->user_id,
-                    'role_id' => $primaryRole,
-                    'start_ts' => now()->subMonths(rand(1, 12)),
-                    'end_ts' => null, // Active role
-                ]);
+                // Check if assignment already exists
+                $exists = DB::table('role_assignment')
+                    ->where('user_id', $user->user_id)
+                    ->where('role_id', $primaryRole)
+                    ->exists();
+                
+                if (!$exists) {
+                    DB::table('role_assignment')->insert([
+                        'role_asg_id' => (string) Str::uuid(),
+                        'user_id' => $user->user_id,
+                        'role_id' => $primaryRole,
+                        'start_ts' => now()->subMonths(rand(1, 12)),
+                        'end_ts' => null, // Active role
+                    ]);
+                }
             }
 
             // 30% chance of having a secondary role
             if (rand(1, 100) <= 30 && isset($roleMap['VOTER'])) {
-                DB::table('role_assignment')->insert([
-                    'role_asg_id' => (string) Str::uuid(),
-                    'user_id' => $user->user_id,
-                    'role_id' => $roleMap['VOTER'],
-                    'start_ts' => now()->subMonths(rand(1, 12)),
-                    'end_ts' => null,
-                ]);
+                // Check if assignment already exists
+                $exists = DB::table('role_assignment')
+                    ->where('user_id', $user->user_id)
+                    ->where('role_id', $roleMap['VOTER'])
+                    ->exists();
+                
+                if (!$exists && $roleMap['VOTER'] !== $primaryRole) {
+                    DB::table('role_assignment')->insert([
+                        'role_asg_id' => (string) Str::uuid(),
+                        'user_id' => $user->user_id,
+                        'role_id' => $roleMap['VOTER'],
+                        'start_ts' => now()->subMonths(rand(1, 12)),
+                        'end_ts' => null,
+                    ]);
+                }
             }
         }
 

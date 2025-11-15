@@ -14,9 +14,9 @@ class PollingCenterSeeder extends Seeder
     public function run(): void
     {
         // Get some districts
-        $beirut = DB::table('district')->where('code', 'BEY')->first();
-        $metn = DB::table('district')->where('code', 'METN')->first();
-        $baabda = DB::table('district')->where('code', 'BAABDA')->first();
+        $beirut = DB::table('district')->where('code', 'BEY-1')->first();
+        $metn = DB::table('district')->where('code', 'ML-MAT')->first();
+        $baabda = DB::table('district')->where('code', 'ML-BAA')->first();
 
         if (!$beirut || !$metn || !$baabda) {
             $this->command->error('Districts must be seeded first!');

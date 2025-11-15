@@ -46,6 +46,56 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-    // You may add gates here if needed
+        // Count verification workflow
+        Gate::define('verify-count', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Commission', 'Supervisor']);
+        });
+
+        // Geographic entity management
+        Gate::define('manage-geography', function ($user) {
+            return ($user->role ?? '') === 'Admin';
+        });
+
+        // Party & alliance management
+        Gate::define('manage-parties', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Commission']);
+        });
+
+        Gate::define('manage-alliances', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Commission']);
+        });
+
+        // Finance management
+        Gate::define('manage-donors', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Finance']);
+        });
+
+        Gate::define('manage-donations', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Finance']);
+        });
+
+        Gate::define('view-finance-reports', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Finance', 'Commission']);
+        });
+
+        // Media management
+        Gate::define('manage-media', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Communication']);
+        });
+
+        // Survey management
+        Gate::define('manage-surveys', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Research']);
+        });
+
+        // Debate management
+        Gate::define('manage-debates', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Commission']);
+        });
+
+        // Notifications
+        Gate::define('send-notifications', function ($user) {
+            return in_array($user->role ?? '', ['Admin', 'Communication']);
+        });
     }
 }
