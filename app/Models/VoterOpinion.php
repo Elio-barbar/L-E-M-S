@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 use App\Scopes\PartyScope;
 use App\Models\Voter;
 use App\Models\Election;
+use App\Models\Party;
+use App\Models\Candidate;
+use App\Models\ListEntity;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class VoterOpinion extends Model

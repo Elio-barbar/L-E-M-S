@@ -33,21 +33,81 @@ class VoterResource extends JsonResource
             // Relationships (only included when loaded)
             'domicile_district' => $this->whenLoaded('domicileDistrict', function() {
                 return [
-                    'id' => $this->domicileDistrict->district_id,
+                    'district_id' => $this->domicileDistrict->district_id,
+                    'code' => $this->domicileDistrict->code,
                     'name_en' => $this->domicileDistrict->name_en,
                     'name_ar' => $this->domicileDistrict->name_ar,
-                    'code' => $this->domicileDistrict->code,
+                    'governorate' => $this->when(
+                        $this->domicileDistrict->relationLoaded('governorate'),
+                        function() {
+                            return [
+                                'gov_id' => $this->domicileDistrict->governorate->gov_id,
+                                'code' => $this->domicileDistrict->governorate->code,
+                                'name_en' => $this->domicileDistrict->governorate->name_en,
+                                'name_ar' => $this->domicileDistrict->governorate->name_ar,
+                            ];
+                        }
+                    ),
                 ];
             }),
             
             'registrations' => $this->whenLoaded('registrations', function() {
                 return $this->registrations->map(function($registration) {
                     return [
-                        'id' => $registration->registration_id,
+                        'registration_id' => $registration->registration_id,
                         'election_id' => $registration->election_id,
+                        'election' => $this->when(
+                            $registration->relationLoaded('election'),
+                            function() use ($registration) {
+                                return [
+                                    'code' => $registration->election->code,
+                                    'name_en' => $registration->election->name_en,
+                                    'name_ar' => $registration->election->name_ar,
+                                    'election_date' => optional($registration->election->election_date)->toDateString(),
+                                ];
+                            }
+                        ),
                         'station_id' => $registration->station_id,
-                        'registration_date' => $registration->registration_date,
-                        'status' => $registration->status,
+                        'station' => $this->when(
+                            $registration->relationLoaded('station'),
+                            function() use ($registration) {
+                                $station = $registration->station;
+                                $stationData = [
+                                    'station_id' => $station->station_id,
+                                    'code' => $station->code,
+                                    'station_no' => $station->station_no,
+                                    'capacity' => $station->capacity,
+                                ];
+                                
+                                if ($station->relationLoaded('center')) {
+                                    $center = $station->center;
+                                    $stationData['center'] = [
+                                        'center_id' => $center->center_id,
+                                        'code' => $center->code,
+                                        'name' => $center->name,
+                                        'address' => $center->address,
+                                        'type' => $center->type,
+                                    ];
+                                    
+                                    if ($center->relationLoaded('district')) {
+                                        $stationData['center']['district'] = [
+                                            'district_id' => $center->district->district_id,
+                                            'code' => $center->district->code,
+                                            'name_en' => $center->district->name_en,
+                                            'name_ar' => $center->district->name_ar,
+                                        ];
+                                    }
+                                }
+                                
+                                return $stationData;
+                            }
+                        ),
+                        'sequence_no' => $registration->sequence_no,
+                        'is_diaspora' => $registration->is_diaspora,
+                        'diaspora_country_code' => $registration->diaspora_country_code,
+                        'registered_at' => optional($registration->registered_at_ts)->toDateTimeString(),
+                        'voting_status' => $registration->voting_status,
+                        'voting_timestamp' => optional($registration->voting_timestamp)->toDateTimeString(),
                     ];
                 });
             }),
@@ -55,11 +115,44 @@ class VoterResource extends JsonResource
             'voting_eligibilities' => $this->whenLoaded('votingEligibilities', function() {
                 return $this->votingEligibilities->map(function($eligibility) {
                     return [
-                        'id' => $eligibility->eligibility_id,
+                        'elig_id' => $eligibility->elig_id,
                         'election_id' => $eligibility->election_id,
+                        'election' => $this->when(
+                            $eligibility->relationLoaded('election'),
+                            function() use ($eligibility) {
+                                return [
+                                    'code' => $eligibility->election->code,
+                                    'name_en' => $eligibility->election->name_en,
+                                    'name_ar' => $eligibility->election->name_ar,
+                                ];
+                            }
+                        ),
                         'zone_id' => $eligibility->zone_id,
+                        'zone' => $this->when(
+                            $eligibility->relationLoaded('zone'),
+                            function() use ($eligibility) {
+                                return [
+                                    'code' => $eligibility->zone->code,
+                                    'name_en' => $eligibility->zone->name_en,
+                                    'name_ar' => $eligibility->zone->name_ar,
+                                    'seats_total' => $eligibility->zone->seats_total,
+                                ];
+                            }
+                        ),
+                        'district_id' => $eligibility->district_id,
+                        'district' => $this->when(
+                            $eligibility->relationLoaded('district'),
+                            function() use ($eligibility) {
+                                return [
+                                    'code' => $eligibility->district->code,
+                                    'name_en' => $eligibility->district->name_en,
+                                    'name_ar' => $eligibility->district->name_ar,
+                                ];
+                            }
+                        ),
                         'is_eligible' => $eligibility->is_eligible,
-                        'reason_if_not' => $eligibility->reason_if_not,
+                        'reason' => $eligibility->reason,
+                        'assigned_by_rule_version' => $eligibility->assigned_by_rule_version,
                     ];
                 });
             }),
@@ -67,11 +160,73 @@ class VoterResource extends JsonResource
             'voter_opinions' => $this->whenLoaded('voterOpinions', function() {
                 return $this->voterOpinions->map(function($opinion) {
                     return [
-                        'id' => $opinion->opinion_id,
+                        'opinion_id' => $opinion->opinion_id,
                         'election_id' => $opinion->election_id,
+                        'election' => $this->when(
+                            $opinion->relationLoaded('election'),
+                            function() use ($opinion) {
+                                return [
+                                    'code' => $opinion->election->code,
+                                    'name_en' => $opinion->election->name_en,
+                                ];
+                            }
+                        ),
+                        'subject_type' => $opinion->subject_type,
+                        'subject_id' => $opinion->subject_id,
+                        'subject' => $this->when(
+                            $opinion->relationLoaded('subject'),
+                            function() use ($opinion) {
+                                $subject = $opinion->subject;
+                                if (!$subject) return null;
+                                
+                                return [
+                                    'type' => class_basename($subject),
+                                    'id' => $subject->getKey(),
+                                    'name_en' => $subject->name_en ?? null,
+                                    'name_ar' => $subject->name_ar ?? null,
+                                    'code' => $subject->code ?? null,
+                                ];
+                            }
+                        ),
                         'sentiment' => $opinion->sentiment,
-                        'likelihood_to_vote' => $opinion->likelihood_to_vote,
-                        'recorded_on' => $opinion->recorded_on,
+                        'survey_date' => optional($opinion->survey_date)->toDateString(),
+                        'notes' => $opinion->notes,
+                    ];
+                });
+            }),
+            
+            'submitted_lists' => $this->whenLoaded('submittedLists', function() {
+                return $this->submittedLists->map(function($list) {
+                    return [
+                        'list_id' => $list->list_id,
+                        'name' => $list->name,
+                        'slogan' => $list->slogan,
+                        'list_no' => $list->list_no,
+                        'election_id' => $list->election_id,
+                        'election' => $this->when(
+                            $list->relationLoaded('election'),
+                            function() use ($list) {
+                                return [
+                                    'code' => $list->election->code,
+                                    'name_en' => $list->election->name_en,
+                                ];
+                            }
+                        ),
+                        'zone_id' => $list->zone_id,
+                        'zone' => $this->when(
+                            $list->relationLoaded('zone'),
+                            function() use ($list) {
+                                return [
+                                    'code' => $list->zone->code,
+                                    'name_en' => $list->zone->name_en,
+                                    'name_ar' => $list->zone->name_ar,
+                                ];
+                            }
+                        ),
+                        'approved' => $list->approved,
+                        'color' => $list->color,
+                        'logo_url' => $list->logo_url,
+                        'candidates_count' => $list->relationLoaded('candidates') ? $list->candidates->count() : null,
                     ];
                 });
             }),

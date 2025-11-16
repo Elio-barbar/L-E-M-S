@@ -283,13 +283,113 @@ class VoterController extends Controller
         return response()->json(['success' => true], 204);
     }
 
+    #[OA\Get(
+        path: '/api/v1/voters/{id}/full',
+        summary: 'Get complete voter profile',
+        description: 'Returns comprehensive voter information including all registrations, eligibility records, opinions, and geographic data',
+        security: [['sanctum' => []]],
+        tags: ['Voters'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'Voter UUID or National ID',
+                required: true,
+                schema: new OA\Schema(type: 'string')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Complete voter profile retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(
+                            property: 'data',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'voter_id', type: 'string', format: 'uuid'),
+                                new OA\Property(property: 'national_id', type: 'string'),
+                                new OA\Property(property: 'full_name_en', type: 'string'),
+                                new OA\Property(property: 'full_name_ar', type: 'string'),
+                                new OA\Property(property: 'dob', type: 'string', format: 'date'),
+                                new OA\Property(property: 'gender', type: 'string'),
+                                new OA\Property(property: 'religion_community', type: 'string'),
+                                new OA\Property(property: 'phone', type: 'string'),
+                                new OA\Property(
+                                    property: 'domicile_district',
+                                    type: 'object',
+                                    description: 'Voter\'s domicile district with governorate'
+                                ),
+                                new OA\Property(
+                                    property: 'registrations',
+                                    type: 'array',
+                                    description: 'All election registrations with voting status',
+                                    items: new OA\Items(type: 'object')
+                                ),
+                                new OA\Property(
+                                    property: 'voting_eligibilities',
+                                    type: 'array',
+                                    description: 'Eligibility records per election with zone assignments',
+                                    items: new OA\Items(type: 'object')
+                                ),
+                                new OA\Property(
+                                    property: 'voter_opinions',
+                                    type: 'array',
+                                    description: 'Sentiment and opinion surveys',
+                                    items: new OA\Items(type: 'object')
+                                ),
+                                new OA\Property(
+                                    property: 'submitted_lists',
+                                    type: 'array',
+                                    description: 'Electoral lists submitted by this voter as agent',
+                                    items: new OA\Items(type: 'object')
+                                )
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'Voter not found'),
+            new OA\Response(response: 401, description: 'Unauthenticated')
+        ]
+    )]
     /**
      * Get complete voter information with all relationships
      */
     public function showFull(string $id): JsonResponse
     {
-        $voter = Voter::with(['domicileDistrict', 'registrations', 'votingEligibilities', 'voterOpinions'])
-            ->findOrFail($id);
+        // Load voter with all comprehensive relationships
+        $voter = Voter::with([
+            'domicileDistrict.governorate', // District with its governorate
+            'registrations' => function($query) {
+                $query->with([
+                    'election:election_id,code,name_en,name_ar,election_date', // Election details
+                    'station.center.district:district_id,code,name_en,name_ar' // Station → center → district
+                ])->orderBy('registered_at_ts', 'desc');
+            },
+            'votingEligibilities' => function($query) {
+                $query->with([
+                    'election:election_id,code,name_en,name_ar',
+                    'zone:zone_id,code,name_en,name_ar,seats_total',
+                    'district:district_id,code,name_en,name_ar'
+                ])->orderBy('created_at', 'desc');
+            },
+            'voterOpinions' => function($query) {
+                $query->with([
+                    'election:election_id,code,name_en',
+                    'subject' // Polymorphic: party, candidate, or list
+                ])->orderBy('survey_date', 'desc');
+            },
+            'submittedLists' => function($query) {
+                $query->with([
+                    'election:election_id,code,name_en',
+                    'zone:zone_id,code,name_en,name_ar',
+                    'candidates.parties:party_id,name,acronym'
+                ]);
+            }
+        ])->findOrFail($id);
         
         return response()->json([
             'success' => true, 

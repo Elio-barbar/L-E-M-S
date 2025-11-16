@@ -42,4 +42,17 @@ class PollingCenter extends Model
     {
         return $this->hasMany(PollingStation::class, 'center_id', 'center_id');
     }
+
+    // Access zones through district
+    public function zones()
+    {
+        return $this->hasManyThrough(
+            ElectoralZone::class,
+            'zone_district', // pivot table
+            'district_id', // Foreign key on pivot table
+            'zone_id', // Foreign key on ElectoralZone table
+            'district_id', // Local key on PollingCenter
+            'zone_id' // Local key on pivot table
+        );
+    }
 }

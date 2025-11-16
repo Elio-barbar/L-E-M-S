@@ -6,6 +6,10 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use App\Models\Party;
+use App\Models\Candidate;
+use App\Models\ListEntity;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +26,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Configure morphMap for polymorphic relationships
+        Relation::enforceMorphMap([
+            'Party' => Party::class,
+            'Candidate' => Candidate::class,
+            'List' => ListEntity::class,
+        ]);
+
         $this->configureRateLimiting();
     }
 
