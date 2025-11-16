@@ -58,6 +58,7 @@ Route::prefix('v1')->group(function () {
     Route::get('alliances/{id}', [AllianceController::class, 'show']);
 
     // ==================== MEDIA REPORTS - PUBLIC READ ====================
+    Route::get('media', [MediaController::class, 'index']); // List available endpoints
     Route::get('media/reports', [MediaController::class, 'indexReports']);
     Route::get('media/reports/{id}', [MediaController::class, 'showReport']);
     Route::get('media/tags', [MediaController::class, 'indexTags']);

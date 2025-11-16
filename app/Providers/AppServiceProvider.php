@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Models\Party;
 use App\Models\Candidate;
 use App\Models\ListEntity;
+use App\Models\User;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Configure morphMap for polymorphic relationships
         Relation::enforceMorphMap([
+            'User' => User::class,
             'Party' => Party::class,
             'Candidate' => Candidate::class,
             'List' => ListEntity::class,

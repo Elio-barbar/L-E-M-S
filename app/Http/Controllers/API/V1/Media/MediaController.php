@@ -12,6 +12,31 @@ use Illuminate\Support\Facades\DB;
 
 class MediaController extends Controller
 {
+    /**
+     * Get available media endpoints
+     */
+    public function index(): JsonResponse
+    {
+        return response()->json([
+            'message' => 'Media API',
+            'endpoints' => [
+                'reports' => [
+                    'GET /api/v1/media/reports' => 'List all media reports',
+                    'GET /api/v1/media/reports/{id}' => 'Get specific media report',
+                    'POST /api/v1/media/reports' => 'Create media report (auth required)',
+                    'PUT /api/v1/media/reports/{id}' => 'Update media report (auth required)',
+                    'DELETE /api/v1/media/reports/{id}' => 'Delete media report (auth required)',
+                ],
+                'tags' => [
+                    'GET /api/v1/media/tags' => 'List all media tags',
+                    'POST /api/v1/media/tags' => 'Create media tag (auth required)',
+                    'PUT /api/v1/media/tags/{id}' => 'Update media tag (auth required)',
+                    'DELETE /api/v1/media/tags/{id}' => 'Delete media tag (auth required)',
+                ],
+            ],
+        ]);
+    }
+    
     // ==================== MEDIA REPORTS ====================
     
     public function indexReports(Request $request): JsonResponse
