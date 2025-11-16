@@ -9,8 +9,16 @@ use Illuminate\Support\Facades\Auth;
 
 class PartyScope implements Scope
 {
+    /**
+     * Apply the scope to a given Eloquent query builder.
+     *
+     * @param Builder $builder
+     * @param Model   $model
+     */
     public function apply(Builder $builder, Model $model)
     {
+        // Help static analyzers recognize $model as an object of type Model
+        /** @var Model $model */
         if (Auth::check() && Auth::user()->party_id) {
             $tableName = $model->getTable();
             
