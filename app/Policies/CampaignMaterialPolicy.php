@@ -27,17 +27,23 @@ class CampaignMaterialPolicy
     public function update(User $user, CampaignMaterial $material)
     {
         // restrict ordinary updates (except approval) to Election Manager or Admin
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $user->hasRole('SUPER_ADMIN') 
+            || $user->hasRole('ELECTORAL_COMMISSION') 
+            || $user->hasRole('ELECTION_MANAGER');
     }
 
     public function approve(User $user, CampaignMaterial $material)
     {
         // approving content is managerial
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $user->hasRole('SUPER_ADMIN') 
+            || $user->hasRole('ELECTORAL_COMMISSION') 
+            || $user->hasRole('ELECTION_MANAGER');
     }
 
     public function delete(User $user, CampaignMaterial $material)
     {
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $user->hasRole('SUPER_ADMIN') 
+            || $user->hasRole('ELECTORAL_COMMISSION') 
+            || $user->hasRole('ELECTION_MANAGER');
     }
 }

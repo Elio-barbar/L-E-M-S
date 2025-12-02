@@ -113,8 +113,7 @@ class ResultsController extends Controller
      */
     public function getElectionResults(string $electionId): JsonResponse
     {
-        Gate::authorize('view-results');
-
+        // Public endpoint - no authorization required for viewing published results
         $election = Election::findOrFail($electionId);
 
         $results = Result::where('election_id', $electionId)
@@ -197,8 +196,7 @@ class ResultsController extends Controller
     )]
     public function getZoneResults(Request $request, string $zoneId): JsonResponse
     {
-        Gate::authorize('view-results');
-
+        // Public endpoint - no authorization required for viewing published results
         $request->validate([
             'election_id' => 'sometimes|uuid|exists:election,election_id',
         ]);
@@ -271,8 +269,7 @@ class ResultsController extends Controller
     )]
     public function getCandidateResults(string $candidateId): JsonResponse
     {
-        Gate::authorize('view-results');
-
+        // Public endpoint - no authorization required for viewing published results
         $results = Result::where('candidate_id', $candidateId)
             ->where('status', '!=', 'Preliminary')
             ->with(['election', 'zone', 'list'])

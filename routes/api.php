@@ -116,7 +116,7 @@ Route::prefix('v1')->group(function () {
     Route::get('candidates', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'index']);
     Route::get('candidates/{id}', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'show']);
     Route::get('candidates/{id}/full', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'showFull']); // NEW: Full data with relationships
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('candidates', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'store']);
         Route::put('candidates/{id}', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'update']);
         Route::delete('candidates/{id}', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'destroy']);
@@ -126,14 +126,14 @@ Route::prefix('v1')->group(function () {
     Route::get('lists', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'index']);
     Route::get('lists/{id}', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'show']);
     Route::get('lists/{id}/full', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'showFull']); // NEW: Full data with relationships
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('lists', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'store']);
         Route::put('lists/{id}', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'update']);
         Route::delete('lists/{id}', [\App\Http\Controllers\API\V1\ListEntity\ListEntityController::class, 'destroy']);
     });
 
     // Party (Makina Intikhabiya) endpoints - require auth and party role
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Party Manager|Party Delegate'])->prefix('party')->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':PARTY_MANAGER|PARTY_DELEGATE'])->prefix('party')->group(function () {
         // Legacy endpoints
         Route::get('/', [\App\Http\Controllers\API\V1\Party\VoterSentimentController::class, 'index']);
         Route::post('voters/{voter}/opinions', [\App\Http\Controllers\API\V1\Party\VoterSentimentController::class, 'store']);
@@ -181,7 +181,7 @@ Route::prefix('v1')->group(function () {
     Route::get('voters', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'index']);
     Route::get('voters/{id}', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'show']);
     Route::get('voters/{id}/full', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'showFull']); // NEW: Full data with relationships
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('voters', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'store']);
         Route::put('voters/{id}', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'update']);
         Route::delete('voters/{id}', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'destroy']);
@@ -190,7 +190,7 @@ Route::prefix('v1')->group(function () {
     // Registration resource
     Route::get('registrations', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'index']);
     Route::get('registrations/{id}', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'show']);
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('registrations', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'store']);
         Route::put('registrations/{id}', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'update']);
         Route::delete('registrations/{id}', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'destroy']);
@@ -200,7 +200,7 @@ Route::prefix('v1')->group(function () {
     Route::get('centers', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'index']);
     Route::get('centers/{id}', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'show']);
     Route::get('centers/{id}/full', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'showFull']); // NEW: Full data with relationships
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('centers', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'store']);
         Route::put('centers/{id}', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'update']);
         Route::delete('centers/{id}', [\App\Http\Controllers\API\V1\Polling\PollingCenterController::class, 'destroy']);
@@ -208,7 +208,7 @@ Route::prefix('v1')->group(function () {
 
     Route::get('stations', [\App\Http\Controllers\API\V1\Polling\PollingStationController::class, 'index']);
     Route::get('stations/{id}', [\App\Http\Controllers\API\V1\Polling\PollingStationController::class, 'show']);
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('stations', [\App\Http\Controllers\API\V1\Polling\PollingStationController::class, 'store']);
         Route::put('stations/{id}', [\App\Http\Controllers\API\V1\Polling\PollingStationController::class, 'update']);
         Route::delete('stations/{id}', [\App\Http\Controllers\API\V1\Polling\PollingStationController::class, 'destroy']);
@@ -217,7 +217,7 @@ Route::prefix('v1')->group(function () {
     // Voting eligibility
     Route::get('eligibility', [\App\Http\Controllers\API\V1\Eligibility\VotingEligibilityController::class, 'index']);
     Route::get('eligibility/{id}', [\App\Http\Controllers\API\V1\Eligibility\VotingEligibilityController::class, 'show']);
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('eligibility', [\App\Http\Controllers\API\V1\Eligibility\VotingEligibilityController::class, 'store']);
         Route::put('eligibility/{id}', [\App\Http\Controllers\API\V1\Eligibility\VotingEligibilityController::class, 'update']);
         Route::delete('eligibility/{id}', [\App\Http\Controllers\API\V1\Eligibility\VotingEligibilityController::class, 'destroy']);
@@ -226,7 +226,7 @@ Route::prefix('v1')->group(function () {
     // Delegate accreditations
     Route::get('accreditations', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateAccreditationController::class, 'index']);
     Route::get('accreditations/{id}', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateAccreditationController::class, 'show']);
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('accreditations', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateAccreditationController::class, 'store']);
         Route::put('accreditations/{id}', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateAccreditationController::class, 'update']);
         Route::delete('accreditations/{id}', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateAccreditationController::class, 'destroy']);
@@ -235,7 +235,7 @@ Route::prefix('v1')->group(function () {
     // Staff endpoints
     Route::get('staff', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'index']);
     Route::get('staff/{id}', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'show']);
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('staff', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'store']);
         Route::put('staff/{id}', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'update']);
         Route::delete('staff/{id}', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'destroy']);
@@ -244,7 +244,7 @@ Route::prefix('v1')->group(function () {
     // Staff assignments
     Route::get('assignments', [\App\Http\Controllers\API\V1\Staff\StaffAssignmentController::class, 'index']);
     Route::get('assignments/{id}', [\App\Http\Controllers\API\V1\Staff\StaffAssignmentController::class, 'show']);
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Manager|Admin'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('assignments', [\App\Http\Controllers\API\V1\Staff\StaffAssignmentController::class, 'store']);
         Route::put('assignments/{id}', [\App\Http\Controllers\API\V1\Staff\StaffAssignmentController::class, 'update']);
         Route::delete('assignments/{id}', [\App\Http\Controllers\API\V1\Staff\StaffAssignmentController::class, 'destroy']);
@@ -258,20 +258,20 @@ Route::prefix('v1')->group(function () {
         Route::get('candidates/{candidateId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getCandidateResults']);
         
         // Protected routes - calculation and publishing
-        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Electoral Commission|Super Admin'])->group(function () {
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTORAL_COMMISSION|SUPER_ADMIN'])->group(function () {
             Route::post('calculate', [\App\Http\Controllers\API\V1\ResultsController::class, 'calculate'])->middleware('throttle:results');
             Route::post('publish', [\App\Http\Controllers\API\V1\ResultsController::class, 'publish']);
         });
         
         // Reports - require appropriate permissions
-        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Electoral Commission|Election Manager|Super Admin'])->group(function () {
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTORAL_COMMISSION|ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
             Route::get('reports/summary/{electionId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getSummaryReport']);
             Route::get('reports/detailed/{electionId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getDetailedReport']);
         });
     });
 
     // Admin Management endpoints - Super Admin and Electoral Commission only
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Super Admin|Electoral Commission'])->prefix('admin')->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':SUPER_ADMIN|ELECTORAL_COMMISSION'])->prefix('admin')->group(function () {
         // System Health & Monitoring
         Route::get('system-health', [\App\Http\Controllers\API\V1\AdminController::class, 'systemHealth']);
         Route::get('statistics', [\App\Http\Controllers\API\V1\AdminController::class, 'getStatistics']);
@@ -305,7 +305,7 @@ Route::prefix('v1')->group(function () {
         });
         
         // Electoral Commission & Election Managers: Manage complaints
-        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Electoral Commission|Election Manager|Super Admin'])->group(function () {
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTORAL_COMMISSION|ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
             Route::put('{id}/status', [\App\Http\Controllers\API\V1\ComplaintController::class, 'updateStatus']);
             Route::post('{id}/adjudicate', [\App\Http\Controllers\API\V1\ComplaintController::class, 'adjudicate']);
             Route::delete('{id}', [\App\Http\Controllers\API\V1\ComplaintController::class, 'destroy']);
@@ -326,14 +326,14 @@ Route::prefix('v1')->group(function () {
         });
         
         // Electoral Commission & Election Observers: Manage missions and accreditations
-        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Electoral Commission|Election Manager|Super Admin'])->group(function () {
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTORAL_COMMISSION|ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
             Route::post('missions', [\App\Http\Controllers\API\V1\ObserverController::class, 'createMission']);
             Route::put('missions/{id}', [\App\Http\Controllers\API\V1\ObserverController::class, 'updateMission']);
             Route::post('accreditations', [\App\Http\Controllers\API\V1\ObserverController::class, 'createAccreditation']);
         });
         
         // Election Observers: Submit reports
-        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':Election Observer|Electoral Commission|Super Admin'])->group(function () {
+        Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_OBSERVER|ELECTORAL_COMMISSION|SUPER_ADMIN'])->group(function () {
             Route::post('reports', [\App\Http\Controllers\API\V1\ObserverController::class, 'createReport']);
         });
     });

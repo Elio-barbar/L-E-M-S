@@ -26,11 +26,15 @@ class CampaignEventPolicy
     public function update(User $user, CampaignEvent $event)
     {
         // updates (e.g., changing details) should be managerial
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $user->hasRole('SUPER_ADMIN') 
+            || $user->hasRole('ELECTORAL_COMMISSION') 
+            || $user->hasRole('ELECTION_MANAGER');
     }
 
     public function delete(User $user, CampaignEvent $event)
     {
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $user->hasRole('SUPER_ADMIN') 
+            || $user->hasRole('ELECTORAL_COMMISSION') 
+            || $user->hasRole('ELECTION_MANAGER');
     }
 }

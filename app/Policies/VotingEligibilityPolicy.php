@@ -9,16 +9,18 @@ class VotingEligibilityPolicy
 {
     public function create(User $user): bool
     {
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $user->hasRole('SUPER_ADMIN') 
+            || $user->hasRole('ELECTORAL_COMMISSION') 
+            || $user->hasRole('ELECTION_MANAGER');
     }
 
     public function update(User $user, VotingEligibility $elig): bool
     {
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $this->create($user);
     }
 
     public function delete(User $user, VotingEligibility $elig): bool
     {
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $this->create($user);
     }
 }

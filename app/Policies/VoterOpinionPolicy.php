@@ -16,7 +16,7 @@ class VoterOpinionPolicy
     public function view(User $user, VoterOpinion $opinion): bool
     {
         // super admins or same party can view
-        if ($user->hasRole('Super Admin')) {
+        if ($user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION')) {
             return true;
         }
 

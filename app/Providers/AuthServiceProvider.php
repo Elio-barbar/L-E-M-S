@@ -97,5 +97,28 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('send-notifications', function ($user) {
             return in_array($user->role ?? '', ['Admin', 'Communication']);
         });
+
+        // Results viewing - allow any authenticated user to view published results
+        // Also check for role codes (new system) in addition to legacy role names
+        Gate::define('view-results', function ($user) {
+            // Allow any authenticated user to view published results
+            // Or check if user has one of the relevant roles
+            if ($user) {
+                return true; // Any authenticated user can view published results
+            }
+            return false;
+        });
+
+        // Results calculation - restricted to commission staff
+        Gate::define('calculate-results', function ($user) {
+            return $user->hasRole('SUPER_ADMIN') || 
+                   $user->hasRole('ELECTORAL_COMMISSION');
+        });
+
+        // Results publishing - restricted to commission staff
+        Gate::define('publish-results', function ($user) {
+            return $user->hasRole('SUPER_ADMIN') || 
+                   $user->hasRole('ELECTORAL_COMMISSION');
+        });
     }
 }

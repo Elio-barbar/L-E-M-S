@@ -22,16 +22,18 @@ class DelegateAccreditationPolicy
 
     public function create(User $user)
     {
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $user->hasRole('SUPER_ADMIN') 
+            || $user->hasRole('ELECTORAL_COMMISSION') 
+            || $user->hasRole('ELECTION_MANAGER');
     }
 
     public function update(User $user, DelegateAccreditation $acc)
     {
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $this->create($user);
     }
 
     public function delete(User $user, DelegateAccreditation $acc)
     {
-        return $user->hasRole('Election Manager') || $user->hasRole('Admin');
+        return $this->create($user);
     }
 }

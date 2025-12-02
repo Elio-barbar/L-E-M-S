@@ -178,6 +178,9 @@ class AuthController extends Controller
         // Create token (no abilities needed for basic auth)
         $token = $user->createToken('auth-token')->plainTextToken;
 
+        // Load roles relationship before returning
+        $user->load('roles');
+
         return response()->json(['success' => true, 'token' => $token, 'data' => $user]);
     }
 

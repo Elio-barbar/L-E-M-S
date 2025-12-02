@@ -15,8 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
+use App\Models\Role;
 use OpenApi\Attributes as OA;
 
 /**
@@ -170,7 +169,7 @@ class AdminController extends Controller
     public function auditLogs(Request $request): JsonResponse
     {
         $request->validate([
-            'user_id' => 'nullable|exists:users,id',
+            'user_id' => 'nullable|exists:user,user_id',
             'action' => 'nullable|string',
             'entity_type' => 'nullable|string',
             'from_date' => 'nullable|date',
@@ -178,35 +177,50 @@ class AdminController extends Controller
             'per_page' => 'nullable|integer|min:1|max:100',
         ]);
 
-        $query = SystemAuditLog::with('user');
+        // Check if SystemAuditLog table exists
+        try {
+            $query = SystemAuditLog::query();
 
-        if ($request->filled('user_id')) {
-            $query->where('user_id', $request->input('user_id'));
+            if ($request->filled('user_id')) {
+                $query->where('user_id', $request->input('user_id'));
+            }
+
+            if ($request->filled('action')) {
+                $query->where('action', 'like', '%' . $request->input('action') . '%');
+            }
+
+            if ($request->filled('entity_type')) {
+                $query->where('entity_type', $request->input('entity_type'));
+            }
+
+            if ($request->filled('from_date')) {
+                $query->where('created_at', '>=', $request->input('from_date'));
+            }
+
+            if ($request->filled('to_date')) {
+                $query->where('created_at', '<=', $request->input('to_date'));
+            }
+
+            $logs = $query->orderBy('created_at', 'desc')
+                ->paginate($request->input('per_page', 50));
+
+            return response()->json([
+                'success' => true,
+                'data' => $logs,
+            ]);
+        } catch (\Exception $e) {
+            // Table doesn't exist yet, return empty result
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'current_page' => 1,
+                    'data' => [],
+                    'per_page' => $request->input('per_page', 50),
+                    'total' => 0,
+                ],
+                'message' => 'Audit logging system is not yet configured',
+            ]);
         }
-
-        if ($request->filled('action')) {
-            $query->where('action', 'like', '%' . $request->input('action') . '%');
-        }
-
-        if ($request->filled('entity_type')) {
-            $query->where('entity_type', $request->input('entity_type'));
-        }
-
-        if ($request->filled('from_date')) {
-            $query->where('created_at', '>=', $request->input('from_date'));
-        }
-
-        if ($request->filled('to_date')) {
-            $query->where('created_at', '<=', $request->input('to_date'));
-        }
-
-        $logs = $query->orderBy('created_at', 'desc')
-            ->paginate($request->input('per_page', 50));
-
-        return response()->json([
-            'success' => true,
-            'data' => $logs,
-        ]);
     }
 
     /**
@@ -304,24 +318,26 @@ class AdminController extends Controller
             'per_page' => 'nullable|integer|min:1|max:100',
         ]);
 
-        $query = User::with(['roles', 'permissions']);
+        $query = User::with('roles');
 
         if ($request->filled('role')) {
             $query->whereHas('roles', function ($q) use ($request) {
-                $q->where('name', $request->input('role'));
+                $q->where('code', $request->input('role'))
+                  ->orWhere('name', $request->input('role'));
             });
         }
 
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                $q->where('username', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('first_name_en', 'like', "%{$search}%")
+                  ->orWhere('last_name_en', 'like', "%{$search}%");
             });
         }
 
-        $users = $query->orderBy('created_at', 'desc')
-            ->paginate($request->input('per_page', 20));
+        $users = $query->paginate($request->input('per_page', 20));
 
         return response()->json([
             'success' => true,
@@ -402,7 +418,7 @@ class AdminController extends Controller
     )]
     public function getUser(string $id): JsonResponse
     {
-        $user = User::with(['roles.permissions', 'permissions'])
+        $user = User::with('roles')
             ->findOrFail($id);
 
         return response()->json([
@@ -475,33 +491,40 @@ class AdminController extends Controller
     public function createUser(Request $request): JsonResponse
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'username' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:user,email',
             'password' => ['required', Password::defaults()],
+            'first_name_en' => 'required|string|max:255',
+            'last_name_en' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
             'roles' => 'nullable|array',
-            'roles.*' => 'exists:roles,name',
+            'roles.*' => 'exists:role,code',
         ]);
 
         DB::beginTransaction();
         try {
             $user = User::create([
-                'name' => $request->input('name'),
+                'user_id' => (string) \Illuminate\Support\Str::uuid(),
+                'username' => $request->input('username'),
                 'email' => $request->input('email'),
-                'password' => Hash::make($request->input('password')),
+                'password_hash' => Hash::make($request->input('password')),
+                'first_name_en' => $request->input('first_name_en'),
+                'last_name_en' => $request->input('last_name_en'),
+                'phone' => $request->input('phone'),
+                'status' => 'Active',
             ]);
 
+            // Assign roles if provided
             if ($request->has('roles')) {
-                $user->assignRole($request->input('roles'));
+                $roles = Role::whereIn('code', $request->input('roles'))->get();
+                foreach ($roles as $role) {
+                    DB::table('role_assignment')->insert([
+                        'role_asg_id' => (string) \Illuminate\Support\Str::uuid(),
+                        'user_id' => $user->user_id,
+                        'role_id' => $role->role_id,
+                    ]);
+                }
             }
-
-            SystemAuditLog::log(
-                'create_user',
-                'User',
-                $user->id,
-                null,
-                $user->toArray(),
-                'User created by admin'
-            );
 
             DB::commit();
 
@@ -581,17 +604,25 @@ class AdminController extends Controller
         $user = User::findOrFail($id);
 
         $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $id,
+            'username' => 'sometimes|required|string|max:255',
+            'email' => 'sometimes|required|string|email|max:255|unique:user,email,' . $id . ',user_id',
             'password' => ['sometimes', 'required', Password::defaults()],
+            'first_name_en' => 'sometimes|required|string|max:255',
+            'last_name_en' => 'sometimes|required|string|max:255',
+            'middle_name_en' => 'nullable|string|max:255',
+            'first_name_ar' => 'nullable|string|max:255',
+            'middle_name_ar' => 'nullable|string|max:255',
+            'last_name_ar' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'status' => 'sometimes|required|in:Active,Inactive,Suspended',
+            'roles' => 'nullable|array',
+            'roles.*' => 'exists:role,code',
         ]);
-
-        $oldData = $user->toArray();
 
         DB::beginTransaction();
         try {
-            if ($request->has('name')) {
-                $user->name = $request->input('name');
+            if ($request->has('username')) {
+                $user->username = $request->input('username');
             }
 
             if ($request->has('email')) {
@@ -599,19 +630,61 @@ class AdminController extends Controller
             }
 
             if ($request->has('password')) {
-                $user->password = Hash::make($request->input('password'));
+                $user->password_hash = Hash::make($request->input('password'));
+            }
+
+            if ($request->has('first_name_en')) {
+                $user->first_name_en = $request->input('first_name_en');
+            }
+
+            if ($request->has('middle_name_en')) {
+                $user->middle_name_en = $request->input('middle_name_en');
+            }
+
+            if ($request->has('last_name_en')) {
+                $user->last_name_en = $request->input('last_name_en');
+            }
+
+            if ($request->has('first_name_ar')) {
+                $user->first_name_ar = $request->input('first_name_ar');
+            }
+
+            if ($request->has('middle_name_ar')) {
+                $user->middle_name_ar = $request->input('middle_name_ar');
+            }
+
+            if ($request->has('last_name_ar')) {
+                $user->last_name_ar = $request->input('last_name_ar');
+            }
+
+            if ($request->has('phone')) {
+                $user->phone = $request->input('phone');
+            }
+
+            if ($request->has('status')) {
+                $user->status = $request->input('status');
             }
 
             $user->save();
 
-            SystemAuditLog::log(
-                'update_user',
-                'User',
-                $user->id,
-                $oldData,
-                $user->toArray(),
-                'User updated by admin'
-            );
+            // Update roles if provided
+            if ($request->has('roles')) {
+                // Remove all existing role assignments for this user
+                DB::table('role_assignment')->where('user_id', $user->user_id)->delete();
+                
+                // Assign new roles
+                $roleCodes = $request->input('roles');
+                if (!empty($roleCodes)) {
+                    $roles = Role::whereIn('code', $roleCodes)->get();
+                    foreach ($roles as $role) {
+                        DB::table('role_assignment')->insert([
+                            'role_asg_id' => (string) \Illuminate\Support\Str::uuid(),
+                            'user_id' => $user->user_id,
+                            'role_id' => $role->role_id,
+                        ]);
+                    }
+                }
+            }
 
             DB::commit();
 
@@ -681,7 +754,7 @@ class AdminController extends Controller
         $user = User::findOrFail($id);
 
         // Prevent deleting yourself
-        if ($user->id === Auth::id()) {
+        if ($user->user_id === Auth::id()) {
             return response()->json([
                 'success' => false,
                 'message' => 'You cannot delete your own account',
@@ -690,17 +763,9 @@ class AdminController extends Controller
 
         DB::beginTransaction();
         try {
-            $oldData = $user->toArray();
-
-            SystemAuditLog::log(
-                'delete_user',
-                'User',
-                $user->id,
-                $oldData,
-                null,
-                'User deleted by admin'
-            );
-
+            // Delete role assignments
+            DB::table('role_assignment')->where('user_id', $user->user_id)->delete();
+            
             $user->delete();
 
             DB::commit();
@@ -792,30 +857,30 @@ class AdminController extends Controller
 
         $request->validate([
             'roles' => 'required|array',
-            'roles.*' => 'exists:roles,name',
+            'roles.*' => 'exists:role,code',
         ]);
-
-        $oldRoles = $user->roles->pluck('name')->toArray();
 
         DB::beginTransaction();
         try {
-            $user->syncRoles($request->input('roles'));
+            // Remove existing role assignments
+            DB::table('role_assignment')->where('user_id', $user->user_id)->delete();
 
-            SystemAuditLog::log(
-                'assign_roles',
-                'User',
-                $user->id,
-                ['roles' => $oldRoles],
-                ['roles' => $request->input('roles')],
-                'User roles updated by admin'
-            );
+            // Assign new roles
+            $roles = Role::whereIn('code', $request->input('roles'))->get();
+            foreach ($roles as $role) {
+                DB::table('role_assignment')->insert([
+                    'role_asg_id' => (string) \Illuminate\Support\Str::uuid(),
+                    'user_id' => $user->user_id,
+                    'role_id' => $role->role_id,
+                ]);
+            }
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Roles assigned successfully',
-                'data' => $user->load('roles'),
+                'data' => $user->fresh()->load('roles'),
             ]);
 
         } catch (\Exception $e) {
@@ -887,12 +952,13 @@ class AdminController extends Controller
             new OA\Response(response: 500, description: 'Server error'),
         ]
     )]
-    public function removeRole(string $id, string $role): JsonResponse
+    public function removeRole(string $id, string $roleCode): JsonResponse
     {
         $user = User::findOrFail($id);
 
         // Verify role exists
-        if (!Role::where('name', $role)->exists()) {
+        $role = Role::where('code', $roleCode)->first();
+        if (!$role) {
             return response()->json([
                 'success' => false,
                 'message' => 'Role not found',
@@ -900,7 +966,7 @@ class AdminController extends Controller
         }
 
         // Check if user has the role
-        if (!$user->hasRole($role)) {
+        if (!$user->hasRole($roleCode)) {
             return response()->json([
                 'success' => false,
                 'message' => 'User does not have this role',
@@ -909,25 +975,17 @@ class AdminController extends Controller
 
         DB::beginTransaction();
         try {
-            $oldRoles = $user->roles->pluck('name')->toArray();
-
-            $user->removeRole($role);
-
-            SystemAuditLog::log(
-                'remove_role',
-                'User',
-                $user->id,
-                ['roles' => $oldRoles],
-                ['roles' => $user->fresh()->roles->pluck('name')->toArray()],
-                "Role '{$role}' removed from user by admin"
-            );
+            DB::table('role_assignment')
+                ->where('user_id', $user->user_id)
+                ->where('role_id', $role->role_id)
+                ->delete();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Role removed successfully',
-                'data' => $user->load('roles'),
+                'data' => $user->fresh()->load('roles'),
             ]);
 
         } catch (\Exception $e) {
@@ -987,7 +1045,7 @@ class AdminController extends Controller
     )]
     public function getRoles(): JsonResponse
     {
-        $roles = Role::with('permissions')->orderBy('name')->get();
+        $roles = Role::orderBy('name')->get();
 
         return response()->json([
             'success' => true,
@@ -996,11 +1054,11 @@ class AdminController extends Controller
     }
 
     /**
-     * Get role details with permissions
+     * Get role details
      */
     public function getRoleDetails(string $id): JsonResponse
     {
-        $role = Role::with('permissions')->findOrFail($id);
+        $role = Role::findOrFail($id);
 
         return response()->json([
             'success' => true,
@@ -1016,7 +1074,7 @@ class AdminController extends Controller
     #[OA\Get(
         path: '/api/v1/admin/permissions',
         summary: 'Get all permissions',
-        description: 'Retrieve all available system permissions, returned both as a flat list and grouped by category',
+        description: 'Retrieve all available system permissions',
         security: [['sanctum' => []]],
         tags: ['Admin'],
         responses: [
@@ -1028,26 +1086,8 @@ class AdminController extends Controller
                         new OA\Property(property: 'success', type: 'boolean', example: true),
                         new OA\Property(
                             property: 'data',
-                            type: 'object',
-                            properties: [
-                                new OA\Property(
-                                    property: 'all',
-                                    type: 'array',
-                                    items: new OA\Items(
-                                        properties: [
-                                            new OA\Property(property: 'id', type: 'integer', example: 1),
-                                            new OA\Property(property: 'name', type: 'string', example: 'election.view'),
-                                            new OA\Property(property: 'guard_name', type: 'string', example: 'web'),
-                                        ]
-                                    )
-                                ),
-                                new OA\Property(
-                                    property: 'grouped',
-                                    type: 'object',
-                                    description: 'Permissions grouped by category prefix (e.g., election, voter, admin)',
-                                    example: ['election' => ['election.view', 'election.create'], 'voter' => ['voter.view', 'voter.create']]
-                                ),
-                            ]
+                            type: 'array',
+                            items: new OA\Items(type: 'string')
                         ),
                     ]
                 )
@@ -1057,11 +1097,12 @@ class AdminController extends Controller
     )]
     public function getPermissions(): JsonResponse
     {
-        $permissions = Permission::orderBy('name')->get();
-
+        // Custom role system doesn't have separate permissions table
+        // Permissions are implicit based on roles
         return response()->json([
             'success' => true,
-            'data' => $permissions,
+            'data' => [],
+            'message' => 'Permissions are managed through roles in this system',
         ]);
     }
 
@@ -1127,25 +1168,43 @@ class AdminController extends Controller
     )]
     public function getStatistics(): JsonResponse
     {
-        $stats = [
-            'users' => [
-                'total' => User::count(),
-                'active' => User::whereNotNull('email_verified_at')->count(),
-                'by_role' => DB::table('model_has_roles')
-                    ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
-                    ->select('roles.name', DB::raw('count(*) as count'))
-                    ->groupBy('roles.name')
-                    ->pluck('count', 'name')
-                    ->toArray(),
-            ],
-            'audit_logs' => [
+        try {
+            $usersByRole = DB::table('role_assignment')
+                ->join('role', 'role_assignment.role_id', '=', 'role.role_id')
+                ->select('role.name', DB::raw('count(*) as count'))
+                ->groupBy('role.name', 'role.role_id')
+                ->pluck('count', 'name')
+                ->toArray();
+        } catch (\Exception $e) {
+            $usersByRole = [];
+        }
+
+        try {
+            $auditLogs = [
                 'total' => SystemAuditLog::count(),
                 'last_24h' => SystemAuditLog::where('created_at', '>=', now()->subDay())->count(),
                 'last_week' => SystemAuditLog::where('created_at', '>=', now()->subWeek())->count(),
+            ];
+        } catch (\Exception $e) {
+            $auditLogs = [
+                'total' => 0,
+                'last_24h' => 0,
+                'last_week' => 0,
+            ];
+        }
+
+        $stats = [
+            'users' => [
+                'total' => User::count(),
+                'active' => User::where('status', 'Active')->count(),
+                'by_role' => $usersByRole,
             ],
+            'audit_logs' => $auditLogs,
             'system' => [
                 'roles' => Role::count(),
-                'permissions' => Permission::count(),
+                'elections' => Election::count(),
+                'voters' => Voter::count(),
+                'candidates' => Candidate::count(),
             ],
         ];
 

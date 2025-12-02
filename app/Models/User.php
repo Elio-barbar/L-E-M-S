@@ -59,7 +59,6 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'last_login_at' => 'datetime',
-        'password_hash' => 'hashed',
     ];
 
     // Helper accessor to get full name in Arabic
@@ -113,6 +112,14 @@ class User extends Authenticatable
     public function hasRole($roleCode)
     {
         return $this->roles()->where('code', $roleCode)->exists();
+    }
+
+    /**
+     * Get the password for authentication
+     */
+    public function getAuthPassword()
+    {
+        return $this->password_hash;
     }
 
     /**
