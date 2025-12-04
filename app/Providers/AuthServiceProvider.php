@@ -48,54 +48,54 @@ class AuthServiceProvider extends ServiceProvider
 
         // Count verification workflow
         Gate::define('verify-count', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Commission', 'Supervisor']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION') || $user->hasRole('ELECTION_MANAGER');
         });
 
         // Geographic entity management
         Gate::define('manage-geography', function ($user) {
-            return ($user->role ?? '') === 'Admin';
+            return $user->hasRole('SUPER_ADMIN');
         });
 
         // Party & alliance management
         Gate::define('manage-parties', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Commission']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         Gate::define('manage-alliances', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Commission']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         // Finance management
         Gate::define('manage-donors', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Finance']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         Gate::define('manage-donations', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Finance']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         Gate::define('view-finance-reports', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Finance', 'Commission']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         // Media management
         Gate::define('manage-media', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Communication']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         // Survey management
         Gate::define('manage-surveys', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Research']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         // Debate management
         Gate::define('manage-debates', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Commission']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         // Notifications
         Gate::define('send-notifications', function ($user) {
-            return in_array($user->role ?? '', ['Admin', 'Communication']);
+            return $user->hasRole('SUPER_ADMIN') || $user->hasRole('ELECTORAL_COMMISSION');
         });
 
         // Results viewing - allow any authenticated user to view published results

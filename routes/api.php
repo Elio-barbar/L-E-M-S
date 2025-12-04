@@ -10,6 +10,7 @@ use App\Http\Controllers\API\V1\Election\ElectionController;
 Route::prefix('db')->group(function () {
     Route::get('tables', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'listTables']);
     Route::get('summary', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'getDatabaseSummary']);
+    Route::post('sql', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'executeSql']); // NEW
     Route::get('table/{tableName}', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'getTableData']);
     Route::get('table/{tableName}/info', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'getTableInfo']);
     Route::get('table/{tableName}/search', [\App\Http\Controllers\API\DatabaseVisualizerController::class, 'searchTable']);
@@ -133,13 +134,33 @@ Route::prefix('v1')->group(function () {
     });
 
     // Party (Makina Intikhabiya) endpoints - require auth and party role
-    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':PARTY_MANAGER|PARTY_DELEGATE'])->prefix('party')->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':PARTY_MANAGER'])->prefix('party')->group(function () {
+        // Portal Endpoints (New)
+        Route::get('dashboard', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'dashboard']);
+        Route::get('dashboard/stats', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'dashboard']); // Alias for stats
+        Route::get('dashboard/sentiment', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'sentimentDashboard']); // NEW: Fix for 500 error
+        Route::get('dashboard/activity', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'activity']); // NEW
+        Route::get('dashboard/top-zones', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'topZones']); // NEW
+        
+        Route::get('candidates', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'candidates']);
+        Route::get('lists', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'lists']);
+        Route::get('voters', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'voters']);
+        Route::get('zones', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'zones']); // NEW: Fix for 404 error
+        Route::get('delegates', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'delegates']); // NEW
+        Route::get('results/live', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'liveResults']); // NEW: Fix for 404 error
+
+        // Management Endpoints
+        Route::get('candidates/available', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'getAvailableCandidates']);
+        Route::post('candidates', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'addCandidates']);
+        Route::post('lists', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'createList']);
+        Route::post('lists/{id}/candidates', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'addCandidatesToList']);
+
         // Legacy endpoints
         Route::get('/', [\App\Http\Controllers\API\V1\Party\VoterSentimentController::class, 'index']);
         Route::post('voters/{voter}/opinions', [\App\Http\Controllers\API\V1\Party\VoterSentimentController::class, 'store']);
         
         // Party Dashboard Analytics (Makina Advanced Features)
-        Route::get('dashboard', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'index']);
+        // Route::get('dashboard', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'index']); // Replaced by Portal Dashboard
         
         // Sentiment Analysis
         Route::prefix('sentiment')->group(function () {
@@ -254,6 +275,7 @@ Route::prefix('v1')->group(function () {
     Route::prefix('results')->group(function () {
         // Public access - viewing results
         Route::get('elections/{electionId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getElectionResults']);
+        Route::get('elections/{electionId}/parties', [\App\Http\Controllers\API\V1\ResultsController::class, 'getPartyResults']);
         Route::get('zones/{zoneId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getZoneResults']);
         Route::get('candidates/{candidateId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getCandidateResults']);
         

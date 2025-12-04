@@ -67,6 +67,11 @@ class Voter extends Model
         return $this->belongsTo(District::class, 'domicile_district_id', 'district_id');
     }
 
+    public function district()
+    {
+        return $this->belongsTo(District::class, 'domicile_district_id', 'district_id');
+    }
+
     public function registrations()
     {
         return $this->hasMany(Registration::class, 'voter_id', 'voter_id');

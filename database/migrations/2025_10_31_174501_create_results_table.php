@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('result_id', 36)->primary();
             $table->string('election_id', 36);
             $table->string('zone_id', 36);
-            $table->string('candidate_id', 36);
+            $table->string('candidate_id', 36)->nullable(); // Made nullable for list-only results
             $table->string('list_id', 36);
             $table->integer('total_list_votes_in_zone')->nullable();
             $table->integer('total_preferential_votes');
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->foreign('zone_id')->references('zone_id')->on('electoral_zone')->onDelete('restrict')->onUpdate('cascade');
             $table->foreign('candidate_id')->references('candidate_id')->on('candidate')->onDelete('restrict')->onUpdate('cascade');
             $table->foreign('list_id')->references('list_id')->on('list')->onDelete('restrict')->onUpdate('cascade');
-            $table->unique(['election_id', 'candidate_id']);
+            // $table->unique(['election_id', 'candidate_id']); // Removed strict unique constraint to allow nulls
             $table->timestamps(0);
             
             // Indexes

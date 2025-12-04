@@ -127,7 +127,7 @@ class ResultsService
             ->join('district', 'polling_center.district_id', '=', 'district.district_id')
             ->join('zone_district', 'district.district_id', '=', 'zone_district.district_id')
             ->where('zone_district.zone_id', $electoralZoneId)
-            ->where('count_record.status', 'Verified')
+            ->where('count_record.status', 'verified')
             ->select('count_record.count_id')
             ->pluck('count_id');
     }
@@ -228,9 +228,12 @@ class ResultsService
         if ($remainingSeats > 0) {
             $sortedByRemainder = $results->sortByDesc('remainder')->values();
             
-            for ($i = 0; $i < $remainingSeats && $i < $sortedByRemainder->count(); $i++) {
-                $sortedByRemainder[$i]['seats_won']++;
-            }
+            $sortedByRemainder = $sortedByRemainder->map(function ($item, $key) use ($remainingSeats) {
+                if ($key < $remainingSeats) {
+                    $item['seats_won']++;
+                }
+                return $item;
+            });
             
             // Re-sort by list_id to maintain order
             $results = $sortedByRemainder->sortBy('list_id')->values();
@@ -270,7 +273,7 @@ class ResultsService
                 'required' => $req['seat_count'],
                 'filled' => 0,
             ];
-        });
+        })->all();
 
         $candidateResults = collect();
 
@@ -412,14 +415,18 @@ class ResultsService
             ->with(['candidate', 'list', 'zone'])
             ->get();
 
-        $winners = $results->where('is_winner', true);
+        // Only count candidate winners to avoid double counting with list totals
+        $winners = $results->where('is_winner', true)->whereNotNull('candidate_id');
+        
+        // For total votes, we should use list totals (candidate_id is null)
+        $listResults = $results->whereNull('candidate_id');
 
         return [
             'total_seats' => $winners->sum('seats_won'),
-            'total_votes' => $results->sum('total_list_votes_in_zone'),
+            'total_votes' => $listResults->sum('total_list_votes_in_zone'),
             'electoral_zones' => $results->groupBy('zone_id')->count(),
-            'winning_candidates' => $winners->where('candidate_id', '!=', null)->count(),
-            'winning_lists' => $winners->where('list_id', '!=', null)->unique('list_id')->count(),
+            'winning_candidates' => $winners->count(),
+            'winning_lists' => $winners->unique('list_id')->count(),
         ];
     }
 
@@ -438,5 +445,59 @@ class ResultsService
             'status' => 'Official',
             'published_at' => now(),
         ]);
+    }
+
+    /**
+     * Get results aggregated by party
+     */
+    public function getResultsByParty(string $electionId): Collection
+    {
+        $results = Result::where('election_id', $electionId)
+            ->where('status', '!=', 'Preliminary')
+            ->with(['candidate.parties', 'zone'])
+            ->get();
+
+        $partyStats = collect();
+
+        foreach ($results as $result) {
+            // Skip list-level results to avoid double counting and misattribution
+            if (!$result->candidate_id) {
+                continue;
+            }
+
+            // Determine party (use first party or 'Independent')
+            $party = $result->candidate?->parties->first();
+            $partyName = $party ? $party->name : 'Independent';
+            $partyId = $party ? $party->party_id : 'independent';
+            // Assuming party might have color in future, or use a hash of name for consistency
+            $partyColor = '#808080'; 
+
+            if (!$partyStats->has($partyId)) {
+                $partyStats->put($partyId, [
+                    'party_id' => $partyId,
+                    'party_name' => $partyName,
+                    'seats_won' => 0,
+                    'total_preferential_votes' => 0,
+                    'winning_candidates' => []
+                ]);
+            }
+
+            $stats = $partyStats->get($partyId);
+            $stats['total_preferential_votes'] += $result->total_preferential_votes;
+
+            if ($result->is_winner) {
+                $stats['seats_won'] += $result->seats_won;
+                $stats['winning_candidates'][] = [
+                    'candidate_id' => $result->candidate_id,
+                    'name' => $result->candidate?->full_name_en,
+                    'zone' => $result->zone?->name_en,
+                    'votes' => $result->total_preferential_votes
+                ];
+            }
+
+            $partyStats->put($partyId, $stats);
+        }
+
+        return $partyStats->values()->sortByDesc('seats_won');
     }
 }

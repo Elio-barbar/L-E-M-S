@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEMS DB Studio</title>
+    <style>
+        :root {
+            --sidebar-width: 300px;
+            --header-height: 50px;
+            --accent-color: #007acc;
+            --accent-hover: #0062a3;
+            --bg-root: #1e1e1e;
+            --bg-sidebar: #252526;
+            --bg-editor: #1e1e1e;
+            --bg-panel: #1e1e1e;
+            --border-color: #3e3e42;
+            --text-primary: #cccccc;
+            --text-secondary: #858585;
+            --text-highlight: #ffffff;
+            --item-hover: #2a2d2e;
+            --item-active: #37373d;
+            --success-color: #4ec9b0;
+            --error-color: #f48771;
+            --keyword-color: #569cd6;
+            --string-color: #ce9178;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #424242 transparent; }
+        
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #424242; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4f4f4f; }
+
+        body {
+            font-family: 'Segoe UI', 'SF Pro Text', Helvetica, Arial, sans-serif;
+            background: var(--bg-root);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            font-size: 13px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            height: var(--header-height);
+            padding: 0 15px;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            color: var(--text-highlight);
+            border-bottom: 1px solid var(--border-color);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-search {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-search input {
+            width: 100%;
+            background: #3c3c3c;
+            border: 1px solid transparent;
+            color: var(--text-primary);
+            padding: 6px 10px;
+            border-radius: 2px;
+            outline: none;
+        }
+        .sidebar-search input:focus { border-color: var(--accent-color); }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .table-item {
+            padding: 6px 15px;
+            cursor: pointer;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .table-item:hover { background: var(--item-hover); }
+        .table-item.active { background: var(--item-active); color: var(--text-highlight); }
+        .table-icon { margin-right: 8px; color: var(--text-secondary); font-size: 14px; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-root);
+            min-width: 0; /* Prevent flex overflow */
+        }
+
+        .main-header {
+            height: var(--header-height);
+            background: var(--bg-sidebar);
+            display: flex;
+            align-items: flex-end;
+            padding-left: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tabs { display: flex; height: 100%; }
+        
+        .tab {
+            padding: 0 20px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-right: 1px solid var(--border-color);
+            background: var(--bg-sidebar);
+            position: relative;
+        }
+
+        .tab:hover { background: var(--bg-root); color: var(--text-primary); }
+        
+        .tab.active {
+            background: var(--bg-root);
+            color: var(--text-highlight);
+            border-top: 2px solid var(--accent-color);
+        }
+
+        .toolbar {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: var(--bg-root);
+        }
+
+        .btn {
+            padding: 6px 12px;
+            background: #0e639c;
+            color: white;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover { background: #1177bb; }
+        .btn.secondary { background: #3c3c3c; }
+        .btn.secondary:hover { background: #4c4c4c; }
+
+        .content-area {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Data Table */
+        .table-wrapper {
+            flex: 1;
+            overflow: auto;
+            position: relative;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            white-space: nowrap;
+            max-width: 400px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        th {
+            background: #2d2d2d;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-weight: 600;
+            color: var(--text-highlight);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        tr:hover { background: #2a2d2e; }
+
+        /* SQL Editor */
+        .sql-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .editor-wrapper {
+            height: 200px;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+            background: #1e1e1e;
+        }
+
+        #sqlInput {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            color: #d4d4d4;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            padding: 15px;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+            z-index: 2;
+            position: relative;
+        }
+
+        /* Autocomplete Popup */
+        #suggestions {
+            position: absolute;
+            background: #252526;
+            border: 1px solid #454545;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 100;
+            display: none;
+            max-height: 200px;
+            overflow-y: auto;
+            width: 200px;
+            border-radius: 4px;
+        }
+
+        .suggestion-item {
+            padding: 5px 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .suggestion-item:hover, .suggestion-item.selected {
+            background: #094771;
+            color: white;
+        }
+
+        .suggestion-type {
+            font-size: 10px;
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+
+        .results-pane {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            padding: 5px 15px;
+            background: var(--accent-color);
+            color: white;
+            font-size: 12px;
+            display: none;
+        }
+        .status-bar.error { background: var(--error-color); color: #333; }
+
+        /* Loading */
+        .loader {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-secondary);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .spinner {
+            width: 30px; height: 30px;
+            border: 3px solid #333;
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Pagination */
+        .pagination {
+            padding: 8px 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-sidebar);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span>LEMS DB Studio</span>
+        </div>
+        <div class="sidebar-search">
+            <input type="text" placeholder="Filter tables..." id="tableSearch" onkeyup="filterTables()">
+        </div>
+        <div class="sidebar-content" id="tableList">
+            <!-- Tables injected here -->
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="main-header">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('browse')" id="tab-browse">Data Browser</div>
+                <div class="tab" onclick="switchTab('sql')" id="tab-sql">SQL Query</div>
+                <div class="tab" onclick="switchTab('structure')" id="tab-structure">Structure</div>
+            </div>
+        </div>
+
+        <!-- BROWSE TAB -->
+        <div class="content-area" id="content-browse">
+            <div class="toolbar">
+                <button class="btn secondary" onclick="refreshTable()">🔄 Refresh</button>
+                <div style="flex:1"></div>
+                <span id="tableContext" style="color: var(--text-secondary); margin-right: 10px;">Select a table</span>
+            </div>
+            <div class="table-wrapper" id="browseContainer">
+                <div style="display:flex; height:100%; align-items:center; justify-content:center; color:#555;">
+                    Select a table from the sidebar to view data
+                </div>
+            </div>
+            <div class="pagination" id="browsePagination" style="display:none">
+                <span id="recordInfo">0 - 0 of 0</span>
+                <div style="display:flex; gap:5px;">
+                    <button class="btn secondary" onclick="prevPage()">Previous</button>
+                    <button class="btn secondary" onclick="nextPage()">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SQL TAB -->
+        <div class="content-area" id="content-sql" style="display: none;">
+            <div class="sql-container">
+                <div class="editor-wrapper">
+                    <textarea id="sqlInput" placeholder="-- Type your SQL query here...&#10;SELECT * FROM users LIMIT 10;" spellcheck="false"></textarea>
+                    <div id="suggestions"></div>
+                </div>
+                <div class="toolbar">
+                    <button class="btn" onclick="executeSql()">▶ Run Query (Ctrl+Enter)</button>
+                    <button class="btn secondary" onclick="clearSql()">Clear</button>
+                </div>
+                <div class="results-pane">
+                    <div id="sqlStatus" class="status-bar"></div>
+                    <div class="table-wrapper" id="sqlResultContainer">
+                        <div style="padding:20px; color:#555;">Results will appear here</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STRUCTURE TAB -->
+        <div class="content-area" id="content-structure" style="display: none;">
+            <div class="table-wrapper" id="structureContainer"></div>
+        </div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <span>Processing...</span>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/db';
+        let tables = [];
+        let allColumns = new Set();
+        let currentTable = null;
+        let currentPage = 0;
+        const pageSize = 100;
+
+        // Autocomplete Data
+        const sqlKeywords = ['SELECT', 'FROM', 'WHERE', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'ON', 'GROUP BY', 'ORDER BY', 'LIMIT', 'OFFSET', 'AND', 'OR', 'NOT', 'NULL', 'IS', 'LIKE', 'IN', 'BETWEEN', 'COUNT', 'AVG', 'SUM', 'MAX', 'MIN', 'AS', 'DISTINCT', 'CREATE', 'TABLE', 'DROP', 'ALTER', 'PRAGMA'];
+        
+        window.onload = () => {
+            loadTables();
+            setupAutocomplete();
+        };
+
+        // --- DATA LOADING ---
+
+        async function loadTables() {
+            try {
+                const res = await fetch(`${API_BASE}/tables`);
+                const data = await res.json();
+                if(data.success) {
+                    tables = data.tables;
+                    renderTableList(tables);
+                    fetchAllColumns();
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function fetchAllColumns() {
+            for (const table of tables) {
+                try {
+                    const res = await fetch(`${API_BASE}/sql`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ query: `PRAGMA table_info(${table})` })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        data.data.forEach(row => allColumns.add(row.name));
+                    }
+                } catch(e) {}
+            }
+        }
+
+        function renderTableList(list) {
+            const container = document.getElementById('tableList');
+            container.innerHTML = '';
+            list.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'table-item';
+                div.innerHTML = `<span class="table-icon">▦</span> ${t}`;
+                div.onclick = () => selectTable(t);
+                if(currentTable === t) div.classList.add('active');
+                container.appendChild(div);
+            });
+        }
+
+        function filterTables() {
+            const term = document.getElementById('tableSearch').value.toLowerCase();
+            const filtered = tables.filter(t => t.toLowerCase().includes(term));
+            renderTableList(filtered);
+        }
+
+        function selectTable(table) {
+            currentTable = table;
+            currentPage = 0;
+            document.getElementById('tableContext').innerText = table;
+            
+            // Highlight sidebar
+            document.querySelectorAll('.table-item').forEach(el => {
+                el.classList.toggle('active', el.innerText.includes(table)); // Simple check
+            });
+
+            if(document.getElementById('tab-browse').classList.contains('active')) {
+                loadTableData();
+            } else if(document.getElementById('tab-structure').classList.contains('active')) {
+                loadStructure();
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            document.querySelectorAll('.content-area').forEach(el => el.style.display = 'none');
+            document.getElementById(`content-${tab}`).style.display = 'flex'; // Flex for layout
+
+            if(tab === 'browse' && currentTable) loadTableData();
+            if(tab === 'structure' && currentTable) loadStructure();
+        }
+
+        async function loadTableData() {
+            if(!currentTable) return;
+            showLoader(true);
+            try {
+                const res = await fetch(`${API_BASE}/table/${currentTable}?limit=${pageSize}&offset=${currentPage * pageSize}`);
+                const data = await res.json();
+                
+                if(data.success) {
+                    renderGrid(data.data, 'browseContainer');
+                    updatePagination(data.total, data.count);
+                } else {
+                    showError(data.message, 'browseContainer');
+                }
+            } catch(e) { showError('Network Error', 'browseContainer'); }
+            showLoader(false);
+        }
+
+        async function loadStructure() {
+            if(!currentTable) return;
+            showLoader(true);
+            try {
+                const res = await fetch(`${API_BASE}/sql`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ query: `PRAGMA table_info(${currentTable})` })
+                });
+                const data = await res.json();
+                if(data.success) renderGrid(data.data, 'structureContainer');
+            } catch(e) {}
+            showLoader(false);
+        }
+
+        async function executeSql() {
+            const query = document.getElementById('sqlInput').value;
+            if(!query.trim()) return;
+            
+            showLoader(true);
+            document.getElementById('sqlStatus').style.display = 'none';
+            
+            try {
+                const res = await fetch(`${API_BASE}/sql`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ query })
+                });
+                const data = await res.json();
+                
+                const statusEl = document.getElementById('sqlStatus');
+                statusEl.style.display = 'block';
+                statusEl.innerText = data.message;
+                statusEl.className = data.success ? 'status-bar' : 'status-bar error';
+
+                if(data.success && data.data) {
+                    renderGrid(data.data, 'sqlResultContainer');
+                } else if (!data.success) {
+                    document.getElementById('sqlResultContainer').innerHTML = '';
+                }
+            } catch(e) {
+                document.getElementById('sqlStatus').innerText = 'Execution Failed';
+                document.getElementById('sqlStatus').className = 'status-bar error';
+                document.getElementById('sqlStatus').style.display = 'block';
+            }
+            showLoader(false);
+        }
+
+        // --- RENDERING ---
+
+        function renderGrid(data, containerId) {
+            const container = document.getElementById(containerId);
+            if(!data || data.length === 0) {
+                container.innerHTML = '<div style="padding:20px; text-align:center; color:#666;">No records found</div>';
+                return;
+            }
+
+            const cols = Object.keys(data[0]);
+            let html = '<table><thead><tr>';
+            cols.forEach(c => html += `<th>${c}</th>`);
+            html += '</tr></thead><tbody>';
+            
+            data.forEach(row => {
+                html += '<tr>';
+                cols.forEach(c => {
+                    let val = row[c];
+                    if(val === null) val = '<span style="color:#555">NULL</span>';
+                    else if(typeof val === 'object') val = JSON.stringify(val);
+                    html += `<td title="${String(val).replace(/"/g, '&quot;')}">${val}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function updatePagination(total, count) {
+            const el = document.getElementById('browsePagination');
+            el.style.display = 'flex';
+            const start = currentPage * pageSize + 1;
+            const end = start + count - 1;
+            document.getElementById('recordInfo').innerText = `${start} - ${end} of ${total}`;
+        }
+
+        function nextPage() { currentPage++; loadTableData(); }
+        function prevPage() { if(currentPage > 0) { currentPage--; loadTableData(); } }
+        function refreshTable() { loadTableData(); }
+        function clearSql() { document.getElementById('sqlInput').value = ''; }
+        function showLoader(show) { document.getElementById('loader').style.display = show ? 'flex' : 'none'; }
+        function showError(msg, containerId) {
+            document.getElementById(containerId).innerHTML = `<div style="padding:20px; color:#f48771;">Error: ${msg}</div>`;
+        }
+
+        // --- AUTOCOMPLETE LOGIC ---
+
+        function setupAutocomplete() {
+            const input = document.getElementById('sqlInput');
+            const suggestions = document.getElementById('suggestions');
+            let selectedIndex = 0;
+
+            input.addEventListener('keydown', (e) => {
+                if(suggestions.style.display === 'block') {
+                    const items = suggestions.querySelectorAll('.suggestion-item');
+                    if(e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        selectedIndex = (selectedIndex + 1) % items.length;
+                        updateSelection(items);
+                    } else if(e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+                        updateSelection(items);
+                    } else if(e.key === 'Enter' || e.key === 'Tab') {
+                        e.preventDefault();
+                        applySuggestion(items[selectedIndex].dataset.value);
+                    } else if(e.key === 'Escape') {
+                        suggestions.style.display = 'none';
+                    }
+                } else if (e.key === 'Enter' && e.ctrlKey) {
+                    executeSql();
+                }
+            });
+
+            input.addEventListener('input', () => {
+                const val = input.value;
+                const cursorPos = input.selectionStart;
+                const textBeforeCursor = val.substring(0, cursorPos);
+                const words = textBeforeCursor.split(/[\s\(\),;]+/);
+                const currentWord = words[words.length - 1];
+
+                if(currentWord.length < 1) {
+                    suggestions.style.display = 'none';
+                    return;
+                }
+
+                const matches = [
+                    ...sqlKeywords.filter(k => k.startsWith(currentWord.toUpperCase())).map(k => ({val: k, type: 'keyword'})),
+                    ...tables.filter(t => t.startsWith(currentWord.toLowerCase())).map(t => ({val: t, type: 'table'})),
+                    ...Array.from(allColumns).filter(c => c.toLowerCase().startsWith(currentWord.toLowerCase())).map(c => ({val: c, type: 'column'}))
+                ];
+
+                if(matches.length > 0) {
+                    renderSuggestions(matches, currentWord);
+                    // Position popup (Approximate)
+                    const coords = getCaretCoordinates(input, cursorPos);
+                    suggestions.style.left = (coords.left + 20) + 'px';
+                    suggestions.style.top = (coords.top + 20) + 'px';
+                    suggestions.style.display = 'block';
+                    selectedIndex = 0;
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            });
+
+            function renderSuggestions(matches, currentWord) {
+                suggestions.innerHTML = '';
+                matches.slice(0, 10).forEach((m, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'suggestion-item' + (idx === 0 ? ' selected' : '');
+                    div.dataset.value = m.val;
+                    div.innerHTML = `<span>${m.val}</span><span class="suggestion-type">${m.type}</span>`;
+                    div.onclick = () => applySuggestion(m.val);
+                    suggestions.appendChild(div);
+                });
+            }
+
+            function updateSelection(items) {
+                items.forEach(i => i.classList.remove('selected'));
+                items[selectedIndex].classList.add('selected');
+                items[selectedIndex].scrollIntoView({block: 'nearest'});
+            }
+
+            function applySuggestion(value) {
+                const val = input.value;
+                const cursorPos = input.selectionStart;
+                const textBeforeCursor = val.substring(0, cursorPos);
+                const words = textBeforeCursor.split(/[\s\(\),;]+/);
+                const currentWord = words[words.length - 1];
+                
+                const newVal = val.substring(0, cursorPos - currentWord.length) + value + val.substring(cursorPos);
+                input.value = newVal;
+                suggestions.style.display = 'none';
+                input.focus();
+                input.setSelectionRange(cursorPos - currentWord.length + value.length, cursorPos - currentWord.length + value.length);
+            }
+        }
+
+        // Helper to find caret position in textarea (Simplified)
+        function getCaretCoordinates(element, position) {
+            const div = document.createElement('div');
+            const style = getComputedStyle(element);
+            for (const prop of style) { div.style[prop] = style[prop]; }
+            div.style.position = 'absolute';
+            div.style.visibility = 'hidden';
+            div.style.whiteSpace = 'pre-wrap';
+            div.textContent = element.value.substring(0, position);
+            const span = document.createElement('span');
+            span.textContent = element.value.substring(position) || '.';
+            div.appendChild(span);
+            document.body.appendChild(div);
+            const coords = { top: span.offsetTop + element.offsetTop, left: span.offsetLeft + element.offsetLeft };
+            document.body.removeChild(div);
+            // Adjust for scroll
+            return {
+                top: coords.top - element.scrollTop,
+                left: coords.left - element.scrollLeft
+            };
+        }
+    </script>
+</body>
+</html>

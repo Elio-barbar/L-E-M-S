@@ -124,10 +124,27 @@ class UserSeeder extends Seeder
                 'phone' => '+96170123007',
                 'status' => 'Active',
             ],
+            [
+                'username' => 'party.manager',
+                'email' => 'manager@party.com',
+                'first_name_en' => 'Party',
+                'middle_name_en' => null,
+                'last_name_en' => 'Manager',
+                'first_name_ar' => 'مدير',
+                'middle_name_ar' => null,
+                'last_name_ar' => 'الحزب',
+                'phone' => '+96170999999',
+                'status' => 'Active',
+                'is_party_manager' => true // Flag to assign party
+            ],
         ];
 
+        // Get a party for the manager
+        $party = DB::table('party')->first();
+        $partyId = $party ? $party->party_id : null;
+
         foreach ($users as $userData) {
-            DB::table('user')->insert([
+            $insertData = [
                 'user_id' => (string) Str::uuid(),
                 'username' => $userData['username'],
                 'password_hash' => Hash::make('Secret123!'),
@@ -140,7 +157,13 @@ class UserSeeder extends Seeder
                 'email' => $userData['email'],
                 'phone' => $userData['phone'],
                 'status' => $userData['status'],
-            ]);
+            ];
+
+            if (isset($userData['is_party_manager']) && $userData['is_party_manager'] && $partyId) {
+                $insertData['party_id'] = $partyId;
+            }
+
+            DB::table('user')->insert($insertData);
         }
 
         $this->command->info('Users seeded successfully with realistic Lebanese names!');

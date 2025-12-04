@@ -41,11 +41,10 @@ class StatisticsController extends Controller
                 ->select('list_id', 'name', 'list_no', 'slogan')
                 ->get();
 
-            // Get vote distribution by list
-            $votesByList = DB::table('vote')
-                ->select('list_id', DB::raw('COUNT(*) as vote_count'))
-                ->whereNotNull('list_id')
-                ->groupBy('list_id')
+            // Get vote distribution by list (Using Results table for accuracy)
+            $votesByList = DB::table('result')
+                ->select('list_id', 'total_list_votes_in_zone as vote_count')
+                ->whereNull('candidate_id')
                 ->get();
 
             // Demographics: prefer using voters that are linked to votes (voted voters),
@@ -114,6 +113,7 @@ class StatisticsController extends Controller
             }
 
             // Get party performance (from results)
+            // Only use list-level results (candidate_id is null) to avoid double counting
             $partyPerformance = DB::table('result')
                 ->join('list', 'result.list_id', '=', 'list.list_id')
                 ->select(
@@ -123,26 +123,61 @@ class StatisticsController extends Controller
                     DB::raw('SUM(result.total_list_votes_in_zone) as total_votes'),
                     DB::raw('SUM(result.seats_won) as seats_won')
                 )
+                ->whereNull('result.candidate_id')
                 ->groupBy('list.list_id', 'list.name', 'list.list_no')
                 ->orderByDesc('total_votes')
                 ->get();
 
-            // Get vote validity stats
-            $voteValidity = DB::table('vote')
-                ->select(
-                    DB::raw('SUM(CASE WHEN is_valid = 1 THEN 1 ELSE 0 END) as valid_votes'),
-                    DB::raw('SUM(CASE WHEN is_valid = 0 THEN 1 ELSE 0 END) as invalid_votes'),
-                    DB::raw('COUNT(*) as total_votes')
-                )
-                ->first();
+            // Get vote validity stats (Using Count Records as Vote table might be empty in simulation)
+            $totalValidVotes = DB::table('count_list_total')->sum('vote_count');
+            // In simulation, we assume 0 invalid votes for now unless recorded elsewhere
+            $totalInvalidVotes = 0; 
+            
+            // Fallback to Vote table if Count Records are empty (legacy support)
+            if ($totalValidVotes == 0) {
+                $voteValidityRaw = DB::table('vote')
+                    ->select(
+                        DB::raw('SUM(CASE WHEN is_valid = 1 THEN 1 ELSE 0 END) as valid_votes'),
+                        DB::raw('SUM(CASE WHEN is_valid = 0 THEN 1 ELSE 0 END) as invalid_votes'),
+                        DB::raw('COUNT(*) as total_votes')
+                    )
+                    ->first();
+                
+                if ($voteValidityRaw && $voteValidityRaw->total_votes > 0) {
+                    $voteValidity = $voteValidityRaw;
+                    $totalValidVotes = $voteValidityRaw->valid_votes;
+                } else {
+                    $voteValidity = (object)[
+                        'valid_votes' => 0,
+                        'invalid_votes' => 0,
+                        'total_votes' => 0
+                    ];
+                }
+            } else {
+                $voteValidity = (object)[
+                    'valid_votes' => $totalValidVotes,
+                    'invalid_votes' => $totalInvalidVotes,
+                    'total_votes' => $totalValidVotes + $totalInvalidVotes
+                ];
+            }
 
             // Get preferential voting stats
-            $preferentialVoting = DB::table('vote')
-                ->select(
-                    DB::raw('SUM(CASE WHEN preferential_candidate_id IS NOT NULL THEN 1 ELSE 0 END) as with_preference'),
-                    DB::raw('SUM(CASE WHEN preferential_candidate_id IS NULL THEN 1 ELSE 0 END) as without_preference')
-                )
-                ->first();
+            $totalPreferential = DB::table('count_candidate_total')->sum('vote_count');
+            
+            if ($totalPreferential == 0 && $totalValidVotes == 0) {
+                 // Fallback to Vote table
+                 $preferentialVoting = DB::table('vote')
+                    ->select(
+                        DB::raw('SUM(CASE WHEN preferential_candidate_id IS NOT NULL THEN 1 ELSE 0 END) as with_preference'),
+                        DB::raw('SUM(CASE WHEN preferential_candidate_id IS NULL THEN 1 ELSE 0 END) as without_preference')
+                    )
+                    ->first();
+            } else {
+                $preferentialVoting = (object)[
+                    'with_preference' => $totalPreferential,
+                    'without_preference' => max(0, $totalValidVotes - $totalPreferential)
+                ];
+            }
 
             // Get audit status (if exists in adjudication table)
             $auditStatus = DB::table('adjudication')
@@ -157,6 +192,13 @@ class StatisticsController extends Controller
             $votesWithVoterId = DB::table('vote')->whereNotNull('voter_id')->count();
             $totalVotes = $voteValidity->total_votes ?? 0;
             $turnoutPercent = $totalVoters > 0 ? round(($totalVotes / $totalVoters) * 100, 1) : 0;
+
+            // Force use of all voters for demographics if no voted voters found (Simulation mode)
+            if (!$useVoted && $totalVotes > 0) {
+                // We have votes but no linked voters (simulation), so show demographics of the population
+                // This is better than showing empty charts
+                $voterDemographics = $allVoters;
+            }
 
             return response()->json([
                 'success' => true,

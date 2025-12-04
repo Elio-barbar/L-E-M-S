@@ -21,8 +21,10 @@ class Party extends Model
         'acronym',
         'registration_no',
         'founded_on',
+        'leader', // NEW
+        'ideology', // NEW
         'hq_address',
-        'logo_url', // NEW field
+        'logo_url',
         'website'
     ];
 
@@ -48,5 +50,11 @@ class Party extends Model
                 $subQuery->where('party.party_id', $this->party_id);
             });
         });
+    }
+
+    // Relationship: Users who manage this party
+    public function managers()
+    {
+        return $this->hasMany(User::class, 'party_id', 'party_id');
     }
 }

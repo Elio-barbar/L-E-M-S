@@ -38,7 +38,8 @@ class User extends Authenticatable
         'last_name_ar', // UPDATED: Split name
         'email',
         'phone',
-        'status'
+        'status',
+        'party_id' // NEW: Link to Party for Party Managers
     ];
 
     /**
@@ -104,6 +105,14 @@ class User extends Authenticatable
             'user_id',
             'role_id'
         );
+    }
+
+    /**
+     * Get the party this user manages (if they are a Party Manager)
+     */
+    public function party()
+    {
+        return $this->belongsTo(Party::class, 'party_id', 'party_id');
     }
 
     /**

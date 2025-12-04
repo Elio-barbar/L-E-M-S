@@ -7,6 +7,7 @@ use App\Http\Controllers\API\V1\Vote\BallotController;
 use App\Http\Controllers\API\V1\Vote\VoteController;
 use App\Http\Controllers\API\V1\Geography\GeographyController;
 use App\Http\Controllers\API\V1\Party\PartyController;
+use App\Http\Controllers\API\V1\Party\PartyPortalController;
 use App\Http\Controllers\API\V1\Party\AllianceController;
 use App\Http\Controllers\API\V1\Finance\DonorController;
 use App\Http\Controllers\API\V1\Finance\DonationController;
@@ -109,6 +110,19 @@ Route::prefix('v1')->group(function () {
     Route::put('parties/{party}', [PartyController::class, 'update']);
     Route::patch('parties/{party}', [PartyController::class, 'update']);
     Route::delete('parties/{party}', [PartyController::class, 'destroy']);
+
+    // ==================== PARTY PORTAL (MAKINA INTIKHABIYA) ====================
+    Route::prefix('party')->group(function () {
+        Route::get('me', [PartyPortalController::class, 'me']);
+        Route::put('me', [PartyPortalController::class, 'updateProfile']);
+        Route::get('dashboard', [PartyPortalController::class, 'dashboard']);
+        Route::get('dashboard/sentiment', [PartyPortalController::class, 'sentimentDashboard']); // NEW
+        Route::get('candidates', [PartyPortalController::class, 'candidates']);
+        Route::get('lists', [PartyPortalController::class, 'lists']);
+        Route::get('voters', [PartyPortalController::class, 'voters']);
+        Route::get('voters/{id}', [PartyPortalController::class, 'voterProfile']); // NEW
+        Route::post('voters/{id}/sentiment', [PartyPortalController::class, 'logSentiment']); // NEW
+    });
 
     // ==================== ALLIANCES - PROTECTED WRITE ====================
     Route::post('alliances', [AllianceController::class, 'store']);

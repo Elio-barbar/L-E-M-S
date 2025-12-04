@@ -137,6 +137,20 @@ class ResultsController extends Controller
         ]);
     }
 
+    /**
+     * Get results aggregated by party
+     * 
+     * GET /api/v1/results/elections/{electionId}/parties
+     */
+    public function getPartyResults(string $electionId): JsonResponse
+    {
+        $results = $this->resultsService->getResultsByParty($electionId);
+
+        return response()->json([
+            'data' => $results
+        ]);
+    }
+
     #[OA\Get(
         path: '/api/v1/results/zones/{zoneId}',
         summary: 'Get electoral zone results',

@@ -31,9 +31,9 @@ class DatabaseSeeder extends Seeder
         $this->command->info('📦 Phase 1: Foundation (Roles, Users, Parties, Alliances)');
         $this->call([
             RoleSeeder::class,
+            PartySeeder::class, // Moved up to allow linking users to parties
             UserSeeder::class,
             RoleAssignmentSeeder::class,      // NEW: Junction table
-            PartySeeder::class,
             AllianceSeeder::class,
         ]);
         $this->command->newLine();
@@ -98,8 +98,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ObserverSeeder::class,
             // DelegateAccreditationSeeder::class, // DISABLED - table not in schema
-            ComplaintSeeder::class,
-            AdjudicationSeeder::class,
+            // ResultSeeder::class, // REPLACED by VoteSimulationSeeder
+            VoteSimulationSeeder::class,
         ]);
         $this->command->newLine();
 
@@ -112,18 +112,20 @@ class DatabaseSeeder extends Seeder
 
         // Phase 10: Voting Operations (Vote Batches, Individual Votes, and Counting)
         $this->command->info('📊 Phase 10: Voting Operations');
-        $this->call([
-            VoteBatchSeeder::class,
-            VoteSeeder::class,          // NEW: Individual votes
-            CountRecordSeeder::class,
-        ]);
+        // Replaced by VoteSimulationSeeder to ensure consistency
+        // $this->call([
+        //     VoteBatchSeeder::class,
+        //     VoteSeeder::class,
+        //     CountRecordSeeder::class,
+        // ]);
         $this->command->newLine();
 
         // Phase 11: Results
         $this->command->info('📈 Phase 11: Results');
-        $this->call([
-            ResultSeeder::class,
-        ]);
+        // Replaced by VoteSimulationSeeder (Calculation)
+        // $this->call([
+        //     ResultSeeder::class,
+        // ]);
         $this->command->newLine();
 
         // Phase 12: Public Engagement (Debates, Media, Surveys)

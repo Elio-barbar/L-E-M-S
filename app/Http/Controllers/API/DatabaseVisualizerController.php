@@ -199,6 +199,53 @@ class DatabaseVisualizerController extends Controller
     }
 
     /**
+     * Execute raw SQL query
+     */
+    public function executeSql(Request $request)
+    {
+        try {
+            $query = $request->input('query');
+            
+            if (empty($query)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Query is required'
+                ], 400);
+            }
+
+            // Determine query type
+            $lowerQuery = strtolower(trim($query));
+            $isSelect = str_starts_with($lowerQuery, 'select') || 
+                        str_starts_with($lowerQuery, 'show') || 
+                        str_starts_with($lowerQuery, 'describe') || 
+                        str_starts_with($lowerQuery, 'pragma');
+
+            if ($isSelect) {
+                $results = DB::select($query);
+                $count = count($results);
+                $message = "Query executed successfully. {$count} rows returned.";
+            } else {
+                // For INSERT, UPDATE, DELETE, etc.
+                $affected = DB::statement($query);
+                $results = [];
+                $message = "Query executed successfully.";
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'data' => $results
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'SQL Error: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
      * Search across a specific table
      */
     public function searchTable(Request $request, $tableName)

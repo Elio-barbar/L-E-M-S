@@ -36,6 +36,8 @@ class RoleAssignmentSeeder extends Seeder
             
             if (str_contains($user->email, 'admin')) {
                 $primaryRole = $roleMap['SUPER_ADMIN'] ?? null;
+            } elseif ($user->username === 'party.manager') {
+                $primaryRole = $roleMap['PARTY_MANAGER'] ?? null;
             } elseif (str_contains($user->email, 'commission')) {
                 $primaryRole = $roleMap['ELECTORAL_COMMISSION'] ?? null;
             } elseif (str_contains($user->email, 'manager')) {

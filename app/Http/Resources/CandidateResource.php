@@ -31,6 +31,15 @@ class CandidateResource extends JsonResource
             'website' => $this->website,
             'status' => $this->status,
             
+            // Flattened IDs for easier frontend binding
+            'party_id' => $this->whenLoaded('parties', function() {
+                $current = $this->parties->where('pivot.end_date', null)->first();
+                return $current ? $current->party_id : ($this->parties->first()?->party_id);
+            }),
+            'list_id' => $this->whenLoaded('lists', function() {
+                return $this->lists->first()?->list_id;
+            }),
+
             // Relationships (only included when loaded)
             'parties' => $this->whenLoaded('parties', function() {
                 return $this->parties->map(function($party) {

@@ -42,4 +42,9 @@ class PollingStation extends Model
     {
         return $this->hasMany(StaffAssignment::class, 'station_id', 'station_id');
     }
+
+    public function voteBatches()
+    {
+        return $this->hasMany(VoteBatch::class, 'station_id', 'station_id');
+    }
 }

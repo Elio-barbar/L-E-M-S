@@ -3,7 +3,6 @@
 Complete reference of all POST, PUT, PATCH, and DELETE operations available in the Lebanese Election Management System API.
 
 ---
-
 ## Table of Contents
 
 1. [Authentication Operations](#authentication-operations)

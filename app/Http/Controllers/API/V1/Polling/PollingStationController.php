@@ -57,7 +57,7 @@ class PollingStationController extends Controller
     )]
     public function index(Request $request): JsonResponse
     {
-        $stations = PollingStation::paginate(25);
+        $stations = PollingStation::with('center')->paginate(25);
         return response()->json(['success' => true, 'data' => PollingStationResource::collection($stations)]);
     }
 

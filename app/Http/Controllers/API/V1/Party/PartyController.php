@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\V1\Party;
 
 use App\Http\Controllers\Controller;
 use App\Models\Party;
+use App\Http\Resources\PartyResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -16,22 +17,21 @@ class PartyController extends Controller
         $parties = Party::with(['alliances', 'candidates.lists'])->get();
         
         // Format the response to include lists at party level
-        $parties = $parties->map(function ($party) {
-            $party->lists = $party->lists()->get();
-            return $party;
-        });
+        // Note: The custom accessor 'lists' in Party model is not a true relationship, 
+        // so we can't eager load it directly with 'with()'. 
+        // However, we can access it and the Resource will handle it.
         
-        return response()->json(['data' => $parties, 'total' => $parties->count()]);
+        return response()->json([
+            'data' => PartyResource::collection($parties),
+            'total' => $parties->count()
+        ]);
     }
 
     public function show(string $id): JsonResponse
     {
         $party = Party::with(['alliances', 'candidates.lists'])->findOrFail($id);
         
-        // Add lists to party
-        $party->lists = $party->lists()->get();
-        
-        return response()->json($party);
+        return response()->json(new PartyResource($party));
     }
 
     public function store(Request $request): JsonResponse
@@ -39,7 +39,7 @@ class PartyController extends Controller
         Gate::authorize('manage-parties');
 
         $validated = $request->validate([
-            'code' => 'required|string|max:20|unique:party,code',
+            'code' => 'required|string|max:20|unique:party,acronym', // Fixed: check against acronym column
             'name_ar' => 'required|string|max:120',
             'name_en' => 'required|string|max:120',
             'ideology' => 'nullable|string|max:100',
@@ -51,15 +51,27 @@ class PartyController extends Controller
             'logo' => 'nullable|file|image|max:2048',
         ]);
 
+        // Map frontend fields to database columns
+        $data = [
+            'party_id' => \Illuminate\Support\Str::uuid(),
+            'name' => $validated['name_en'], // Assuming name is English for now, or we need to handle multilingual
+            'acronym' => $validated['code'], // Mapping code to acronym? Or is there a code column?
+            'founded_on' => $validated['founding_date'] ?? null,
+            'leader' => $validated['leader'] ?? null,
+            'ideology' => $validated['ideology'] ?? null,
+            'website' => $validated['website_url'] ?? null,
+            // 'hq_address' => ... // Not in request
+        ];
+
         if ($request->hasFile('logo')) {
-            $validated['logo_path'] = $request->file('logo')->store('party-logos', 'public');
+            $data['logo_url'] = $request->file('logo')->store('party-logos', 'public');
         }
 
-        $party = Party::create($validated);
+        $party = Party::create($data);
 
         return response()->json([
             'message' => 'Party created successfully',
-            'data' => $party,
+            'data' => new PartyResource($party),
         ], 201);
     }
 
@@ -70,7 +82,7 @@ class PartyController extends Controller
         $party = Party::findOrFail($id);
 
         $validated = $request->validate([
-            'code' => 'sometimes|string|max:20|unique:party,code,' . $id . ',party_id',
+            'code' => 'sometimes|string|max:20|unique:party,acronym,' . $id . ',party_id', // Changed unique check to acronym
             'name_ar' => 'sometimes|string|max:120',
             'name_en' => 'sometimes|string|max:120',
             'ideology' => 'nullable|string|max:100',
@@ -82,19 +94,27 @@ class PartyController extends Controller
             'logo' => 'nullable|file|image|max:2048',
         ]);
 
+        $data = [];
+        if (isset($validated['name_en'])) $data['name'] = $validated['name_en'];
+        if (isset($validated['code'])) $data['acronym'] = $validated['code'];
+        if (isset($validated['founding_date'])) $data['founded_on'] = $validated['founding_date'];
+        if (isset($validated['leader'])) $data['leader'] = $validated['leader'];
+        if (isset($validated['ideology'])) $data['ideology'] = $validated['ideology'];
+        if (isset($validated['website_url'])) $data['website'] = $validated['website_url'];
+
         if ($request->hasFile('logo')) {
             // Delete old logo if exists
-            if ($party->logo_path) {
-                Storage::disk('public')->delete($party->logo_path);
+            if ($party->logo_url) {
+                Storage::disk('public')->delete($party->logo_url);
             }
-            $validated['logo_path'] = $request->file('logo')->store('party-logos', 'public');
+            $data['logo_url'] = $request->file('logo')->store('party-logos', 'public');
         }
 
-        $party->update($validated);
+        $party->update($data);
 
         return response()->json([
             'message' => 'Party updated successfully',
-            'data' => $party,
+            'data' => new PartyResource($party),
         ]);
     }
 
