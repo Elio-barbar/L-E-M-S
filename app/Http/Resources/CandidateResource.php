@@ -9,7 +9,7 @@ class CandidateResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id' => $this->candidate_id,
+            'candidate_id' => $this->candidate_id,
             'national_id' => $this->national_id,
             // Full names using model accessors
             'full_name_ar' => $this->full_name_ar,

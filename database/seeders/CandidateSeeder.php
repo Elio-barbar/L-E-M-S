@@ -205,7 +205,37 @@ class CandidateSeeder extends Seeder
                 'contact_email' => strtolower($candidate['first_name_en'] . '.' . $candidate['last_name_en']) . '@parliament.gov.lb',
                 'phone' => '+961' . rand(70000000, 79999999),
                 'website' => rand(1, 3) === 1 ? 'https://www.' . strtolower($candidate['first_name_en'] . $candidate['last_name_en']) . '.com' : null,
-                'status' => rand(1, 100) > 5 ? 'Approved' : (rand(1, 2) === 1 ? 'Rejected' : 'Withdrawn'),
+                'status' => 'Approved', // Force Approved for seeding lists
+            ]);
+        }
+
+        // Generate 300 more generic candidates for full coverage
+        $firstNamesEn = ['Joseph', 'George', 'Tony', 'Elias', 'Charbel', 'Ali', 'Mohammad', 'Hassan', 'Omar', 'Khaled', 'Fadi', 'Ziad', 'Rami', 'Jad', 'Wissam'];
+        $lastNamesEn = ['Khoury', 'Haddad', 'Ghanem', 'Karam', 'Nassar', 'Saad', 'Hariri', 'Berri', 'Jumblatt', 'Frangieh', 'Aoun', 'Geagea', 'Gemayel', 'Arslan', 'Wahhab'];
+        $communities = ['Maronite', 'Greek Orthodox', 'Greek Catholic', 'Sunni', 'Shia', 'Druze', 'Alawite', 'Armenian Orthodox', 'Armenian Catholic', 'Minorities'];
+
+        for ($i = 0; $i < 300; $i++) {
+            $fName = $firstNamesEn[array_rand($firstNamesEn)];
+            $lName = $lastNamesEn[array_rand($lastNamesEn)];
+            
+            DB::table('candidate')->insert([
+                'candidate_id' => (string) Str::uuid(),
+                'national_id' => sprintf('%d', 10300000 + $i),
+                'first_name_ar' => 'المرشح', // Placeholder AR
+                'middle_name_ar' => 'بن',
+                'last_name_ar' => 'فلان',
+                'first_name_en' => $fName,
+                'middle_name_en' => 'Generic',
+                'last_name_en' => $lName,
+                'dob' => sprintf('%d-%02d-%02d', rand(1960, 1995), rand(1, 12), rand(1, 28)),
+                'gender' => rand(0, 1) ? 'M' : 'F',
+                'religion_community' => $communities[array_rand($communities)],
+                'photo_url' => 'https://via.placeholder.com/400x500?text=' . urlencode($fName . '+' . $lName),
+                'education' => $educations[array_rand($educations)],
+                'contact_email' => strtolower($fName . '.' . $lName . $i) . '@campaign.lb',
+                'phone' => '+961' . rand(70000000, 79999999),
+                'website' => null,
+                'status' => 'Approved',
             ]);
         }
 

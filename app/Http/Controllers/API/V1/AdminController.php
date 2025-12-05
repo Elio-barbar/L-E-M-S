@@ -73,6 +73,16 @@ class AdminController extends Controller
     }
 
     /**
+     * Get statistics overview for dashboard
+     * 
+     * GET /api/v1/admin/statistics/overview
+     */
+    public function getStatisticsOverview(): JsonResponse
+    {
+        return $this->systemHealth();
+    }
+
+    /**
      * Get audit logs
      * 
      * GET /api/v1/admin/audit-logs
@@ -497,6 +507,9 @@ class AdminController extends Controller
             'first_name_en' => 'required|string|max:255',
             'last_name_en' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
+            'dob' => 'nullable|date',
+            'gender' => 'nullable|in:M,F,Other',
+            'party_id' => 'nullable|exists:party,party_id',
             'roles' => 'nullable|array',
             'roles.*' => 'exists:role,code',
         ]);
@@ -511,6 +524,9 @@ class AdminController extends Controller
                 'first_name_en' => $request->input('first_name_en'),
                 'last_name_en' => $request->input('last_name_en'),
                 'phone' => $request->input('phone'),
+                'dob' => $request->input('dob'),
+                'gender' => $request->input('gender'),
+                'party_id' => $request->input('party_id'),
                 'status' => 'Active',
             ]);
 
@@ -614,6 +630,9 @@ class AdminController extends Controller
             'middle_name_ar' => 'nullable|string|max:255',
             'last_name_ar' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
+            'dob' => 'nullable|date',
+            'gender' => 'nullable|in:M,F,Other',
+            'party_id' => 'nullable|exists:party,party_id',
             'status' => 'sometimes|required|in:Active,Inactive,Suspended',
             'roles' => 'nullable|array',
             'roles.*' => 'exists:role,code',
@@ -659,6 +678,18 @@ class AdminController extends Controller
 
             if ($request->has('phone')) {
                 $user->phone = $request->input('phone');
+            }
+
+            if ($request->has('dob')) {
+                $user->dob = $request->input('dob');
+            }
+
+            if ($request->has('gender')) {
+                $user->gender = $request->input('gender');
+            }
+
+            if ($request->has('party_id')) {
+                $user->party_id = $request->input('party_id');
             }
 
             if ($request->has('status')) {

@@ -8,78 +8,117 @@ use Illuminate\Support\Str;
 
 class ResultSeeder extends Seeder
 {
-    /**
-     * Run the database seeder.
-     * Creates sample election results based on existing data
-     */
     public function run(): void
     {
-        // Get required data
-        $elections = DB::table('election')->limit(2)->get();
-        $zones = DB::table('electoral_zone')->limit(3)->get();
-        $lists = DB::table('list')->limit(5)->get();
-        $candidates = DB::table('candidate')->limit(20)->get();
+        $election = DB::table('election')->where('code', 'PE-2022')->first();
+        $zones = DB::table('electoral_zone')->get();
         
-        if ($elections->isEmpty() || $zones->isEmpty() || $lists->isEmpty() || $candidates->isEmpty()) {
-            $this->command->warn('Missing required data. Please seed elections, zones, lists, and candidates first.');
+        if (!$election || $zones->isEmpty()) {
+            $this->command->error('Election and Zones must be seeded first.');
             return;
         }
 
-        $results = [];
         $resultCount = 0;
-        $usedCombinations = [];
 
-        foreach ($elections as $election) {
-            foreach ($zones as $zone) {
-                // Get a subset of lists for this zone
-                $zoneLists = $lists->take(3);
+        foreach ($zones as $zone) {
+            // Get lists in this zone
+            $lists = DB::table('list')
+                ->where('zone_id', $zone->zone_id)
+                ->where('election_id', $election->election_id)
+                ->get();
+
+            if ($lists->isEmpty()) {
+                continue;
+            }
+
+            // Calculate total votes for this zone (random turnout)
+            // Assume ~100,000 voters per zone, 40-60% turnout
+            $totalZoneVotes = rand(40000, 60000);
+            
+            // Distribute votes among lists (random shares)
+            $listShares = [];
+            $totalShare = 0;
+            foreach ($lists as $list) {
+                $share = rand(10, 100);
+                $listShares[$list->list_id] = $share;
+                $totalShare += $share;
+            }
+
+            // Assign seats (simplified)
+            $seatsAvailable = $zone->seats_total ?? 5; // Default if null
+            $seatsDistributed = 0;
+
+            foreach ($lists as $list) {
+                // Calculate actual votes for this list
+                $listVotes = (int) round(($listShares[$list->list_id] / $totalShare) * $totalZoneVotes);
                 
-                foreach ($zoneLists as $listIndex => $list) {
-                    // Get a unique candidate for this election
-                    $availableCandidates = $candidates->filter(function($candidate) use ($election, $usedCombinations) {
-                        $key = $election->election_id . '-' . $candidate->candidate_id;
-                        return !isset($usedCombinations[$key]);
-                    });
-                    
-                    if ($availableCandidates->isEmpty()) {
-                        continue;
+                // Determine seats won (randomly for now, but proportional-ish)
+                // In real life, this is complex. Here we just give seats to top lists.
+                $seatsWon = 0;
+                if ($listVotes > ($totalZoneVotes / count($lists))) {
+                    $seatsWon = rand(0, min(3, $seatsAvailable - $seatsDistributed));
+                }
+                $seatsDistributed += $seatsWon;
+
+                // 1. Create List Result (candidate_id = null)
+                DB::table('result')->insert([
+                    'result_id' => (string) Str::uuid(),
+                    'election_id' => $election->election_id,
+                    'zone_id' => $zone->zone_id,
+                    'candidate_id' => null,
+                    'list_id' => $list->list_id,
+                    'total_list_votes_in_zone' => $listVotes,
+                    'total_preferential_votes' => 0, // Not applicable for list entry
+                    'rank_in_list' => null,
+                    'seats_won' => $seatsWon,
+                    'is_winner' => $seatsWon > 0,
+                    'status' => 'Official',
+                    'published_at' => now()->subDays(rand(1, 5)),
+                ]);
+                $resultCount++;
+
+                // 2. Create Candidate Results
+                $candidates = DB::table('list_candidate')
+                    ->join('candidate', 'list_candidate.candidate_id', '=', 'candidate.candidate_id')
+                    ->where('list_candidate.list_id', $list->list_id)
+                    ->select('candidate.*', 'list_candidate.order_on_list')
+                    ->get();
+
+                // Distribute preferential votes among candidates
+                // Usually sum of pref votes <= list votes
+                $remainingPrefVotes = (int) ($listVotes * 0.9); // 90% of list voters cast a pref vote
+
+                foreach ($candidates as $candidate) {
+                    $prefVotes = rand(0, $remainingPrefVotes);
+                    $remainingPrefVotes -= $prefVotes;
+                    if ($remainingPrefVotes < 0) $remainingPrefVotes = 0;
+
+                    // Determine if this candidate won one of the list's seats
+                    // Simplified: Top candidates in the list get the seats
+                    $isWinner = $seatsWon > 0; 
+                    if ($isWinner) {
+                        $seatsWon--; // Consume a seat
                     }
-                    
-                    $candidate = $availableCandidates->random();
-                    $key = $election->election_id . '-' . $candidate->candidate_id;
-                    $usedCombinations[$key] = true;
-                    
-                    // Create result for each list in each zone
-                    $totalVotes = rand(5000, 50000);
-                    $seatsWon = $listIndex === 0 ? rand(1, 3) : rand(0, 2); // First list gets more seats
-                    
-                    $results[] = [
+
+                    DB::table('result')->insert([
                         'result_id' => (string) Str::uuid(),
                         'election_id' => $election->election_id,
                         'zone_id' => $zone->zone_id,
                         'candidate_id' => $candidate->candidate_id,
                         'list_id' => $list->list_id,
-                        'total_list_votes_in_zone' => $totalVotes,
-                        'total_preferential_votes' => rand(1000, 10000),
-                        'rank_in_list' => $listIndex + 1,
-                        'seats_won' => $seatsWon,
-                        'is_winner' => $seatsWon > 0,
-                        'status' => ['Preliminary', 'Official', 'Contested'][array_rand(['Preliminary', 'Official', 'Contested'])],
-                        'published_at' => $seatsWon > 0 ? now()->subDays(rand(1, 30)) : null,
-                    ];
-                    
+                        'total_list_votes_in_zone' => $listVotes, // Same as list
+                        'total_preferential_votes' => $prefVotes,
+                        'rank_in_list' => $candidate->order_on_list,
+                        'seats_won' => $isWinner ? 1 : 0, // Individual seat
+                        'is_winner' => $isWinner,
+                        'status' => 'Official',
+                        'published_at' => now()->subDays(rand(1, 5)),
+                    ]);
                     $resultCount++;
-                    
-                    // Limit results
-                    if ($resultCount >= 15) {
-                        break 3;
-                    }
                 }
             }
         }
 
-        DB::table('result')->insert($results);
-        
         $this->command->info("Created {$resultCount} results successfully.");
     }
 }

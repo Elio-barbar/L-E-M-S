@@ -15,8 +15,7 @@ class ElectionResource extends JsonResource
             'type' => $this->type,
             'election_date' => $this->election_date ? $this->election_date->toDateString() : null,
             'status' => $this->status,
-            'created_at' => $this->created_at?->toDateTimeString(),
-            'updated_at' => $this->updated_at?->toDateTimeString(),
+            // Timestamps are not used in this model
         ];
     }
 }

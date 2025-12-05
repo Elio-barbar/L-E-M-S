@@ -7,6 +7,7 @@ use App\Http\Resources\StaffResource;
 use App\Models\Staff;
 use App\Http\Requests\Staff\StoreStaffRequest;
 use App\Http\Requests\Staff\UpdateStaffRequest;
+use Illuminate\Support\Facades\Auth;
 use OpenApi\Attributes as OA;
 
 #[OA\Tag(name: 'Staff', description: 'Electoral staff management')]
@@ -90,6 +91,33 @@ class StaffController extends Controller
     public function show($id)
     {
         $staff = Staff::findOrFail($id);
+        return new StaffResource($staff);
+    }
+
+    #[OA\Get(
+        path: '/api/v1/staff/me',
+        summary: 'Get current staff profile',
+        description: 'Retrieve profile and assignment details for the currently authenticated staff member',
+        security: [['sanctum' => []]],
+        tags: ['Staff'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Profile retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'data', type: 'object')
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'Staff profile not found for current user'),
+        ]
+    )]
+    public function me()
+    {
+        $user = Auth::user();
+        $staff = Staff::where('user_id', $user->id)->with(['staffAssignments.station.center.district.governorate'])->firstOrFail();
+        
         return new StaffResource($staff);
     }
 

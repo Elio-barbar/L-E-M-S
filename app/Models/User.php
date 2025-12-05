@@ -38,6 +38,8 @@ class User extends Authenticatable
         'last_name_ar', // UPDATED: Split name
         'email',
         'phone',
+        'dob', // NEW
+        'gender', // NEW
         'status',
         'party_id' // NEW: Link to Party for Party Managers
     ];
@@ -60,6 +62,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'last_login_at' => 'datetime',
+        'dob' => 'date',
     ];
 
     // Helper accessor to get full name in Arabic

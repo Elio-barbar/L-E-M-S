@@ -254,6 +254,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Staff endpoints
+    Route::get('staff/me', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'me']); // NEW: Staff Profile
     Route::get('staff', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'index']);
     Route::get('staff/{id}', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'show']);
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
@@ -274,6 +275,7 @@ Route::prefix('v1')->group(function () {
     // Results endpoints
     Route::prefix('results')->group(function () {
         // Public access - viewing results
+        Route::get('dashboard', [\App\Http\Controllers\API\V1\ResultsController::class, 'getPublicDashboardStats']);
         Route::get('elections/{electionId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getElectionResults']);
         Route::get('elections/{electionId}/parties', [\App\Http\Controllers\API\V1\ResultsController::class, 'getPartyResults']);
         Route::get('zones/{zoneId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'getZoneResults']);
@@ -282,7 +284,10 @@ Route::prefix('v1')->group(function () {
         // Protected routes - calculation and publishing
         Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTORAL_COMMISSION|SUPER_ADMIN'])->group(function () {
             Route::post('calculate', [\App\Http\Controllers\API\V1\ResultsController::class, 'calculate'])->middleware('throttle:results');
+            Route::post('calculate/{electionId}', [\App\Http\Controllers\API\V1\ResultsController::class, 'calculateElection']);
             Route::post('publish', [\App\Http\Controllers\API\V1\ResultsController::class, 'publish']);
+            Route::post('elections/{electionId}/certify', [\App\Http\Controllers\API\V1\ResultsController::class, 'certifyResults']);
+            Route::post('elections/{electionId}/publish', [\App\Http\Controllers\API\V1\ResultsController::class, 'publishResults']);
         });
         
         // Reports - require appropriate permissions
@@ -297,7 +302,9 @@ Route::prefix('v1')->group(function () {
         // System Health & Monitoring
         Route::get('system-health', [\App\Http\Controllers\API\V1\AdminController::class, 'systemHealth']);
         Route::get('statistics', [\App\Http\Controllers\API\V1\AdminController::class, 'getStatistics']);
+        Route::get('statistics/overview', [\App\Http\Controllers\API\V1\AdminController::class, 'getStatisticsOverview']);
         Route::get('audit-logs', [\App\Http\Controllers\API\V1\AdminController::class, 'auditLogs']);
+        Route::get('activity-logs', [\App\Http\Controllers\API\V1\AdminController::class, 'auditLogs']);
         
         // User Management
         Route::get('users', [\App\Http\Controllers\API\V1\AdminController::class, 'getUsers']);

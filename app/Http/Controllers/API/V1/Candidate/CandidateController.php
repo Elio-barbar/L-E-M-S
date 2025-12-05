@@ -64,7 +64,7 @@ class CandidateController extends Controller
     )]
     public function index(): JsonResponse
     {
-        $items = Candidate::with(['parties', 'lists'])->paginate(25);
+        $items = Candidate::with(['parties', 'lists'])->get();
         return response()->json(['success' => true, 'data' => CandidateResource::collection($items)]);
     }
 

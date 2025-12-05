@@ -103,7 +103,7 @@ class ListEntityController extends Controller
     )]
     public function show(string $id): JsonResponse
     {
-        $item = ListEntity::findOrFail($id);
+        $item = ListEntity::with(['candidates', 'election', 'zone', 'submittingAgent'])->findOrFail($id);
         return response()->json(['success' => true, 'data' => new ListEntityResource($item)]);
     }
 

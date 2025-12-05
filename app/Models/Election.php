@@ -65,11 +65,14 @@ class Election extends Model
     public function getStatistics()
     {
         // Get all electoral zones (all 15 constituencies in Lebanon)
-        $allZones = ElectoralZone::all();
+        // Eager load community seats and districts for detailed view
+        $allZones = ElectoralZone::with(['communitySeats', 'districts'])->get();
         
         // Get unique zones from lists (zones that have lists in this election)
         $zonesWithListsIds = $this->lists()->distinct('zone_id')->pluck('zone_id');
-        $zonesWithLists = ElectoralZone::whereIn('zone_id', $zonesWithListsIds)->get();
+        $zonesWithLists = ElectoralZone::with(['communitySeats', 'districts'])
+            ->whereIn('zone_id', $zonesWithListsIds)
+            ->get();
         
         // Count candidates (distinct candidates in any list for this election)
         $candidatesCount = DB::table('list_candidate')

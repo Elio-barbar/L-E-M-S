@@ -98,8 +98,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ObserverSeeder::class,
             // DelegateAccreditationSeeder::class, // DISABLED - table not in schema
-            // ResultSeeder::class, // REPLACED by VoteSimulationSeeder
-            VoteSimulationSeeder::class,
+            // VoteSimulationSeeder::class, // Replaced by specific seeders in Phase 10/11
         ]);
         $this->command->newLine();
 
@@ -112,20 +111,18 @@ class DatabaseSeeder extends Seeder
 
         // Phase 10: Voting Operations (Vote Batches, Individual Votes, and Counting)
         $this->command->info('📊 Phase 10: Voting Operations');
-        // Replaced by VoteSimulationSeeder to ensure consistency
-        // $this->call([
-        //     VoteBatchSeeder::class,
-        //     VoteSeeder::class,
-        //     CountRecordSeeder::class,
-        // ]);
+        $this->call([
+            VoteBatchSeeder::class,
+            VoteSeeder::class,
+            // CountRecordSeeder::class, // Optional if we want count records
+        ]);
         $this->command->newLine();
 
         // Phase 11: Results
         $this->command->info('📈 Phase 11: Results');
-        // Replaced by VoteSimulationSeeder (Calculation)
-        // $this->call([
-        //     ResultSeeder::class,
-        // ]);
+        $this->call([
+            ResultSeeder::class,
+        ]);
         $this->command->newLine();
 
         // Phase 12: Public Engagement (Debates, Media, Surveys)

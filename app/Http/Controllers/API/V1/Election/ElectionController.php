@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Models\Election;
 use App\Http\Resources\ElectionResource;
+use App\Http\Resources\ListResource;
 use App\Http\Requests\Election\StoreElectionRequest;
 use App\Http\Requests\Election\UpdateElectionRequest;
 use Illuminate\Support\Facades\Gate;
@@ -128,7 +129,7 @@ class ElectionController extends Controller
         $responseData = $data->toArray(request());
         $responseData['statistics'] = $statistics;
         $responseData['phases'] = $election->phases;
-        $responseData['lists'] = $election->lists;
+        $responseData['lists'] = ListResource::collection($election->lists);
         
         // Get all zones for this election
         $zones = $statistics['constituencies'];

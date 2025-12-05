@@ -596,4 +596,186 @@ class ResultsController extends Controller
             'results' => $detailedResults,
         ]);
     }
+
+    /**
+     * Get Public Dashboard Statistics
+     * 
+     * GET /api/v1/results/dashboard
+     */
+    public function getPublicDashboardStats(Request $request): JsonResponse
+    {
+        // 1. Overview Stats
+        $totalRegistered = \App\Models\Voter::count();
+        
+        // Get total votes cast (sum of list votes in all zones)
+        // We use list results (candidate_id is null) to avoid double counting
+        $totalVotes = Result::whereNull('candidate_id')
+            ->where('status', '!=', 'Preliminary')
+            ->sum('total_list_votes_in_zone');
+
+        $turnout = $totalRegistered > 0 ? round(($totalVotes / $totalRegistered) * 100, 1) : 0;
+        
+        $totalSeats = \App\Models\ElectoralZone::sum('seats_total');
+        
+        // Invalid ballots
+        $invalidBallots = \App\Models\Vote::where('is_valid', false)->count(); 
+
+        // 2. Seat Distribution by Party
+        $partyResults = $this->resultsService->getResultsByParty($request->input('election_id', Election::first()?->election_id));
+        $seatDistribution = $partyResults->map(function($p) use ($totalVotes, $totalSeats) {
+            return [
+                'party_name' => $p['party_name'],
+                'seats_won' => $p['seats_won'],
+                'total_votes' => $p['total_preferential_votes'], // Note: This is sum of pref votes, might differ slightly from list votes if not all voters cast pref
+                'vote_share' => $totalVotes > 0 ? round(($p['total_preferential_votes'] / $totalVotes) * 100, 1) : 0,
+                'seat_share' => $totalSeats > 0 ? round(($p['seats_won'] / $totalSeats) * 100, 1) : 0
+            ];
+        })->values();
+
+        // 3. Top Candidates (Most Preferential Votes)
+        $topCandidates = Result::whereNotNull('candidate_id')
+            ->where('status', '!=', 'Preliminary')
+            ->with(['candidate.parties', 'zone', 'list'])
+            ->orderByDesc('total_preferential_votes')
+            ->limit(5)
+            ->get()
+            ->map(function($r) {
+                return [
+                    'name' => $r->candidate->full_name_en,
+                    'party' => $r->candidate->parties->first()?->name ?? 'Independent',
+                    'zone' => $r->zone->name_en,
+                    'votes' => $r->total_preferential_votes,
+                    'rank' => $r->rank_in_list, // Or global rank?
+                    'is_winner' => $r->is_winner
+                ];
+            });
+
+        // 4. Highest Vote Getters (Lists) - Matching the "Highest Vote Getters" UI which likely means Lists or Candidates with high list votes?
+        // The UI showed names, so it's likely candidates. 
+        // If the UI distinguishes "Highest Vote Getters" (52k) vs "Most Preferential" (15k), 
+        // the 52k is likely the List Votes of the list the candidate belongs to.
+        $highestVoteGetters = Result::whereNotNull('candidate_id')
+            ->where('status', '!=', 'Preliminary')
+            ->with(['candidate', 'zone', 'list'])
+            ->orderByDesc('total_list_votes_in_zone') // Order by their LIST's votes
+            ->limit(5)
+            ->get()
+            ->map(function($r) {
+                return [
+                    'name' => $r->candidate->full_name_en,
+                    'zone' => $r->zone->name_en,
+                    'votes' => $r->total_list_votes_in_zone // List votes
+                ];
+            });
+
+        // 5. Turnout Analysis by Zone
+        $zones = ElectoralZone::with(['districts'])->get();
+        $turnoutByZone = $zones->map(function($zone) {
+            // Count registered voters in this zone (via districts)
+            // Since district-zone is M:N, we need to be careful. Assuming distinct voters.
+            $registeredInZone = \App\Models\Voter::whereHas('district.electoralZones', function($q) use ($zone) {
+                $q->where('electoral_zone.zone_id', $zone->zone_id);
+            })->count();
+
+            // Get total votes in this zone
+            $votesInZone = Result::where('zone_id', $zone->zone_id)
+                ->whereNull('candidate_id')
+                ->sum('total_list_votes_in_zone');
+
+            $zoneTurnout = $registeredInZone > 0 ? round(($votesInZone / $registeredInZone) * 100, 1) : 0;
+
+            return [
+                'zone_id' => $zone->zone_id,
+                'name' => $zone->name_en,
+                'registered' => $registeredInZone,
+                'votes' => $votesInZone,
+                'turnout' => $zoneTurnout,
+                'seats_total' => $zone->seats_total
+            ];
+        });
+
+        $highestTurnout = $turnoutByZone->sortByDesc('turnout')->first();
+        $lowestTurnout = $turnoutByZone->sortBy('turnout')->first();
+
+        return response()->json([
+            'overview' => [
+                'total_votes_cast' => $totalVotes,
+                'voter_turnout' => $turnout,
+                'total_seats' => $totalSeats,
+                'invalid_ballots' => $invalidBallots,
+                'registered_voters' => $totalRegistered
+            ],
+            'seat_distribution' => $seatDistribution,
+            'highest_vote_getters' => $highestVoteGetters, // List votes context
+            'most_preferential_votes' => $topCandidates, // Preferential votes context
+            'turnout_analysis' => [
+                'national_turnout' => $turnout,
+                'highest_turnout' => $highestTurnout,
+                'lowest_turnout' => $lowestTurnout,
+                'by_constituency' => $turnoutByZone->values()
+            ]
+        ]);
+    }
+
+    /**
+     * Calculate results for an entire election
+     * 
+     * POST /api/v1/results/calculate/{electionId}
+     */
+    public function calculateElection(Request $request, string $electionId): JsonResponse
+    {
+        Gate::authorize('calculate-results');
+
+        $election = Election::findOrFail($electionId);
+        $zones = ElectoralZone::all();
+        
+        $results = [];
+        $errors = [];
+        
+        foreach ($zones as $zone) {
+            try {
+                $results[$zone->zone_id] = $this->resultsService->calculateResults($electionId, $zone->zone_id);
+            } catch (\Exception $e) {
+                $errors[$zone->zone_id] = $e->getMessage();
+            }
+        }
+
+        return response()->json([
+            'message' => 'Election results calculation completed',
+            'data' => $results,
+            'errors' => $errors
+        ]);
+    }
+
+    /**
+     * Certify election results
+     * 
+     * POST /api/v1/results/elections/{electionId}/certify
+     */
+    public function certifyResults(Request $request, string $electionId): JsonResponse
+    {
+        // Gate::authorize('certify-results'); 
+        
+        $election = Election::findOrFail($electionId);
+        $election->status = 'Certified';
+        $election->save();
+
+        return response()->json(['message' => 'Election results certified successfully']);
+    }
+
+    /**
+     * Publish election results
+     * 
+     * POST /api/v1/results/elections/{electionId}/publish
+     */
+    public function publishResults(Request $request, string $electionId): JsonResponse
+    {
+        // Gate::authorize('publish-results');
+        
+        $election = Election::findOrFail($electionId);
+        $election->status = 'Published';
+        $election->save();
+
+        return response()->json(['message' => 'Election results published successfully']);
+    }
 }
