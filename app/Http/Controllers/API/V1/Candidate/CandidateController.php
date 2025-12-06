@@ -184,6 +184,15 @@ class CandidateController extends Controller
         $data['candidate_id'] = (string) Str::uuid();
 
         $candidate = Candidate::create($data);
+
+        // Sync candidate_id to user table
+        if (!empty($data['user_id'])) {
+            $user = \App\Models\User::find($data['user_id']);
+            if ($user) {
+                $user->update(['candidate_id' => $candidate->candidate_id]);
+            }
+        }
+
         return response()->json(['success' => true, 'data' => new CandidateResource($candidate)], 201);
     }
 
@@ -251,7 +260,35 @@ class CandidateController extends Controller
         $candidate = Candidate::findOrFail($id);
         $this->authorize('update', $candidate);
 
+        // Get old user_id before update if it exists in the model (assuming Candidate model has user_id)
+        // Note: The Candidate model might not have user_id column, but we are passing it in request to link User -> Candidate
+        // If Candidate model DOES have user_id, we should track it.
+        // Based on previous context, the link is on the User table (user.candidate_id).
+        // So we need to find which user currently points to this candidate.
+        $oldUser = \App\Models\User::where('candidate_id', $candidate->candidate_id)->first();
+        $oldUserId = $oldUser ? $oldUser->user_id : null;
+
         $candidate->update($request->validated());
+
+        $newUserId = $request->input('user_id');
+
+        // If user_id is provided in the request, we update the link
+        if ($request->has('user_id')) {
+            if ($oldUserId !== $newUserId) {
+                // Remove from old user
+                if ($oldUser) {
+                    $oldUser->update(['candidate_id' => null]);
+                }
+                // Add to new user
+                if ($newUserId) {
+                    $newUser = \App\Models\User::find($newUserId);
+                    if ($newUser) {
+                        $newUser->update(['candidate_id' => $candidate->candidate_id]);
+                    }
+                }
+            }
+        }
+
         return response()->json(['success' => true, 'data' => new CandidateResource($candidate)]);
     }
 

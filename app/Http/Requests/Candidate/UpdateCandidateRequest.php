@@ -32,6 +32,7 @@ class UpdateCandidateRequest extends FormRequest
             'phone' => ['nullable','string','max:30'],
             'website' => ['nullable','url','max:200'],
             'status' => ['sometimes','in:Approved,Rejected,Withdrawn'],
+            'user_id' => ['nullable', 'exists:user,user_id'],
         ];
     }
 }

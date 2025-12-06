@@ -57,7 +57,7 @@ class ListEntityController extends Controller
     )]
     public function index(): JsonResponse
     {
-        $items = ListEntity::paginate(25);
+        $items = ListEntity::all();
         return response()->json(['success' => true, 'data' => ListEntityResource::collection($items)]);
     }
 

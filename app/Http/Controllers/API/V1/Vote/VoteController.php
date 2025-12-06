@@ -7,6 +7,7 @@ use App\Models\Vote;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class VoteController extends Controller
 {
@@ -51,7 +52,7 @@ class VoteController extends Controller
         $validated = $request->validate([
             'batch_id' => 'required|uuid|exists:vote_batch,batch_id',
             'ballot_id' => 'required|uuid|exists:ballot,ballot_id',
-            'voter_id' => 'required|uuid|exists:voter,voter_id',
+            'voter_id' => 'nullable|uuid|exists:voter,voter_id',
             'list_id' => 'nullable|uuid|exists:list,list_id',
             'preferential_candidate_id' => 'nullable|uuid|exists:candidate,candidate_id',
             'is_valid' => 'required|boolean',
@@ -59,6 +60,7 @@ class VoteController extends Controller
         ]);
 
         $vote = Vote::create(array_merge($validated, [
+            'vote_id' => (string) Str::uuid(),
             'recorded_ts' => now(),
         ]));
 

@@ -211,6 +211,7 @@ Route::prefix('v1')->group(function () {
     // Registration resource
     Route::get('registrations', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'index']);
     Route::get('registrations/{id}', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'show']);
+    Route::middleware(['auth:sanctum'])->post('registrations/{id}/vote', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'markVoted']); // NEW: Mark as voted
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('registrations', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'store']);
         Route::put('registrations/{id}', [\App\Http\Controllers\API\V1\Registration\RegistrationController::class, 'update']);

@@ -28,6 +28,11 @@ class StaffResource extends JsonResource
             'email' => $this->email,
             'user' => $this->whenLoaded('user'),
             'assignments' => StaffAssignmentResource::collection($this->whenLoaded('staffAssignments')),
+            // Convenience field for frontend: get the first station_id if available
+            // This helps when the frontend expects a single active station for the staff member
+            'station_id' => $this->whenLoaded('staffAssignments', function () {
+                return $this->staffAssignments->first()?->station_id;
+            }),
         ];
     }
 }

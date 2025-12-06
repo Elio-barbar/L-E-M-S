@@ -73,9 +73,11 @@ class StaffSeeder extends Seeder
             $staffId = (string) Str::uuid();
             $staffIds[] = $staffId;
 
+            $userId = ($users->count() > 0 && $userIndex < $users->count()) ? $users[$userIndex++]->user_id : null;
+
             DB::table('staff')->insert([
                 'staff_id' => $staffId,
-                'user_id' => ($users->count() > 0 && $userIndex < $users->count()) ? $users[$userIndex++]->user_id : null,
+                'user_id' => $userId,
                 'national_id' => sprintf('%d', rand(10000000, 99999999)),
                 'first_name_ar' => $staff['first_name_ar'],
                 'middle_name_ar' => $staff['middle_name_ar'],
@@ -87,6 +89,11 @@ class StaffSeeder extends Seeder
                 'contact_phone' => '+961' . rand(70000000, 79999999),
                 'email' => strtolower(str_replace(['-', ' '], '', $staff['first_name_en']) . '.' . $staff['last_name_en']) . '@elections.gov.lb',
             ]);
+
+            // Sync staff_id to user table
+            if ($userId) {
+                DB::table('user')->where('user_id', $userId)->update(['staff_id' => $staffId]);
+            }
         }
         
         // Create 50 additional staff members with realistic names
@@ -102,33 +109,46 @@ class StaffSeeder extends Seeder
                 $firstNameEn = $femaleFirstNamesEn[$fidx];
                 $firstNameAr = $femaleFirstNamesAr[$fidx];
             }
-            
+
             $midx = array_rand($middleNamesEn);
+            $middleNameEn = $middleNamesEn[$midx];
+            $middleNameAr = $middleNamesAr[$midx];
+
             $lidx = array_rand($lastNamesEn);
-            
+            $lastNameEn = $lastNamesEn[$lidx];
+            $lastNameAr = $lastNamesAr[$lidx];
+
             $staffId = (string) Str::uuid();
             $staffIds[] = $staffId;
 
+            $userId = ($users->count() > 0 && $userIndex < $users->count()) ? $users[$userIndex++]->user_id : null;
+
             DB::table('staff')->insert([
                 'staff_id' => $staffId,
-                'user_id' => ($users->count() > 0 && $userIndex < $users->count()) ? $users[$userIndex++]->user_id : null,
+                'user_id' => $userId,
                 'national_id' => sprintf('%d', rand(10000000, 99999999)),
                 'first_name_ar' => $firstNameAr,
-                'middle_name_ar' => $middleNamesAr[$midx],
-                'last_name_ar' => $lastNamesAr[$lidx],
+                'middle_name_ar' => $middleNameAr,
+                'last_name_ar' => $lastNameAr,
                 'first_name_en' => $firstNameEn,
-                'middle_name_en' => $middleNamesEn[$midx],
-                'last_name_en' => $lastNamesEn[$lidx],
+                'middle_name_en' => $middleNameEn,
+                'last_name_en' => $lastNameEn,
                 'role_type' => $roleTypes[array_rand($roleTypes)],
                 'contact_phone' => '+961' . rand(70000000, 79999999),
-                'email' => strtolower($firstNameEn . '.' . $lastNamesEn[$lidx] . rand(1, 999) . '@elections.gov.lb'),
+                'email' => strtolower($firstNameEn . '.' . $lastNameEn) . rand(1, 99) . '@elections.gov.lb',
             ]);
+
+            // Sync staff_id to user table
+            if ($userId) {
+                DB::table('user')->where('user_id', $userId)->update(['staff_id' => $staffId]);
+            }
         }
 
         // Assign staff to polling stations
         foreach ($pollingStations as $station) {
             // Each station gets 3-5 staff members with different duties
             $stationStaffCount = rand(3, 5);
+
             $assignedDuties = [];
 
             for ($i = 0; $i < $stationStaffCount; $i++) {

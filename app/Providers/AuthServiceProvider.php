@@ -120,5 +120,19 @@ class AuthServiceProvider extends ServiceProvider
             return $user->hasRole('SUPER_ADMIN') || 
                    $user->hasRole('ELECTORAL_COMMISSION');
         });
+
+        // Vote Batch Management - Allow Staff to manage batches
+        Gate::define('manage-votes', function ($user) {
+            return $user->hasRole('SUPER_ADMIN') || 
+                   $user->hasRole('ELECTORAL_COMMISSION') ||
+                   $user->staff_id !== null; // Check if user is a staff member
+        });
+
+        // Vote Recording - Allow Staff to record votes
+        Gate::define('record-vote', function ($user) {
+            return $user->hasRole('SUPER_ADMIN') || 
+                   $user->hasRole('ELECTORAL_COMMISSION') ||
+                   $user->staff_id !== null; // Check if user is a staff member
+        });
     }
 }

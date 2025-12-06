@@ -41,7 +41,9 @@ class User extends Authenticatable
         'dob', // NEW
         'gender', // NEW
         'status',
-        'party_id' // NEW: Link to Party for Party Managers
+        'party_id', // NEW: Link to Party for Party Managers
+        'staff_id', // NEW: Link to Staff
+        'candidate_id', // NEW: Link to Candidate
     ];
 
     /**
@@ -119,11 +121,27 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the staff record associated with this user
+     */
+    public function staff()
+    {
+        return $this->belongsTo(Staff::class, 'staff_id', 'staff_id');
+    }
+
+    /**
      * Check if user has a specific role
      */
     public function hasRole($roleCode)
     {
         return $this->roles()->where('code', $roleCode)->exists();
+    }
+
+    /**
+     * Get the candidate record associated with this user
+     */
+    public function candidate()
+    {
+        return $this->belongsTo(Candidate::class, 'candidate_id', 'candidate_id');
     }
 
     /**

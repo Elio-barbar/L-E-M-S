@@ -57,8 +57,40 @@ class RegistrationController extends Controller
     )]
     public function index(Request $request): JsonResponse
     {
-        $regs = Registration::with(['voter'])->paginate(25);
+        $query = Registration::with(['voter']);
+
+        if ($request->has('station_id')) {
+            $query->where('station_id', $request->station_id);
+        }
+
+        if ($request->has('voter_name')) {
+            $name = $request->voter_name;
+            $query->whereHas('voter', function ($q) use ($name) {
+                $q->where('first_name_en', 'like', "%{$name}%")
+                  ->orWhere('last_name_en', 'like', "%{$name}%")
+                  ->orWhere('first_name_ar', 'like', "%{$name}%")
+                  ->orWhere('last_name_ar', 'like', "%{$name}%");
+            });
+        }
+
+        $regs = $query->paginate(50);
         return response()->json(['success' => true, 'data' => RegistrationResource::collection($regs)]);
+    }
+
+    public function markVoted(Request $request, string $id): JsonResponse
+    {
+        $registration = Registration::findOrFail($id);
+        
+        $registration->update([
+            'voting_status' => 'VOTED',
+            'voting_timestamp' => now()
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Voter marked as voted successfully',
+            'data' => new RegistrationResource($registration)
+        ]);
     }
 
     #[OA\Get(

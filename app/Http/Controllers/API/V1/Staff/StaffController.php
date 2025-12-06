@@ -116,7 +116,18 @@ class StaffController extends Controller
     public function me()
     {
         $user = Auth::user();
-        $staff = Staff::where('user_id', $user->id)->with(['staffAssignments.station.center.district.governorate'])->firstOrFail();
+        // Use the staff_id from the user table if available, otherwise fallback to searching by user_id in staff table
+        // The user table now has staff_id which is the source of truth for the link
+        if ($user->staff_id) {
+            $staff = Staff::where('staff_id', $user->staff_id)
+                ->with(['staffAssignments.station.center.district.governorate'])
+                ->firstOrFail();
+        } else {
+            // Fallback for legacy or if staff_id not yet synced on user
+            $staff = Staff::where('user_id', $user->user_id)
+                ->with(['staffAssignments.station.center.district.governorate'])
+                ->firstOrFail();
+        }
         
         return new StaffResource($staff);
     }
@@ -174,6 +185,15 @@ class StaffController extends Controller
     $data['national_id'] = $data['national_id'] ?? 'NID'.rand(10000,99999);
 
         $staff = Staff::create($data);
+
+        // Sync staff_id to user table
+        if (!empty($data['user_id'])) {
+            $user = \App\Models\User::find($data['user_id']);
+            if ($user) {
+                $user->update(['staff_id' => $staff->staff_id]);
+            }
+        }
+
         return (new StaffResource($staff))->response()->setStatusCode(201);
     }
 
@@ -221,7 +241,29 @@ class StaffController extends Controller
     public function update(UpdateStaffRequest $request, $id)
     {
         $staff = Staff::findOrFail($id);
+        $oldUserId = $staff->user_id;
+
         $staff->update($request->validated());
+
+        $newUserId = $staff->user_id;
+
+        if ($oldUserId !== $newUserId) {
+            // Remove from old user
+            if ($oldUserId) {
+                $oldUser = \App\Models\User::find($oldUserId);
+                if ($oldUser) {
+                    $oldUser->update(['staff_id' => null]);
+                }
+            }
+            // Add to new user
+            if ($newUserId) {
+                $newUser = \App\Models\User::find($newUserId);
+                if ($newUser) {
+                    $newUser->update(['staff_id' => $staff->staff_id]);
+                }
+            }
+        }
+
         return new StaffResource($staff);
     }
 
