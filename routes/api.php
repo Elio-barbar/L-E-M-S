@@ -254,7 +254,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Staff endpoints
-    Route::get('staff/me', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'me']); // NEW: Staff Profile
+    Route::middleware('auth:sanctum')->get('staff/me', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'me']); // NEW: Staff Profile
     Route::get('staff', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'index']);
     Route::get('staff/{id}', [\App\Http\Controllers\API\V1\Staff\StaffController::class, 'show']);
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {

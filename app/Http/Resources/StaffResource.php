@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\StaffAssignmentResource;
 
 class StaffResource extends JsonResource
 {
@@ -26,6 +27,7 @@ class StaffResource extends JsonResource
             'contact_phone' => $this->contact_phone,
             'email' => $this->email,
             'user' => $this->whenLoaded('user'),
+            'assignments' => StaffAssignmentResource::collection($this->whenLoaded('staffAssignments')),
         ];
     }
 }

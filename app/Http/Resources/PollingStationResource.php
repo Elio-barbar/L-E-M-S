@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\PollingCenterResource;
 
 class PollingStationResource extends JsonResource
 {
@@ -16,6 +17,7 @@ class PollingStationResource extends JsonResource
             'station_no' => $this->station_no,
             'capacity' => $this->capacity,
             'accessibility' => (bool) $this->accessibility,
+            'center' => new PollingCenterResource($this->whenLoaded('center')),
             'created_at' => $this->created_at?->toDateTimeString(),
         ];
     }
