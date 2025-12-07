@@ -8,6 +8,8 @@ use App\Http\Requests\Candidate\UpdateCandidateRequest;
 use App\Http\Resources\CandidateResource;
 use App\Models\Candidate;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use OpenApi\Attributes as OA;
 
@@ -66,6 +68,92 @@ class CandidateController extends Controller
     {
         $items = Candidate::with(['parties', 'lists'])->get();
         return response()->json(['success' => true, 'data' => CandidateResource::collection($items)]);
+    }
+
+    #[OA\Get(
+        path: '/api/v1/candidates/search',
+        summary: 'Search candidates',
+        description: 'Search candidates by name and filter by various criteria',
+        security: [['sanctum' => []]],
+        tags: ['Candidates'],
+        parameters: [
+            new OA\Parameter(name: 'q', in: 'query', description: 'Search query (name)', required: false, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'zone_id', in: 'query', description: 'Filter by Electoral Zone ID', required: false, schema: new OA\Schema(type: 'string', format: 'uuid')),
+            new OA\Parameter(name: 'party_id', in: 'query', description: 'Filter by Party ID', required: false, schema: new OA\Schema(type: 'string', format: 'uuid')),
+            new OA\Parameter(name: 'election_id', in: 'query', description: 'Filter by Election ID', required: false, schema: new OA\Schema(type: 'string', format: 'uuid')),
+            new OA\Parameter(name: 'gender', in: 'query', description: 'Filter by Gender (M/F)', required: false, schema: new OA\Schema(type: 'string'))
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Search results retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/CandidateResource'))
+                    ]
+                )
+            )
+        ]
+    )]
+    public function search(Request $request): JsonResponse
+    {
+        $query = Candidate::query()->with(['parties', 'lists.zone', 'lists.election']);
+
+        // Text Search (Name)
+        if ($request->has('q') && !empty($request->q)) {
+            $search = $request->q;
+            $driver = \Illuminate\Support\Facades\DB::connection()->getDriverName();
+            $concatEn = $driver === 'sqlite' ? "first_name_en || ' ' || last_name_en" : "CONCAT(first_name_en, ' ', last_name_en)";
+            $concatAr = $driver === 'sqlite' ? "first_name_ar || ' ' || last_name_ar" : "CONCAT(first_name_ar, ' ', last_name_ar)";
+
+            $query->where(function(Builder $q) use ($search, $concatEn, $concatAr) {
+                $q->where('first_name_en', 'like', "%{$search}%")
+                  ->orWhere('last_name_en', 'like', "%{$search}%")
+                  ->orWhere('first_name_ar', 'like', "%{$search}%")
+                  ->orWhere('last_name_ar', 'like', "%{$search}%")
+                  ->orWhereRaw("{$concatEn} LIKE ?", ["%{$search}%"])
+                  ->orWhereRaw("{$concatAr} LIKE ?", ["%{$search}%"]);
+            });
+        }
+
+        // Filter by Gender
+        if ($request->has('gender') && !empty($request->gender) && $request->gender !== 'All') {
+            $query->where('gender', $request->gender);
+        }
+
+        // Filter by Party
+        if ($request->has('party_id') && !empty($request->party_id) && $request->party_id !== 'All Parties') {
+            $query->whereHas('parties', function (Builder $q) use ($request) {
+                $q->where('party.party_id', $request->party_id);
+            });
+        }
+
+        // Filter by Election
+        if ($request->has('election_id') && !empty($request->election_id) && $request->election_id !== 'All Elections') {
+            $query->whereHas('lists', function (Builder $q) use ($request) {
+                $q->where('election_id', $request->election_id);
+            });
+        }
+
+        // Filter by Zone
+        if ($request->has('zone_id') && !empty($request->zone_id)) {
+            $query->whereHas('lists', function (Builder $q) use ($request) {
+                $q->where('zone_id', $request->zone_id);
+            });
+        }
+
+        $candidates = $query->paginate(20);
+
+        return response()->json([
+            'success' => true,
+            'data' => CandidateResource::collection($candidates),
+            'meta' => [
+                'current_page' => $candidates->currentPage(),
+                'last_page' => $candidates->lastPage(),
+                'total' => $candidates->total(),
+            ]
+        ]);
     }
 
     #[OA\Get(

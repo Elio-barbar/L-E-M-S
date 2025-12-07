@@ -115,6 +115,7 @@ Route::prefix('v1')->group(function () {
 
     // Candidate resource
     Route::get('candidates', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'index']);
+    Route::get('candidates/search', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'search']); // NEW: Search endpoint
     Route::get('candidates/{id}', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'show']);
     Route::get('candidates/{id}/full', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'showFull']); // NEW: Full data with relationships
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
@@ -366,6 +367,14 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_OBSERVER|ELECTORAL_COMMISSION|SUPER_ADMIN'])->group(function () {
             Route::post('reports', [\App\Http\Controllers\API\V1\ObserverController::class, 'createReport']);
         });
+    });
+
+    // Party Portal (Makina) Endpoints
+    Route::prefix('party')->middleware(['auth:sanctum'])->group(function () {
+        Route::get('dashboard', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'dashboard']);
+        Route::get('voters', [\App\Http\Controllers\API\V1\Party\PartyVoterController::class, 'index']);
+        Route::post('opinion', [\App\Http\Controllers\API\V1\Party\PartyVoterController::class, 'storeOpinion']);
+        Route::get('stats', [\App\Http\Controllers\API\V1\Party\PartyVoterController::class, 'stats']);
     });
 });
 
