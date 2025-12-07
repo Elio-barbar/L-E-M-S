@@ -131,4 +131,62 @@ class PartyVoterController extends Controller
             'total_surveyed' => $total
         ]);
     }
+
+    /**
+     * Get demographic breakdown of party supporters.
+     */
+    public function demographics(Request $request): JsonResponse
+    {
+        // Get voters who support the party (Strong Support or Support)
+        // We assume the user is a party delegate, so PartyScope applies to VoterOpinion
+        $supporters = VoterOpinion::whereIn('sentiment', ['Strong Support', 'Support'])
+            ->where('subject_type', 'Party')
+            ->with('voter')
+            ->get()
+            ->pluck('voter');
+
+        // Calculate Age Distribution
+        $ageDistribution = [
+            '18-25' => 0,
+            '26-35' => 0,
+            '36-45' => 0,
+            '46-55' => 0,
+            '56-65' => 0,
+            '65+' => 0
+        ];
+
+        foreach ($supporters as $voter) {
+            if ($voter && $voter->dob) {
+                $age = \Carbon\Carbon::parse($voter->dob)->age;
+                if ($age >= 18 && $age <= 25) $ageDistribution['18-25']++;
+                elseif ($age >= 26 && $age <= 35) $ageDistribution['26-35']++;
+                elseif ($age >= 36 && $age <= 45) $ageDistribution['36-45']++;
+                elseif ($age >= 46 && $age <= 55) $ageDistribution['46-55']++;
+                elseif ($age >= 56 && $age <= 65) $ageDistribution['56-65']++;
+                elseif ($age > 65) $ageDistribution['65+']++;
+            }
+        }
+
+        // Calculate Gender Distribution
+        $genderDistribution = [
+            'Male' => 0,
+            'Female' => 0
+        ];
+
+        foreach ($supporters as $voter) {
+            if ($voter) {
+                if ($voter->gender === 'M') $genderDistribution['Male']++;
+                elseif ($voter->gender === 'F') $genderDistribution['Female']++;
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'age' => $ageDistribution,
+                'gender' => $genderDistribution,
+                'total_supporters' => $supporters->count()
+            ]
+        ]);
+    }
 }

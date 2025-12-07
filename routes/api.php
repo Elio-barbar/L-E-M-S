@@ -375,7 +375,11 @@ Route::prefix('v1')->group(function () {
         Route::get('voters', [\App\Http\Controllers\API\V1\Party\PartyVoterController::class, 'index']);
         Route::post('opinion', [\App\Http\Controllers\API\V1\Party\PartyVoterController::class, 'storeOpinion']);
         Route::get('stats', [\App\Http\Controllers\API\V1\Party\PartyVoterController::class, 'stats']);
+        Route::get('demographics', [\App\Http\Controllers\API\V1\Party\PartyVoterController::class, 'demographics']);
     });
+
+    // Polling Station Locator
+    Route::get('polling-stations/find', [\App\Http\Controllers\API\V1\Polling\PollingStationLocatorController::class, 'find']);
 });
 
 // Load additional campaign routes (donations etc.)
