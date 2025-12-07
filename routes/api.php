@@ -116,6 +116,7 @@ Route::prefix('v1')->group(function () {
     // Candidate resource
     Route::get('candidates', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'index']);
     Route::get('candidates/search', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'search']); // NEW: Search endpoint
+    Route::get('candidates/zone/{zone_id}', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'byZone']); // NEW: By Zone endpoint
     Route::get('candidates/{id}', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'show']);
     Route::get('candidates/{id}/full', [\App\Http\Controllers\API\V1\Candidate\CandidateController::class, 'showFull']); // NEW: Full data with relationships
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {

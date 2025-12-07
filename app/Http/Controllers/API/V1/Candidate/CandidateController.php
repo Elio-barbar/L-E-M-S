@@ -157,7 +157,47 @@ class CandidateController extends Controller
     }
 
     #[OA\Get(
-        path: '/api/v1/candidates/{id}',
+        path: '/api/v1/candidates/zone/{zone_id}',
+        summary: 'List candidates by zone',
+        description: 'Returns a list of candidates running in a specific electoral zone',
+        security: [['sanctum' => []]],
+        tags: ['Candidates'],
+        parameters: [
+            new OA\Parameter(
+                name: 'zone_id',
+                in: 'path',
+                description: 'Electoral Zone UUID',
+                required: true,
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Candidates retrieved successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/CandidateResource'))
+                    ]
+                )
+            )
+        ]
+    )]
+    public function byZone(string $zone_id): JsonResponse
+    {
+        $candidates = Candidate::whereHas('lists', function (Builder $q) use ($zone_id) {
+            $q->where('zone_id', $zone_id);
+        })->with(['parties', 'lists'])->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => CandidateResource::collection($candidates)
+        ]);
+    }
+
+    #[OA\Post(
+        path: '/api/v1/candidates',
         summary: 'Get candidate details',
         description: 'Returns detailed information for a specific candidate',
         security: [['sanctum' => []]],
