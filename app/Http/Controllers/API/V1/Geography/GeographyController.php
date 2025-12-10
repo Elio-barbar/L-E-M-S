@@ -156,8 +156,41 @@ class GeographyController extends Controller
 
     public function showZone(string $id): JsonResponse
     {
-        $zone = ElectoralZone::with(['communitySeats', 'districts.governorate', 'lists'])->findOrFail($id);
-        return response()->json($zone);
+        $zone = ElectoralZone::with([
+            'communitySeats', 
+            'districts.governorate', 
+            'districts.cities',
+            'districts.pollingCenters.pollingStations',
+            'lists.candidates'
+        ])->findOrFail($id);
+        
+        // Calculate additional statistics
+        $totalVoters = DB::table('registration')
+            ->join('polling_station', 'registration.station_id', '=', 'polling_station.station_id')
+            ->join('polling_center', 'polling_station.center_id', '=', 'polling_center.center_id')
+            ->join('district', 'polling_center.district_id', '=', 'district.district_id')
+            ->join('zone_district', 'district.district_id', '=', 'zone_district.district_id')
+            ->where('zone_district.zone_id', $id)
+            ->count();
+
+        $candidatesCount = DB::table('list_candidate')
+            ->join('list', 'list_candidate.list_id', '=', 'list.list_id')
+            ->where('list.zone_id', $id)
+            ->count();
+
+        $pollingStationsCount = DB::table('polling_station')
+            ->join('polling_center', 'polling_station.center_id', '=', 'polling_center.center_id')
+            ->join('district', 'polling_center.district_id', '=', 'district.district_id')
+            ->join('zone_district', 'district.district_id', '=', 'zone_district.district_id')
+            ->where('zone_district.zone_id', $id)
+            ->count();
+
+        $data = $zone->toArray();
+        $data['total_voters'] = $totalVoters;
+        $data['candidates_count'] = $candidatesCount;
+        $data['polling_stations_count'] = $pollingStationsCount;
+
+        return response()->json($data);
     }
 
     public function storeZone(Request $request): JsonResponse

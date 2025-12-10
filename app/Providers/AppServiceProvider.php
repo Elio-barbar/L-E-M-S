@@ -33,6 +33,13 @@ class AppServiceProvider extends ServiceProvider
             'Party' => Party::class,
             'Candidate' => Candidate::class,
             'List' => ListEntity::class,
+            'Election' => \App\Models\Election::class,
+            'Voter' => \App\Models\Voter::class,
+            'ElectoralZone' => \App\Models\ElectoralZone::class,
+            'District' => \App\Models\District::class,
+            'City' => \App\Models\City::class,
+            'PollingCenter' => \App\Models\PollingCenter::class,
+            'PollingStation' => \App\Models\PollingStation::class,
         ]);
 
         $this->configureRateLimiting();

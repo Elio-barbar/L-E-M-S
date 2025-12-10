@@ -84,6 +84,10 @@ class Election extends Model
         // Total seats from all zones (128 total for Lebanon)
         $totalSeats = $allZones->sum('seats_total');
 
+        // Calculate registered voters: registrations + candidates
+        $registrationsCount = $this->registrations()->count();
+        $totalRegisteredVoters = $registrationsCount + $candidatesCount;
+
         return [
             'constituencies_count' => $allZones->count(),
             'constituencies' => $allZones,
@@ -91,7 +95,7 @@ class Election extends Model
             'lists_count' => $this->lists()->count(),
             'candidates_count' => $candidatesCount,
             'total_seats' => $totalSeats,
-            'registered_voters' => $this->registrations()->count(),
+            'registered_voters' => $totalRegisteredVoters,
             'eligible_voters' => $this->eligibilities()->where('is_eligible', true)->count(),
             'phases_count' => $this->phases()->count(),
         ];

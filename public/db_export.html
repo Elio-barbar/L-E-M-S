@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEMS Database Export</title>
+    <style>
+        :root {
+            --bg-root: #1e1e1e;
+            --bg-panel: #252526;
+            --text-primary: #cccccc;
+            --text-highlight: #ffffff;
+            --accent-color: #007acc;
+            --border-color: #3e3e42;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-root);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        h1 { color: var(--text-highlight); margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        h2 { color: var(--text-highlight); font-size: 1.2em; margin-top: 0; }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 4px;
+        }
+
+        .option-group {
+            margin: 15px 0;
+            display: flex;
+            gap: 20px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        button:hover { background: #0062a3; }
+        button.secondary { background: #3c3c3c; }
+        button.secondary:hover { background: #4c4c4c; }
+
+        /* Print Styles for Mapping */
+        @media print {
+            body { background: white; color: black; display: block; }
+            .container { box-shadow: none; border: none; max-width: none; width: 100%; padding: 0; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            
+            h1 { color: black; border-bottom: 2px solid black; }
+            .mapping-section { page-break-inside: avoid; margin-bottom: 20px; }
+            .mapping-header { font-weight: bold; font-size: 1.2em; margin-bottom: 10px; text-decoration: underline; }
+            .mapping-table { margin-left: 20px; margin-bottom: 5px; font-family: 'Consolas', monospace; font-size: 11px; }
+        }
+
+        .print-only { display: none; }
+        
+        #mappingPreview {
+            background: white;
+            color: black;
+            padding: 40px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-family: 'Times New Roman', serif;
+            display: none;
+        }
+        
+        .mapping-section { margin-bottom: 25px; }
+        .mapping-header { font-weight: bold; font-size: 14pt; margin-bottom: 15px; border-bottom: 1px solid #ccc; }
+        .mapping-table { margin-bottom: 8px; font-size: 11pt; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="no-print">LEMS Database Export Studio</h1>
+
+        <!-- SQL Export Section -->
+        <div class="section no-print">
+            <h2>1. SQL Backup Export</h2>
+            <p>Export the database schema and data to a .sql file.</p>
+            
+            <div class="option-group">
+                <label>
+                    <input type="radio" name="sqlType" value="structure" checked>
+                    Structure Only (Tables, Keys)
+                </label>
+                <label>
+                    <input type="radio" name="sqlType" value="full">
+                    Full Database (Structure + Data)
+                </label>
+            </div>
+
+            <button onclick="exportSql()">⬇ Download SQL File</button>
+        </div>
+
+        <!-- Mapping Export Section -->
+        <div class="section no-print">
+            <h2>2. Database Mapping Document</h2>
+            <p>Generate a PDF document outlining the database structure, grouped by functional areas.</p>
+            <button class="secondary" onclick="generateMapping()">📄 Generate & Print Mapping PDF</button>
+        </div>
+
+        <!-- Hidden Preview Area for Printing -->
+        <div id="mappingPreview" class="print-only">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h1>LEMS Database Schema Mapping</h1>
+                <p>Generated on <span id="genDate"></span></p>
+            </div>
+            <div id="mappingContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/db-export';
+
+        function exportSql() {
+            const type = document.querySelector('input[name="sqlType"]:checked').value;
+            window.location.href = `${API_BASE}/sql?type=${type}`;
+        }
+
+        async function generateMapping() {
+            const btn = document.querySelector('button.secondary');
+            const originalText = btn.innerText;
+            btn.innerText = 'Generating...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/mapping`);
+                const data = await res.json();
+
+                if (data.success) {
+                    renderMapping(data.data);
+                    
+                    // Show preview temporarily to allow print
+                    document.body.classList.add('printing');
+                    document.getElementById('mappingPreview').style.display = 'block';
+                    document.querySelector('.container').style.background = 'white'; // Hack for preview visibility
+                    
+                    setTimeout(() => {
+                        window.print();
+                        // Reset after print dialog closes
+                        document.getElementById('mappingPreview').style.display = 'none';
+                        document.querySelector('.container').style.background = '';
+                        btn.innerText = originalText;
+                        btn.disabled = false;
+                    }, 500);
+                }
+            } catch (e) {
+                alert('Failed to generate mapping');
+                console.error(e);
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function renderMapping(sections) {
+            const container = document.getElementById('mappingContent');
+            container.innerHTML = '';
+            document.getElementById('genDate').innerText = new Date().toLocaleString();
+
+            for (const [sectionName, tables] of Object.entries(sections)) {
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'mapping-section';
+                
+                const header = document.createElement('div');
+                header.className = 'mapping-header';
+                header.innerText = sectionName;
+                sectionDiv.appendChild(header);
+
+                tables.forEach(t => {
+                    const p = document.createElement('div');
+                    p.className = 'mapping-table';
+                    // Format: 1. TABLE_NAME(col1, col2...)
+                    p.innerText = `${t.index}. ${t.name}(${t.columns})`;
+                    sectionDiv.appendChild(p);
+                });
+
+                // Separator line as requested in example
+                const hr = document.createElement('div');
+                hr.style.borderBottom = '1px solid #000';
+                hr.style.margin = '20px 0';
+                sectionDiv.appendChild(hr);
+
+                container.appendChild(sectionDiv);
+            }
+        }
+    </script>
+</body>
+</html>

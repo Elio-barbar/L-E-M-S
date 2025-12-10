@@ -125,14 +125,14 @@
     /* eslint-disable */
     /* jshint ignore:start */
     // @ts-nocheck
-    // Note: This file uses Laravel Blade template syntax (@foreach, {!! !!}, etc.)
+    // Note: This file uses Laravel Blade template syntax (foreach, {!! !!}, etc.)
     // IDE warnings about TypeScript/JavaScript syntax are expected and can be ignored
     window.onload = function() {
         const urls = [];
 
-        @foreach($urlsToDocs as $title => $url)
+        <?php foreach($urlsToDocs as $title => $url): ?>
             urls.push({name: "{{ $title }}", url: "{{ $url }}"});
-        @endforeach
+        <?php endforeach; ?>
 
         // Build a system
         const ui = SwaggerUIBundle({

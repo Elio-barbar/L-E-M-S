@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Cache;
 
 class DatabaseVisualizerController extends Controller
 {
@@ -314,5 +315,47 @@ class DatabaseVisualizerController extends Controller
     {
         // Only allow alphanumeric characters and underscores
         return preg_match('/^[a-zA-Z0-9_]+$/', $tableName);
+    }
+
+    /**
+     * Legacy generic table data access
+     * Replaces the closure-based routes in api.php for better performance
+     * Uses Caching to improve frontend load times significantly
+     */
+    public function getLegacyTableData(Request $request)
+    {
+        // Get table name from the last segment of the URL
+        $tableName = basename($request->path());
+        
+        // Security check
+        if (!Schema::hasTable($tableName)) {
+             return response()->json(['error' => 'Table not found'], 404);
+        }
+
+        $limit = (int) $request->input('limit', 2000);
+        
+        // Cache key based on table and limit
+        // Cache for 30 seconds: fast navigation, relatively fresh data
+        $cacheKey = "api_legacy_{$tableName}_{$limit}";
+
+        try {
+            $result = Cache::remember($cacheKey, 30, function () use ($tableName, $limit) {
+                $query = DB::table($tableName);
+                $total = $query->count();
+
+                if ($limit == -1) {
+                    // Fetch all data if explicitly requested
+                    $data = $query->get();
+                } else {
+                    $data = $query->limit($limit)->get();
+                }
+                
+                return ['data' => $data, 'total' => $total];
+            });
+
+            return response()->json($result);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

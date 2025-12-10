@@ -11,7 +11,6 @@ Route::get('/dashboard', function () {
     return redirect('/dashboard.html');
 });
 
-// Load API routes (bootstrap configuration currently loads only web.php)
-if (file_exists(base_path('routes/api.php'))) {
-    require base_path('routes/api.php');
-}
+// API routes are loaded via bootstrap/app.php
+// Do not manually require api.php here to avoid duplicate route names
+

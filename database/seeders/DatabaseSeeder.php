@@ -47,6 +47,7 @@ class DatabaseSeeder extends Seeder
             DistrictSeeder::class,
             ZoneDistrictSeeder::class,        // NEW: Junction table
             CitySeeder::class,
+            NorthLebanonSeeder::class, // Custom Seeder for North Lebanon
         ]);
         $this->command->newLine();
 
