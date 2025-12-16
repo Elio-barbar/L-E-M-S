@@ -33,4 +33,9 @@ class City extends Model
     {
         return $this->belongsTo(District::class, 'district_id', 'district_id');
     }
+
+    public function pollingCenters()
+    {
+        return $this->hasMany(PollingCenter::class, 'city_id', 'city_id');
+    }
 }

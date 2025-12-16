@@ -107,6 +107,8 @@ Route::prefix('v1')->group(function () {
         Route::get('lists', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'lists']);
         Route::get('voters', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'voters']);
         Route::get('zones', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'zones']); // NEW: Fix for 404 error
+        Route::get('zones/{zone_id}', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'zoneDetail']); // Zone drill-down with districts/cities
+        Route::get('districts/{district_id}', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'districtDetail']); // District drill-down with cities/voters
         Route::get('delegates', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'delegates']); // NEW
         Route::get('results/live', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'liveResults']); // NEW: Fix for 404 error
 
@@ -165,6 +167,7 @@ Route::prefix('v1')->group(function () {
     Route::get('voters/{id}/full', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'showFull']); // NEW: Full data with relationships
     Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':ELECTION_MANAGER|SUPER_ADMIN'])->group(function () {
         Route::post('voters', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'store']);
+        Route::post('voters/import', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'import']); // NEW: CSV Import
         Route::put('voters/{id}', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'update']);
         Route::delete('voters/{id}', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'destroy']);
     });
@@ -281,6 +284,9 @@ Route::prefix('v1')->group(function () {
         Route::get('roles', [\App\Http\Controllers\API\V1\AdminController::class, 'getRoles']);
         Route::get('roles/{id}', [\App\Http\Controllers\API\V1\AdminController::class, 'getRoleDetails']);
         Route::get('permissions', [\App\Http\Controllers\API\V1\AdminController::class, 'getPermissions']);
+        
+        // Seeding (Demo)
+        Route::post('seed-party-data', [\App\Http\Controllers\API\V1\AdminController::class, 'seedPartyData']);
     });
 
     // Complaint Management endpoints

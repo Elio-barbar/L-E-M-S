@@ -137,13 +137,19 @@ class PartyVoterController extends Controller
      */
     public function demographics(Request $request): JsonResponse
     {
-        // Get voters who support the party (Strong Support or Support)
-        // We assume the user is a party delegate, so PartyScope applies to VoterOpinion
-        $supporters = VoterOpinion::whereIn('sentiment', ['Strong Support', 'Support'])
+        $user = Auth::user();
+        if (!$user->party_id) {
+            return response()->json(['message' => 'User is not linked to any party'], 403);
+        }
+
+        // Get voters who support THIS party (Strong Support, Support, or Leaning)
+        $supporters = VoterOpinion::whereIn('sentiment', ['Strong Support', 'Support', 'Leaning'])
             ->where('subject_type', 'Party')
+            ->where('subject_id', $user->party_id)
             ->with('voter')
             ->get()
-            ->pluck('voter');
+            ->pluck('voter')
+            ->filter(); // Remove nulls
 
         // Calculate Age Distribution
         $ageDistribution = [

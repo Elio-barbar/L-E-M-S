@@ -25,16 +25,18 @@ class SentimentService
 
         $total = $opinions->sum('count');
         
-        // Map sentiment values to expected keys
-        $positiveCount = $opinions->where('sentiment', 'With')->sum('count');
-        $neutralCount = $opinions->where('sentiment', 'Neutral')->sum('count');
-        $negativeCount = $opinions->where('sentiment', 'Against')->sum('count');
+        // Map new sentiment values to expected keys
+        $positiveCount = $opinions->whereIn('sentiment', ['Strong Support', 'Support', 'Leaning', 'With'])->sum('count');
+        $neutralCount = $opinions->whereIn('sentiment', ['Undecided', 'Unknown', 'Neutral'])->sum('count');
+        $negativeCount = $opinions->whereIn('sentiment', ['Opposed', 'Strong Opposition', 'Against'])->sum('count');
 
         return [
             'positive' => $positiveCount,
             'neutral' => $neutralCount,
             'negative' => $negativeCount,
             'total_recorded' => $total,
+            'positive_percentage' => $total > 0 ? round(($positiveCount / $total) * 100, 1) : 0,
+            'negative_percentage' => $total > 0 ? round(($negativeCount / $total) * 100, 1) : 0,
         ];
     }
 
@@ -70,35 +72,53 @@ class SentimentService
     }
 
     /**
-     * Get sentiment by electoral zone
+     * Get sentiment by electoral zone using proper join chain
+     * voter → district → zone_district → electoral_zone
      */
     public function getSentimentByZone(string $electionId): Collection
     {
-        return VoterOpinion::where('election_id', $electionId)
-            ->with(['voter.electoralZone'])
-            ->get()
-            ->groupBy('voter.electoral_zone_id')
-            ->map(function ($opinions, $zoneId) {
-                $zone = $opinions->first()->voter->electoralZone ?? null;
-                $total = $opinions->count();
-                
-                $breakdown = $opinions->groupBy('sentiment')->map(function ($sentimentGroup) use ($total) {
-                    return [
-                        'sentiment' => $sentimentGroup->first()->sentiment,
-                        'count' => $sentimentGroup->count(),
-                        'percentage' => round(($sentimentGroup->count() / $total) * 100, 2),
-                    ];
-                })->values();
+        // Use raw SQL join for proper zone grouping
+        $results = DB::table('voter_opinion')
+            ->where('voter_opinion.election_id', $electionId)
+            ->join('voter', 'voter_opinion.voter_id', '=', 'voter.voter_id')
+            ->join('district', 'voter.domicile_district_id', '=', 'district.district_id')
+            ->join('zone_district', 'district.district_id', '=', 'zone_district.district_id')
+            ->join('electoral_zone', 'zone_district.zone_id', '=', 'electoral_zone.zone_id')
+            ->selectRaw('
+                electoral_zone.zone_id,
+                electoral_zone.name_en as zone_name,
+                voter_opinion.sentiment,
+                COUNT(*) as count
+            ')
+            ->groupBy('electoral_zone.zone_id', 'electoral_zone.name_en', 'voter_opinion.sentiment')
+            ->get();
 
+        // Group results by zone
+        return $results->groupBy('zone_id')->map(function ($zoneOpinions, $zoneId) {
+            $zoneName = $zoneOpinions->first()->zone_name;
+            $total = $zoneOpinions->sum('count');
+            
+            $breakdown = $zoneOpinions->map(function ($row) use ($total) {
                 return [
-                    'zone_id' => $zoneId,
-                    'zone_name' => $zone?->name_en ?? 'Unknown',
-                    'total_interactions' => $total,
-                    'breakdown' => $breakdown,
-                    'positive_ratio' => $this->calculatePositiveRatioFromCollection($opinions),
+                    'sentiment' => $row->sentiment,
+                    'count' => $row->count,
+                    'percentage' => $total > 0 ? round(($row->count / $total) * 100, 2) : 0,
                 ];
-            })
-            ->values();
+            })->values();
+
+            // Calculate positive ratio
+            $positiveCount = $zoneOpinions
+                ->whereIn('sentiment', ['Strong Support', 'Support', 'Leaning', 'With', 'positive'])
+                ->sum('count');
+
+            return [
+                'zone_id' => $zoneId,
+                'zone_name' => $zoneName,
+                'total_interactions' => $total,
+                'breakdown' => $breakdown,
+                'positive_ratio' => $total > 0 ? round(($positiveCount / $total) * 100, 2) : 0,
+            ];
+        })->values();
     }
 
     /**

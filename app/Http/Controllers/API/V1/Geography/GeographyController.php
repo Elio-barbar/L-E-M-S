@@ -164,8 +164,15 @@ class GeographyController extends Controller
             'lists.candidates'
         ])->findOrFail($id);
         
-        // Calculate additional statistics
-        $totalVoters = DB::table('registration')
+        // Count voters in zone (via district) - this is the total voter population
+        $totalVoters = DB::table('voter')
+            ->join('district', 'voter.domicile_district_id', '=', 'district.district_id')
+            ->join('zone_district', 'district.district_id', '=', 'zone_district.district_id')
+            ->where('zone_district.zone_id', $id)
+            ->count();
+
+        // Count registered voters (voters assigned to polling stations)
+        $registeredVoters = DB::table('registration')
             ->join('polling_station', 'registration.station_id', '=', 'polling_station.station_id')
             ->join('polling_center', 'polling_station.center_id', '=', 'polling_center.center_id')
             ->join('district', 'polling_center.district_id', '=', 'district.district_id')
@@ -185,10 +192,23 @@ class GeographyController extends Controller
             ->where('zone_district.zone_id', $id)
             ->count();
 
+        // Sentiment breakdown for voters in this zone
+        $sentimentStats = DB::table('voter_opinion')
+            ->join('voter', 'voter_opinion.voter_id', '=', 'voter.voter_id')
+            ->join('district', 'voter.domicile_district_id', '=', 'district.district_id')
+            ->join('zone_district', 'district.district_id', '=', 'zone_district.district_id')
+            ->where('zone_district.zone_id', $id)
+            ->selectRaw('sentiment, COUNT(*) as count')
+            ->groupBy('sentiment')
+            ->pluck('count', 'sentiment')
+            ->toArray();
+
         $data = $zone->toArray();
         $data['total_voters'] = $totalVoters;
+        $data['registered_voters'] = $registeredVoters;
         $data['candidates_count'] = $candidatesCount;
         $data['polling_stations_count'] = $pollingStationsCount;
+        $data['sentiment_stats'] = $sentimentStats;
 
         return response()->json($data);
     }

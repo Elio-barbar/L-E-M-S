@@ -112,17 +112,22 @@ class DemographicsService
                 ->whereIn('voter_id', $genderVoters->pluck('id'))
                 ->selectRaw('sentiment, COUNT(*) as count')
                 ->groupBy('sentiment')
-                ->pluck('count', 'sentiment')
-                ->toArray();
+                ->pluck('count', 'sentiment');
+
+            // Map detailed sentiments to broad categories
+            $pos = $sentimentData->only(['Strong Support', 'Support', 'Leaning', 'With'])->sum();
+            $neg = $sentimentData->only(['Opposed', 'Strong Opposition', 'Against'])->sum();
+            $neu = $sentimentData->only(['Undecided', 'Unknown', 'Neutral'])->sum();
+            $undec = $sentimentData->only(['Undecided'])->sum(); // Keep undecided specific if needed
 
             $analysis[$gender] = [
                 'count' => $count,
                 'percentage' => $voters->count() > 0 ? round(($count / $voters->count()) * 100, 2) : 0,
                 'sentiment' => [
-                    'positive' => $sentimentData['positive'] ?? 0,
-                    'negative' => $sentimentData['negative'] ?? 0,
-                    'undecided' => $sentimentData['undecided'] ?? 0,
-                    'neutral' => $sentimentData['neutral'] ?? 0,
+                    'positive' => $pos,
+                    'negative' => $neg,
+                    'undecided' => $undec,
+                    'neutral' => $neu,
                 ],
             ];
         }
@@ -145,18 +150,26 @@ class DemographicsService
                 ->whereIn('voter_id', $religionVoters->pluck('id'))
                 ->selectRaw('sentiment, COUNT(*) as count')
                 ->groupBy('sentiment')
-                ->pluck('count', 'sentiment')
-                ->toArray();
+                ->pluck('count', 'sentiment');
+            
+            // Map detailed sentiments to broad categories
+            // $sentimentData is now a Collection from pluck
+            $sentimentColl = $sentimentData; 
+            
+            $pos = $sentimentColl->only(['Strong Support', 'Support', 'Leaning', 'With'])->sum();
+            $neg = $sentimentColl->only(['Opposed', 'Strong Opposition', 'Against'])->sum();
+            $neu = $sentimentColl->only(['Undecided', 'Unknown', 'Neutral'])->sum();
+            $undec = $sentimentColl->only(['Undecided'])->sum();
 
             return [
                 'religion' => $religion ?? 'Unknown',
                 'count' => $count,
                 'percentage' => $voters->count() > 0 ? round(($count / $voters->count()) * 100, 2) : 0,
                 'sentiment' => [
-                    'positive' => $sentimentData['positive'] ?? 0,
-                    'negative' => $sentimentData['negative'] ?? 0,
-                    'undecided' => $sentimentData['undecided'] ?? 0,
-                    'neutral' => $sentimentData['neutral'] ?? 0,
+                    'positive' => $pos,
+                    'negative' => $neg,
+                    'undecided' => $undec,
+                    'neutral' => $neu,
                 ],
             ];
         })->values()->toArray();

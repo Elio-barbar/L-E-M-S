@@ -9,6 +9,8 @@ use App\Models\Election;
 use App\Models\SystemAuditLog;
 use App\Models\User;
 use App\Models\Voter;
+use App\Models\VoterOpinion;
+use Faker\Factory as Faker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -1265,5 +1267,85 @@ class AdminController extends Controller
                 'error' => $e->getMessage(),
             ];
         }
+    }
+
+    /**
+     * Seed realistic party data for demo purposes
+     */
+    #[OA\Post(
+        path: '/api/v1/admin/seed-party-data',
+        summary: 'Seed party data',
+        description: 'Generate realistic voter sentiment data for the authenticated user\'s party',
+        security: [['sanctum' => []]],
+        tags: ['Admin'],
+        responses: [
+            new OA\Response(response: 200, description: 'Data seeded successfully'),
+            new OA\Response(response: 401, description: 'Unauthorized')
+        ]
+    )]
+    public function seedPartyData(Request $request): JsonResponse
+    {
+        $faker = Faker::create();
+        
+        // Target sentiments distribution
+        $sentiments = [
+            'Strong Support' => 20,
+            'Support' => 25,
+            'Leaning' => 15,
+            'Undecided' => 20,
+            'Opposed' => 10,
+            'Strong Opposition' => 5,
+            'Unknown' => 5
+        ];
+
+        // Fetch voters
+        $voters = Voter::limit(500)->get(); // Limit to 500 for speed
+        if ($voters->isEmpty()) {
+            return response()->json(['message' => 'No voters found.'], 404);
+        }
+
+        $user = $request->user();
+        if (!$user->party_id) {
+            return response()->json(['message' => 'User does not belong to a party'], 400);
+        }
+
+        $partyId = $user->party_id;
+        $electionId = $voters->first()->election_id;
+
+        $count = 0;
+        
+        foreach ($voters as $voter) {
+            $rand = rand(1, 100);
+            $current = 0;
+            $selectedSentiment = 'Undecided';
+            
+            foreach ($sentiments as $sentiment => $chance) {
+                $current += $chance;
+                if ($rand <= $current) {
+                    $selectedSentiment = $sentiment;
+                    break;
+                }
+            }
+
+            VoterOpinion::updateOrCreate(
+                [
+                    'voter_id' => $voter->voter_id,
+                    'subject_type' => 'Party',
+                    'subject_id' => $partyId,
+                ],
+                [
+                    'election_id' => $electionId ?? \Ramsey\Uuid\Uuid::uuid4()->toString(),
+                    'sentiment' => $selectedSentiment,
+                    'notes' => $faker->sentence(),
+                    'survey_date' => $faker->dateTimeBetween('-30 days', 'now'),
+                    'recorded_by' => $user->id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]
+            );
+            $count++;
+        }
+
+        return response()->json(['success' => true, 'message' => "Seeded $count voter opinions"]);
     }
 }

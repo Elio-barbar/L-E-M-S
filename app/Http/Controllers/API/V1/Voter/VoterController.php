@@ -396,4 +396,219 @@ class VoterController extends Controller
             'data' => new VoterResource($voter)
         ]);
     }
+
+    /**
+     * Import voters from CSV
+     */
+    #[OA\Post(
+        path: '/api/v1/voters/import',
+        summary: 'Import voters from CSV',
+        description: 'Bulk import voters from a CSV file. Requires create-voter permission.',
+        security: [['sanctum' => []]],
+        tags: ['Voters'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    required: ['file'],
+                    properties: [
+                        new OA\Property(
+                            property: 'file',
+                            description: 'CSV file to import',
+                            type: 'string',
+                            format: 'binary'
+                        ),
+                        new OA\Property(
+                            property: 'update_existing',
+                            description: 'Whether to update existing voters (by national_id)',
+                            type: 'boolean',
+                            default: true
+                        )
+                    ]
+                )
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Import processed successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string'),
+                        new OA\Property(property: 'imported_count', type: 'integer'),
+                        new OA\Property(property: 'updated_count', type: 'integer'),
+                        new OA\Property(property: 'failed_count', type: 'integer'),
+                        new OA\Property(property: 'errors', type: 'array', items: new OA\Items(type: 'string'))
+                    ]
+                )
+            ),
+            new OA\Response(response: 422, description: 'Validation error'),
+            new OA\Response(response: 401, description: 'Unauthenticated')
+        ]
+    )]
+    public function import(Request $request): JsonResponse
+    {
+        $this->authorize('create', Voter::class);
+
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:10240', // 10MB max
+        ]);
+
+        $file = $request->file('file');
+        $handle = fopen($file->getPathname(), 'r');
+        
+        if ($handle === false) {
+            return response()->json(['success' => false, 'message' => 'Could not open file'], 500);
+        }
+
+        $header = fgetcsv($handle); // Assuming first row is header
+        // Normalize headers to lower case and trim
+        $header = array_map(function($h) {
+            return trim(strtolower($h));
+        }, $header);
+
+        // Required columns mapping (CSV header -> DB column)
+        $requiredColumns = [
+            'national_id' => 'national_id',
+            'first_name_en' => 'first_name_en',
+            'last_name_en' => 'last_name_en'
+        ];
+        
+        // Optional columns mapping
+        $optionalColumns = [
+            'first_name_ar' => 'first_name_ar',
+            'middle_name_ar' => 'middle_name_ar',
+            'last_name_ar' => 'last_name_ar',
+            'middle_name_en' => 'middle_name_en',
+            'dob' => 'dob',
+            'gender' => 'gender',
+            'religion_community' => 'religion_community', // aka confession
+            'confession' => 'religion_community', // alias
+            'phone' => 'phone',
+            'domicile_district_code' => 'domicile_district_code', // We need to resolve this to ID usually, assuming DB handles code logic or we lookup
+            'district_code' => 'domicile_district_code', // alias
+            'email' => 'email',
+            'disability' => 'disability'
+        ];
+
+        // Verify required columns exist
+        $missingColumns = [];
+        foreach ($requiredColumns as $csvCol => $dbCol) {
+            if (!in_array($csvCol, $header)) {
+                $missingColumns[] = $csvCol;
+            }
+        }
+
+        if (!empty($missingColumns)) {
+            fclose($handle);
+            return response()->json([
+                'success' => false, 
+                'message' => 'Missing required columns in CSV: ' . implode(', ', $missingColumns)
+            ], 422);
+        }
+
+        $imported = 0;
+        $updated = 0;
+        $failed = 0;
+        $errors = [];
+        $rowNum = 1;
+
+        // Cache district codes to IDs if needed (optimization)
+        $districts = \App\Models\District::pluck('district_id', 'code')->toArray();
+        
+        while (($row = fgetcsv($handle)) !== false) {
+            $rowNum++;
+            // Map row data to header
+            if (count($row) !== count($header)) {
+                $failed++;
+                $errors[] = "Row $rowNum: Column count mismatch";
+                continue;
+            }
+            
+            $rowData = array_combine($header, $row);
+            
+            // Build attributes
+            $attributes = [
+                'voter_id' => \Ramsey\Uuid\Uuid::uuid4()->toString(),
+                'registration_status' => 'Active', // Default
+                'created_at' => now(),
+                'updated_at' => now()
+            ];
+
+            // Required fields
+            foreach ($requiredColumns as $csvCol => $dbCol) {
+                $attributes[$dbCol] = $rowData[$csvCol] ?? null;
+            }
+
+            // Optional fields
+            foreach ($optionalColumns as $csvCol => $dbCol) {
+                if (isset($rowData[$csvCol])) {
+                    $val = trim($rowData[$csvCol]);
+                    if ($val !== '') {
+                        $attributes[$dbCol] = $val;
+                    }
+                }
+            }
+
+            // 1. Resolve District
+            if (isset($attributes['domicile_district_code'])) {
+                $code = strtoupper($attributes['domicile_district_code']);
+                if (isset($districts[$code])) {
+                    $attributes['domicile_district_id'] = $districts[$code];
+                } else {
+                    // Try to find by code if not cached (or maybe cache missed)
+                    $distId = \App\Models\District::where('code', $code)->value('district_id');
+                    if ($distId) {
+                        $attributes['domicile_district_id'] = $distId;
+                        $districts[$code] = $distId; // cache it
+                    }
+                }
+                unset($attributes['domicile_district_code']);
+            }
+
+            // 2. Resolve Gender (M/F standardization)
+            if (isset($attributes['gender'])) {
+                $g = strtoupper(substr($attributes['gender'], 0, 1));
+                if ($g === 'M' || $g === 'F') {
+                    $attributes['gender'] = $g;
+                }
+            }
+
+            // Check existence
+            $existing = Voter::where('national_id', $attributes['national_id'])->first();
+
+            try {
+                if ($existing) {
+                    if ($request->boolean('update_existing', true)) {
+                        // Remove immutable fields or generated ones
+                        unset($attributes['voter_id']);
+                        unset($attributes['created_at']);
+                        $existing->update($attributes);
+                        $updated++;
+                    } else {
+                        // Skip
+                    }
+                } else {
+                    Voter::create($attributes);
+                    $imported++;
+                }
+            } catch (\Exception $e) {
+                $failed++;
+                $errors[] = "Row $rowNum: " . $e->getMessage();
+            }
+        }
+
+        fclose($handle);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Import complete. Imported: $imported, Updated: $updated, Failed: $failed",
+            'imported_count' => $imported,
+            'updated_count' => $updated,
+            'failed_count' => $failed,
+            'errors' => array_slice($errors, 0, 50) // Limit error output
+        ]);
+    }
 }

@@ -223,8 +223,53 @@ class PartyPortalController extends Controller
             }
         }
 
-        // Paginate
-        $voters = $query->paginate(50);
+        // Filter by District
+        if ($request->has('district_id') && $request->district_id) {
+            $query->where('domicile_district_id', $request->district_id);
+        }
+
+        // Filter by Sentiment
+        if ($request->has('sentiment') && $request->sentiment) {
+            $sentimentFilter = $request->sentiment;
+            $partyId = $user->party_id;
+            $query->whereHas('voterOpinions', function($q) use ($sentimentFilter, $partyId) {
+                $q->where('subject_type', 'Party')
+                  ->where('subject_id', $partyId)
+                  ->where('sentiment', $sentimentFilter);
+            });
+        }
+
+        // City filter - voters whose district contains a specific city
+        // Note: Voters are linked to districts, not directly to cities
+        // This filter shows voters from a district when a city in that district is selected
+        if ($request->has('city_id') && $request->city_id) {
+            $cityId = $request->city_id;
+            $query->whereHas('district.cities', function($q) use ($cityId) {
+                $q->where('city.city_id', $cityId);
+            });
+        }
+
+        // Pagination with per_page support
+        $perPage = min((int) $request->input('per_page', 50), 100); // Max 100 per page
+        $voters = $query->with(['voterOpinions' => function($q) use ($user) {
+            $q->where('subject_type', 'Party')
+              ->where('subject_id', $user->party_id)
+              ->orderBy('survey_date', 'desc');
+        }, 'district'])->paginate($perPage);
+
+        // Transform collection to include derived sentiment fields
+        $voters->getCollection()->transform(function ($voter) {
+            $latestOpinion = $voter->voterOpinions->first();
+            
+            $voter->current_sentiment = $latestOpinion ? $latestOpinion->sentiment : 'Unknown';
+            $voter->last_contacted = $latestOpinion ? $latestOpinion->survey_date->format('Y-m-d') : 'Never contacted';
+            $voter->crm_status = $latestOpinion ? 'Contacted' : 'Pending'; // Simple logic for now
+            
+            // Hide the relationship to clean up response if needed, or keep it
+            unset($voter->voterOpinions); 
+            
+            return $voter;
+        });
 
         return response()->json($voters);
     }
@@ -278,7 +323,7 @@ class PartyPortalController extends Controller
         if (!$user->party_id) return response()->json(['message' => 'Forbidden'], 403);
 
         $validated = $request->validate([
-            'sentiment' => 'required|in:Strong Support,Leaning,Undecided,Opposed',
+            'sentiment' => 'required|in:Strong Support,Support,Leaning,Undecided,Unknown,Opposed,Strong Opposition',
             'notes' => 'nullable|string|max:500'
         ]);
 
@@ -327,7 +372,15 @@ class PartyPortalController extends Controller
             ->where('subject_id', $user->party_id)
             ->selectRaw('sentiment, count(*) as count')
             ->groupBy('sentiment')
-            ->get();
+            ->pluck('count', 'sentiment')
+            ->toArray();
+
+        // Ensure all keys exist with 0 if missing
+        $allSentiments = ['Strong Support', 'Support', 'Leaning', 'Undecided', 'Unknown', 'Opposed', 'Strong Opposition'];
+        $formattedStats = [];
+        foreach ($allSentiments as $s) {
+            $formattedStats[$s] = $stats[$s] ?? 0;
+        }
 
         // Get breakdown by zone
         // We need to join with voters table
@@ -343,7 +396,7 @@ class PartyPortalController extends Controller
             ->groupBy('zone_name');
 
         return response()->json([
-            'overall' => $stats,
+            'overall' => $formattedStats,
             'by_zone' => $byZone
         ]);
     }
@@ -363,6 +416,138 @@ class PartyPortalController extends Controller
         )->get();
 
         return response()->json($zones);
+    }
+
+    /**
+     * Get Zone Detail with Districts, Cities, and Stats
+     * For geographic drill-down in Makina dashboard
+     */
+    public function zoneDetail(Request $request, $zoneId)
+    {
+        $user = Auth::user();
+        if (!$user->party_id) return response()->json(['message' => 'Forbidden'], 403);
+
+        $zone = \App\Models\ElectoralZone::with(['districts.cities'])->findOrFail($zoneId);
+
+        // Get sentiment stats for this zone
+        $sentimentStats = VoterOpinion::where('subject_type', 'Party')
+            ->where('subject_id', $user->party_id)
+            ->join('voter', 'voter_opinion.voter_id', '=', 'voter.voter_id')
+            ->join('district', 'voter.domicile_district_id', '=', 'district.district_id')
+            ->join('zone_district', 'district.district_id', '=', 'zone_district.district_id')
+            ->where('zone_district.zone_id', $zoneId)
+            ->selectRaw('sentiment, count(*) as count')
+            ->groupBy('sentiment')
+            ->pluck('count', 'sentiment')
+            ->toArray();
+
+        // Get voter count per district
+        $districtsData = $zone->districts->map(function($district) use ($user) {
+            $voterCount = Voter::where('domicile_district_id', $district->district_id)->count();
+            
+            // Get opinion count for this district
+            $opinionCount = VoterOpinion::where('subject_type', 'Party')
+                ->where('subject_id', $user->party_id)
+                ->whereHas('voter', function($q) use ($district) {
+                    $q->where('domicile_district_id', $district->district_id);
+                })
+                ->count();
+
+            return [
+                'district_id' => $district->district_id,
+                'name_en' => $district->name_en,
+                'name_ar' => $district->name_ar,
+                'voter_count' => $voterCount,
+                'opinions_recorded' => $opinionCount,
+                'coverage_percent' => $voterCount > 0 ? round(($opinionCount / $voterCount) * 100, 1) : 0,
+                'cities' => $district->cities->map(fn($c) => [
+                    'city_id' => $c->city_id,
+                    'name_en' => $c->name_en,
+                    'name_ar' => $c->name_ar,
+                    'is_capital' => $c->is_capital
+                ])
+            ];
+        });
+
+        return response()->json([
+            'zone' => [
+                'zone_id' => $zone->zone_id,
+                'name_en' => $zone->name_en,
+                'name_ar' => $zone->name_ar,
+                'seats_total' => $zone->seats_total
+            ],
+            'sentiment_summary' => $sentimentStats,
+            'districts' => $districtsData,
+            'total_voters' => $districtsData->sum('voter_count'),
+            'total_opinions' => $districtsData->sum('opinions_recorded')
+        ]);
+    }
+
+    /**
+     * Get District Detail with Cities and Voter Stats
+     */
+    public function districtDetail(Request $request, $districtId)
+    {
+        $user = Auth::user();
+        if (!$user->party_id) return response()->json(['message' => 'Forbidden'], 403);
+
+        $district = \App\Models\District::with(['cities', 'pollingCenters.pollingStations'])
+            ->findOrFail($districtId);
+
+        // Get zones this district belongs to
+        $zones = $district->electoralZones;
+
+        // Voter stats
+        $voterCount = Voter::where('domicile_district_id', $districtId)->count();
+        
+        // Sentiment breakdown
+        $sentimentStats = VoterOpinion::where('subject_type', 'Party')
+            ->where('subject_id', $user->party_id)
+            ->whereHas('voter', function($q) use ($districtId) {
+                $q->where('domicile_district_id', $districtId);
+            })
+            ->selectRaw('sentiment, count(*) as count')
+            ->groupBy('sentiment')
+            ->pluck('count', 'sentiment')
+            ->toArray();
+
+        // Polling infrastructure
+        $pollingCenters = $district->pollingCenters->map(function($center) {
+            return [
+                'center_id' => $center->center_id,
+                'name' => $center->name,
+                'type' => $center->type,
+                'stations_count' => $center->pollingStations->count(),
+                'capacity' => $center->pollingStations->sum('capacity')
+            ];
+        });
+
+        return response()->json([
+            'district' => [
+                'district_id' => $district->district_id,
+                'name_en' => $district->name_en,
+                'name_ar' => $district->name_ar,
+                'zones' => $zones->map(fn($z) => ['zone_id' => $z->zone_id, 'name_en' => $z->name_en])
+            ],
+            'cities' => $district->cities->map(fn($c) => [
+                'city_id' => $c->city_id,
+                'name_en' => $c->name_en,
+                'name_ar' => $c->name_ar,
+                'is_capital' => $c->is_capital
+            ]),
+            'voter_stats' => [
+                'total_voters' => $voterCount,
+                'opinions_recorded' => array_sum($sentimentStats),
+                'coverage_percent' => $voterCount > 0 ? round((array_sum($sentimentStats) / $voterCount) * 100, 1) : 0,
+                'sentiment_breakdown' => $sentimentStats
+            ],
+            'polling_infrastructure' => [
+                'centers_count' => $pollingCenters->count(),
+                'stations_count' => $pollingCenters->sum('stations_count'),
+                'total_capacity' => $pollingCenters->sum('capacity'),
+                'centers' => $pollingCenters
+            ]
+        ]);
     }
 
     /**
@@ -469,68 +654,168 @@ class PartyPortalController extends Controller
         $user = Auth::user();
         if (!$user->party_id) return response()->json(['message' => 'Forbidden'], 403);
 
+        // Optional zone filter
+        $zoneFilter = $request->input('zone_id');
+        
         // Get zones where party runs
-        $zones = \App\Models\ElectoralZone::whereHas('lists', function($q) use ($user) {
+        $zonesQuery = \App\Models\ElectoralZone::whereHas('lists', function($q) use ($user) {
             $q->whereHas('candidates.parties', function($sq) use ($user) {
                 $sq->where('party.party_id', $user->party_id);
             });
-        })->get();
+        })->with(['districts.cities']);
+
+        if ($zoneFilter) {
+            $zonesQuery->where('zone_id', $zoneFilter);
+        }
+
+        $zones = $zonesQuery->get();
 
         $data = $zones->map(function($zone) use ($user) {
             // 1. Station Stats
-            // Stations in this zone (via District)
-            // Note: PollingCenter -> District -> ElectoralZone (many-to-many)
             $stationsQuery = \App\Models\PollingStation::whereHas('center.district.electoralZones', function($q) use ($zone) {
                 $q->where('electoral_zone.zone_id', $zone->zone_id);
             });
             
             $totalStations = $stationsQuery->count();
-            
-            // Stations that have at least one count record (reported)
-            $stationsReporting = $stationsQuery->whereHas('voteBatches.countRecords')->count();
-            
+            $stationsReporting = (clone $stationsQuery)->whereHas('voteBatches.countRecords')->count();
             $progress = $totalStations > 0 ? round(($stationsReporting / $totalStations) * 100, 1) : 0;
 
-            // 2. List Results & Ranking
-            // Get ALL lists in this zone to compare performance
+            // 2. Total voters in zone
+            $totalVoters = \DB::table('voter')
+                ->join('district', 'voter.domicile_district_id', '=', 'district.district_id')
+                ->join('zone_district', 'district.district_id', '=', 'zone_district.district_id')
+                ->where('zone_district.zone_id', $zone->zone_id)
+                ->count();
+
+            // 3. List Results & Ranking
             $lists = $zone->lists()->get();
-
             $listResults = $lists->map(function($list) use ($zone, $user) {
-                 // Check if this list belongs to the user's party
-                 $isMyParty = $list->candidates()->whereHas('parties', function($q) use ($user) {
-                     $q->where('party.party_id', $user->party_id);
-                 })->exists();
+                $isMyParty = $list->candidates()->whereHas('parties', function($q) use ($user) {
+                    $q->where('party.party_id', $user->party_id);
+                })->exists();
 
-                 // Fetch result if exists
-                 $result = \App\Models\Result::where('list_id', $list->list_id)
-                            ->where('zone_id', $zone->zone_id)
-                            ->first();
-                 
-                 return [
-                     'list_id' => $list->list_id,
-                     'name' => $list->name,
-                     'votes' => $result ? $result->total_list_votes_in_zone : 0,
-                     'seats_won' => $result ? $result->seats_won : 0,
-                     'is_my_party' => $isMyParty
-                 ];
+                $result = \App\Models\Result::where('list_id', $list->list_id)
+                           ->where('zone_id', $zone->zone_id)
+                           ->first();
+                
+                return [
+                    'list_id' => $list->list_id,
+                    'name' => $list->name,
+                    'votes' => $result ? $result->total_list_votes_in_zone : 0,
+                    'seats_won' => $result ? $result->seats_won : 0,
+                    'is_my_party' => $isMyParty
+                ];
             });
 
-            // Sort by votes descending to determine rank
             $sortedLists = $listResults->sortByDesc('votes')->values();
-
-            // Add rank to each list
             $rankedLists = $sortedLists->map(function($item, $index) {
                 $item['rank'] = $index + 1;
                 return $item;
             });
 
+            // 4. Districts breakdown with hierarchical vote counting
+            // Vote flow: Station → Center → City → District → Zone
+            $districts = $zone->districts->map(function($district) use ($user) {
+                $voterCount = \App\Models\Voter::where('domicile_district_id', $district->district_id)->count();
+                
+                $sentimentStats = \DB::table('voter_opinion')
+                    ->join('voter', 'voter_opinion.voter_id', '=', 'voter.voter_id')
+                    ->where('voter.domicile_district_id', $district->district_id)
+                    ->where('voter_opinion.subject_type', 'Party')
+                    ->where('voter_opinion.subject_id', $user->party_id)
+                    ->selectRaw('sentiment, COUNT(*) as count')
+                    ->groupBy('sentiment')
+                    ->pluck('count', 'sentiment')
+                    ->toArray();
+
+                // Get cities with polling centers and vote counts
+                $cities = $district->cities->map(function($city) use ($user) {
+                    // Get polling centers in this city with vote data
+                    $pollingCenters = \App\Models\PollingCenter::where('city_id', $city->city_id)
+                        ->with(['pollingStations.voteBatches.votes'])
+                        ->get();
+                    
+                    $cityVotes = 0;
+                    $cityStations = 0;
+                    $cityReporting = 0;
+                    
+                    $centersData = $pollingCenters->map(function($center) use (&$cityVotes, &$cityStations, &$cityReporting, $user) {
+                        $centerVotes = 0;
+                        $stationsData = [];
+                        
+                        foreach ($center->pollingStations as $station) {
+                            $stationVotes = $station->voteBatches->flatMap->votes->count();
+                            $hasReported = $station->voteBatches->count() > 0;
+                            
+                            $stationsData[] = [
+                                'station_id' => $station->station_id,
+                                'code' => $station->code,
+                                'room' => $station->room_number,
+                                'votes' => $stationVotes,
+                                'has_reported' => $hasReported
+                            ];
+                            
+                            $centerVotes += $stationVotes;
+                            $cityStations++;
+                            if ($hasReported) $cityReporting++;
+                        }
+                        
+                        $cityVotes += $centerVotes;
+                        
+                        return [
+                            'center_id' => $center->center_id,
+                            'name' => $center->name,
+                            'address' => $center->address,
+                            'capacity' => $center->capacity,
+                            'stations_count' => count($stationsData),
+                            'votes' => $centerVotes,
+                            'stations' => $stationsData
+                        ];
+                    });
+
+                    return [
+                        'city_id' => $city->city_id,
+                        'name_en' => $city->name_en,
+                        'name_ar' => $city->name_ar,
+                        'is_capital' => $city->is_capital,
+                        'centers_count' => $pollingCenters->count(),
+                        'stations_count' => $cityStations,
+                        'stations_reporting' => $cityReporting,
+                        'votes' => $cityVotes,
+                        'polling_centers' => $centersData
+                    ];
+                });
+
+                // Sum up district totals from cities
+                $districtVotes = $cities->sum('votes');
+                $districtStations = $cities->sum('stations_count');
+                $districtReporting = $cities->sum('stations_reporting');
+
+                return [
+                    'district_id' => $district->district_id,
+                    'name_en' => $district->name_en,
+                    'name_ar' => $district->name_ar,
+                    'voter_count' => $voterCount,
+                    'stations_count' => $districtStations,
+                    'stations_reporting' => $districtReporting,
+                    'votes' => $districtVotes,
+                    'sentiment_stats' => $sentimentStats,
+                    'cities' => $cities
+                ];
+            });
+
             return [
+                'zone_id' => $zone->zone_id,
                 'zone' => $zone->name_en,
+                'zone_ar' => $zone->name_ar,
+                'seats_total' => $zone->seats_total,
+                'total_voters' => $totalVoters,
                 'total_stations' => $totalStations,
                 'stations_reporting' => $stationsReporting,
                 'progress_percent' => $progress,
                 'lists' => $rankedLists,
-                'total_votes' => $rankedLists->sum('votes')
+                'total_votes' => $rankedLists->sum('votes'),
+                'districts' => $districts
             ];
         });
 

@@ -17,6 +17,7 @@ class PollingCenter extends Model
     protected $fillable = [
         'center_id',
         'district_id',
+        'city_id',
         'code',
         'name',
         'address',
@@ -26,6 +27,11 @@ class PollingCenter extends Model
         'capacity',
         'contact_phone'
     ];
+
+    public function city()
+    {
+        return $this->belongsTo(City::class, 'city_id', 'city_id');
+    }
 
     protected $casts = [
         'geo_lat' => 'decimal:6',

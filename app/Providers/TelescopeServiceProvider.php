@@ -14,6 +14,13 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     public function register(): void
     {
+        // Disable Telescope in local environment by default to prevent database bloat
+        // Set TELESCOPE_ENABLED=true in .env to enable it when needed for debugging
+        if ($this->app->environment('local') && !env('TELESCOPE_ENABLED', false)) {
+            Telescope::stopRecording();
+            return;
+        }
+
         // Telescope::night();
 
         $this->hideSensitiveRequestDetails();
