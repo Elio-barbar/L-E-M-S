@@ -605,7 +605,13 @@ class ResultsController extends Controller
     public function getPublicDashboardStats(Request $request): JsonResponse
     {
         // 1. Overview Stats
-        $totalRegistered = \App\Models\Voter::count();
+        // Use official registered voters count from zones
+        $totalRegistered = \App\Models\ElectoralZone::sum('registered_voters');
+        
+        // If 0 (e.g. before seeding), fallback to voter count but warn
+        if ($totalRegistered == 0) {
+            $totalRegistered = \App\Models\Voter::count();
+        }
         
         // Get total votes cast (sum of list votes in all zones)
         // We use list results (candidate_id is null) to avoid double counting
@@ -639,13 +645,13 @@ class ResultsController extends Controller
             ->orderByDesc('total_preferential_votes')
             ->limit(5)
             ->get()
-            ->map(function($r) {
+            ->map(function($r, $index) {
                 return [
                     'name' => $r->candidate->full_name_en,
                     'party' => $r->candidate->parties->first()?->name ?? 'Independent',
                     'zone' => $r->zone->name_en,
                     'votes' => $r->total_preferential_votes,
-                    'rank' => $r->rank_in_list, // Or global rank?
+                    'rank' => $index + 1, // Auto-increment rank based on sort order
                     'is_winner' => $r->is_winner
                 ];
             });
@@ -671,11 +677,15 @@ class ResultsController extends Controller
         // 5. Turnout Analysis by Zone
         $zones = ElectoralZone::with(['districts'])->get();
         $turnoutByZone = $zones->map(function($zone) {
-            // Count registered voters in this zone (via districts)
-            // Since district-zone is M:N, we need to be careful. Assuming distinct voters.
-            $registeredInZone = \App\Models\Voter::whereHas('district.electoralZones', function($q) use ($zone) {
-                $q->where('electoral_zone.zone_id', $zone->zone_id);
-            })->count();
+            // Count registered voters in this zone (via new column)
+            $registeredInZone = $zone->registered_voters;
+            
+            // Fallback if 0
+            if (empty($registeredInZone)) {
+                 $registeredInZone = \App\Models\Voter::whereHas('district.electoralZones', function($q) use ($zone) {
+                    $q->where('electoral_zone.zone_id', $zone->zone_id);
+                })->count();
+            }
 
             // Get total votes in this zone
             $votesInZone = Result::where('zone_id', $zone->zone_id)
