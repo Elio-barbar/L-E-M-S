@@ -11,11 +11,11 @@ class VoterOpinionSeeder extends Seeder
     public function run(): void
     {
         $election = DB::table('election')->where('code', 'PE-2022')->first();
-        $voters = DB::table('voter')->limit(30)->get();
-        $candidates = DB::table('candidate')->where('status', 'Approved')->limit(15)->get();
-        $lists = DB::table('list')->where('approved', true)->limit(5)->get();
-        $parties = DB::table('party')->limit(5)->get();
-        $users = DB::table('users')->where('role', 'party_member')->limit(5)->get();
+        $voters = DB::table('voter')->limit(500)->get();
+        $candidates = DB::table('candidate')->where('status', 'Approved')->limit(50)->get();
+        $lists = DB::table('list')->where('approved', true)->limit(20)->get();
+        $parties = DB::table('party')->limit(10)->get();
+        $users = DB::table('user')->limit(20)->get();
 
         if (!$election || $voters->count() === 0) {
             $this->command->error('Election and Voters must be seeded first!');
@@ -25,8 +25,8 @@ class VoterOpinionSeeder extends Seeder
         $sentiments = ['With', 'Against', 'Neutral', 'Unknown'];
 
         foreach ($voters as $voter) {
-            // Each voter has opinions on 2-4 subjects
-            $numOpinions = rand(2, 4);
+            // Each voter has opinions on 2-5 subjects
+            $numOpinions = rand(2, 5);
             
             for ($i = 0; $i < $numOpinions; $i++) {
                 // Randomly choose subject type
@@ -59,7 +59,7 @@ class VoterOpinionSeeder extends Seeder
                     'sentiment' => $sentiments[array_rand($sentiments)],
                     'survey_date' => now()->subDays(rand(1, 90))->format('Y-m-d'),
                     'notes' => rand(1, 3) === 1 ? 'Survey conducted via phone interview' : null,
-                    'recorded_by' => $users->count() > 0 ? $users->random()->id : null,
+                    'recorded_by' => $users->count() > 0 ? $users->random()->user_id : null,
                 ]);
             }
         }

@@ -161,6 +161,19 @@ Route::prefix('v1')->group(function () {
         Route::get('export', [\App\Http\Controllers\API\V1\PartyDashboardController::class, 'export']);
     });
 
+    // Party Delegate Endpoints - accessible by PARTY_DELEGATE
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureHasRole::class . ':PARTY_DELEGATE|PARTY_MANAGER|SUPER_ADMIN'])->prefix('delegate')->group(function () {
+        Route::get('accreditation', [\App\Http\Controllers\API\V1\Party\PartyDelegateController::class, 'getAccreditation']);
+        Route::get('station/{id}', [\App\Http\Controllers\API\V1\Party\PartyDelegateController::class, 'monitorStation']);
+        Route::get('station/{id}/count', [\App\Http\Controllers\API\V1\Party\PartyDelegateController::class, 'getStationCount']);
+        Route::post('station/{id}/sign', [\App\Http\Controllers\API\V1\Party\PartyDelegateController::class, 'signProtocol']);
+        Route::post('station/{id}/challenge', [\App\Http\Controllers\API\V1\Party\PartyDelegateController::class, 'challenge']);
+        
+        // Delegate Analytics (Reuse Party Portal logic)
+        Route::get('analytics/sentiment', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'sentimentDashboard']);
+        Route::get('analytics/zone', [\App\Http\Controllers\API\V1\Party\PartyPortalController::class, 'topZones']);
+    });
+
     // Voter resource
     Route::get('voters', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'index']);
     Route::get('voters/{id}', [\App\Http\Controllers\API\V1\Voter\VoterController::class, 'show']);
@@ -216,6 +229,15 @@ Route::prefix('v1')->group(function () {
         Route::post('accreditations', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateAccreditationController::class, 'store']);
         Route::put('accreditations/{id}', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateAccreditationController::class, 'update']);
         Route::delete('accreditations/{id}', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateAccreditationController::class, 'destroy']);
+    });
+
+    // Delegate Monitoring (Irregularity Reports & Check-ins)
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('irregularity-reports', [\App\Http\Controllers\API\V1\DelegateAccreditation\IrregularityReportController::class, 'index']);
+        Route::post('irregularity-reports', [\App\Http\Controllers\API\V1\DelegateAccreditation\IrregularityReportController::class, 'store']);
+        
+        Route::get('delegate-checkins', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateCheckinController::class, 'index']);
+        Route::post('delegate-checkins', [\App\Http\Controllers\API\V1\DelegateAccreditation\DelegateCheckinController::class, 'store']);
     });
 
     // Staff endpoints

@@ -144,26 +144,34 @@ class UserSeeder extends Seeder
         $partyId = $party ? $party->party_id : null;
 
         foreach ($users as $userData) {
-            $insertData = [
-                'user_id' => (string) Str::uuid(),
-                'username' => $userData['username'],
-                'password_hash' => Hash::make('Secret123!'),
-                'first_name_en' => $userData['first_name_en'],
-                'middle_name_en' => $userData['middle_name_en'],
-                'last_name_en' => $userData['last_name_en'],
-                'first_name_ar' => $userData['first_name_ar'],
-                'middle_name_ar' => $userData['middle_name_ar'],
-                'last_name_ar' => $userData['last_name_ar'],
-                'email' => $userData['email'],
-                'phone' => $userData['phone'],
-                'status' => $userData['status'],
-            ];
+            // Check if user exists by username or email
+            $exists = DB::table('user')
+                ->where('username', $userData['username'])
+                ->orWhere('email', $userData['email'])
+                ->exists();
 
-            if (isset($userData['is_party_manager']) && $userData['is_party_manager'] && $partyId) {
-                $insertData['party_id'] = $partyId;
+            if (!$exists) {
+                $insertData = [
+                    'user_id' => (string) Str::uuid(),
+                    'username' => $userData['username'],
+                    'password_hash' => Hash::make('Secret123!'),
+                    'first_name_en' => $userData['first_name_en'],
+                    'middle_name_en' => $userData['middle_name_en'],
+                    'last_name_en' => $userData['last_name_en'],
+                    'first_name_ar' => $userData['first_name_ar'],
+                    'middle_name_ar' => $userData['middle_name_ar'],
+                    'last_name_ar' => $userData['last_name_ar'],
+                    'email' => $userData['email'],
+                    'phone' => $userData['phone'],
+                    'status' => $userData['status'],
+                ];
+
+                if (isset($userData['is_party_manager']) && $userData['is_party_manager'] && $partyId) {
+                    $insertData['party_id'] = $partyId;
+                }
+
+                DB::table('user')->insert($insertData);
             }
-
-            DB::table('user')->insert($insertData);
         }
 
         $this->command->info('Users seeded successfully with realistic Lebanese names!');

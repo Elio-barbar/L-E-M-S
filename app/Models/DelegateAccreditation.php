@@ -17,13 +17,20 @@ class DelegateAccreditation extends Model
 
     protected $fillable = [
         'acc_id',
+        'user_id',
         'election_id',
         'list_id',
+        'station_id',
         'issuing_auth',
         'badge_no',
         'valid_from',
         'valid_to',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
 
     public function election()
     {
@@ -33,5 +40,10 @@ class DelegateAccreditation extends Model
     public function list()
     {
         return $this->belongsTo(ListEntity::class, 'list_id', 'list_id');
+    }
+
+    public function station()
+    {
+        return $this->belongsTo(PollingStation::class, 'station_id', 'station_id');
     }
 }

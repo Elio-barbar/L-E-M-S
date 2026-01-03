@@ -53,7 +53,7 @@ return new class extends Migration
         Schema::create('polling_center', function (Blueprint $table) {
             $table->string('center_id', 36)->primary();
             $table->string('district_id', 36);
-            $table->string('code', 20)->unique();
+            $table->string('code', 50)->unique();
             $table->string('name', 150);
             $table->text('address')->nullable();
             $table->decimal('geo_lat', 9, 6)->nullable();
@@ -68,7 +68,7 @@ return new class extends Migration
         Schema::create('polling_station', function (Blueprint $table) {
             $table->string('station_id', 36)->primary();
             $table->string('center_id', 36);
-            $table->string('code', 20);
+            $table->string('code', 50);
             $table->integer('station_no');
             $table->integer('capacity')->nullable();
             $table->boolean('accessibility')->default(false);

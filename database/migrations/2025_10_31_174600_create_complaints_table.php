@@ -28,8 +28,8 @@ return new class extends Migration
             $table->text('description');
             $table->string('evidence_url', 250)->nullable();
             $table->json('evidence')->nullable();
-            $table->enum('status', ['pending', 'under_review', 'resolved', 'escalated', 'dismissed', 'Received', 'UnderReview', 'Resolved', 'Escalated'])->default('pending');
-            $table->enum('priority', ['low', 'medium', 'high', 'critical', 'Low', 'Medium', 'High', 'Critical'])->nullable();
+            $table->enum('status', ['pending', 'under_review', 'resolved', 'escalated', 'dismissed'])->default('pending');
+            $table->enum('priority', ['low', 'medium', 'high', 'critical'])->nullable();
             $table->foreign('election_id')->references('election_id')->on('election')->onDelete('restrict')->onUpdate('cascade');
             $table->foreign('station_id')->references('station_id')->on('polling_station')->onDelete('set null')->onUpdate('cascade');
             $table->foreign('polling_station_id')->references('station_id')->on('polling_station')->onDelete('set null')->onUpdate('cascade');

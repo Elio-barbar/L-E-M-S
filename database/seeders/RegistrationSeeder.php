@@ -10,6 +10,10 @@ class RegistrationSeeder extends Seeder
 {
     public function run(): void
     {
+        if (DB::table('registration')->count() > 100) {
+            $this->command->info('Registrations already seeded. Skipping.');
+            return;
+        }
         $election = DB::table('election')->where('code', 'PE-2022')->first();
         $voters = DB::table('voter')->get();
         $zones = DB::table('electoral_zone')->get();

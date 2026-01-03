@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\Governorate;
 use App\Models\ElectoralZone;
-use App\Models\District;
+use App\Models\District; 
 use App\Models\City;
 use App\Models\PollingCenter;
 use App\Models\PollingStation;

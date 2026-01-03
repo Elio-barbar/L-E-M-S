@@ -165,48 +165,57 @@ class CandidateSeeder extends Seeder
 
         // Insert real candidates
         foreach ($realCandidates as $candidate) {
-            DB::table('candidate')->insert([
-                'candidate_id' => (string) Str::uuid(),
-                'national_id' => $candidate['national_id'],
-                'first_name_ar' => $candidate['first_name_ar'],
-                'middle_name_ar' => $candidate['middle_name_ar'],
-                'last_name_ar' => $candidate['last_name_ar'],
-                'first_name_en' => $candidate['first_name_en'],
-                'middle_name_en' => $candidate['middle_name_en'],
-                'last_name_en' => $candidate['last_name_en'],
-                'dob' => $candidate['dob'],
-                'gender' => $candidate['gender'],
-                'religion_community' => $candidate['religion_community'],
-                'photo_url' => $candidate['photo_url'],
-                'education' => $candidate['education'],
-                'contact_email' => $candidate['contact_email'],
-                'phone' => $candidate['phone'],
-                'website' => $candidate['website'],
-                'status' => $candidate['status'],
-            ]);
+            $exists = DB::table('candidate')->where('national_id', $candidate['national_id'])->exists();
+
+            if (!$exists) {
+                DB::table('candidate')->insert([
+                    'candidate_id' => (string) Str::uuid(),
+                    'national_id' => $candidate['national_id'],
+                    'first_name_ar' => $candidate['first_name_ar'],
+                    'middle_name_ar' => $candidate['middle_name_ar'],
+                    'last_name_ar' => $candidate['last_name_ar'],
+                    'first_name_en' => $candidate['first_name_en'],
+                    'middle_name_en' => $candidate['middle_name_en'],
+                    'last_name_en' => $candidate['last_name_en'],
+                    'dob' => $candidate['dob'],
+                    'gender' => $candidate['gender'],
+                    'religion_community' => $candidate['religion_community'],
+                    'photo_url' => $candidate['photo_url'],
+                    'education' => $candidate['education'],
+                    'contact_email' => $candidate['contact_email'],
+                    'phone' => $candidate['phone'],
+                    'website' => $candidate['website'],
+                    'status' => $candidate['status'],
+                ]);
+            }
         }
 
         // Insert additional realistic candidates
         foreach ($additionalCandidates as $i => $candidate) {
-            DB::table('candidate')->insert([
-                'candidate_id' => (string) Str::uuid(),
-                'national_id' => sprintf('%d', 10200000 + $i),
-                'first_name_ar' => $candidate['first_name_ar'],
-                'middle_name_ar' => $candidate['middle_name_ar'],
-                'last_name_ar' => $candidate['last_name_ar'],
-                'first_name_en' => $candidate['first_name_en'],
-                'middle_name_en' => $candidate['middle_name_en'],
-                'last_name_en' => $candidate['last_name_en'],
-                'dob' => sprintf('%d-%02d-%02d', rand(1965, 1990), rand(1, 12), rand(1, 28)),
-                'gender' => $candidate['gender'],
-                'religion_community' => $candidate['religion_community'],
-                'photo_url' => 'https://via.placeholder.com/400x500?text=' . urlencode($candidate['first_name_en'] . '+' . $candidate['last_name_en']),
-                'education' => $educations[array_rand($educations)],
-                'contact_email' => strtolower($candidate['first_name_en'] . '.' . $candidate['last_name_en']) . '@parliament.gov.lb',
-                'phone' => '+961' . rand(70000000, 79999999),
-                'website' => rand(1, 3) === 1 ? 'https://www.' . strtolower($candidate['first_name_en'] . $candidate['last_name_en']) . '.com' : null,
-                'status' => 'Approved', // Force Approved for seeding lists
-            ]);
+            $nationalId = sprintf('%d', 10200000 + $i);
+            $exists = DB::table('candidate')->where('national_id', $nationalId)->exists();
+
+            if (!$exists) {
+                DB::table('candidate')->insert([
+                    'candidate_id' => (string) Str::uuid(),
+                    'national_id' => $nationalId,
+                    'first_name_ar' => $candidate['first_name_ar'],
+                    'middle_name_ar' => $candidate['middle_name_ar'],
+                    'last_name_ar' => $candidate['last_name_ar'],
+                    'first_name_en' => $candidate['first_name_en'],
+                    'middle_name_en' => $candidate['middle_name_en'],
+                    'last_name_en' => $candidate['last_name_en'],
+                    'dob' => sprintf('%d-%02d-%02d', rand(1965, 1990), rand(1, 12), rand(1, 28)),
+                    'gender' => $candidate['gender'],
+                    'religion_community' => $candidate['religion_community'],
+                    'photo_url' => 'https://via.placeholder.com/400x500?text=' . urlencode($candidate['first_name_en'] . '+' . $candidate['last_name_en']),
+                    'education' => $educations[array_rand($educations)],
+                    'contact_email' => strtolower($candidate['first_name_en'] . '.' . $candidate['last_name_en']) . '@parliament.gov.lb',
+                    'phone' => '+961' . rand(70000000, 79999999),
+                    'website' => rand(1, 3) === 1 ? 'https://www.' . strtolower($candidate['first_name_en'] . $candidate['last_name_en']) . '.com' : null,
+                    'status' => 'Approved', // Force Approved for seeding lists
+                ]);
+            }
         }
 
         // Generate 300 more generic candidates for full coverage

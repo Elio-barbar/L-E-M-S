@@ -10,7 +10,7 @@ class ResultSeeder extends Seeder
 {
     public function run(): void
     {
-        $election = DB::table('election')->where('code', 'PE-2022')->first();
+        $election = DB::table('election')->where('code', 'PE-2022')->orWhere('code', 'PE2022')->first();
         $zones = DB::table('electoral_zone')->get();
         
         if (!$election || $zones->isEmpty()) {

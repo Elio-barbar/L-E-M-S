@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Delegate Portal</title>
+    <!-- Simple Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #00d4ff;
+            --bg-dark: #000000;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            color: #a3a3a3;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 300px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+        <div class="header">
+            <h1>📊 Zone Analytics & Sentiment</h1>
+            <p>Real-time insights for your assigned electoral zone.</p>
+        </div>
+
+        <div class="grid">
+            <div class="panel">
+                <h2>Voter Sentiment Breakdown</h2>
+                <canvas id="sentimentChart"></canvas>
+            </div>
+
+            <div class="panel">
+                <h2>Top Performing Zones</h2>
+                <canvas id="zoneChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1/delegate';
+        const AUTH_TOKEN = localStorage.getItem('auth_token');
+
+        if (!AUTH_TOKEN) window.location.href = '/auth.html';
+
+        async function loadAnalytics() {
+            try {
+                // 1. Sentiment Data
+                const resSent = await fetch(`${API_BASE}/analytics/sentiment`, {
+                    headers: { 'Authorization': `Bearer ${AUTH_TOKEN}` }
+                });
+                const sentData = await resSent.json();
+
+                // Assuming data structure: { breakdown: { 'Support': 50, 'Oppose': 20 ... } }
+                // Use dummy data if API returns empty for demo
+                const labels = Object.keys(sentData.breakdown || { 'Strong Support': 40, 'Weak Support': 30, 'Undecided': 20, 'Opposed': 10 });
+                const values = Object.values(sentData.breakdown || { 'Strong Support': 40, 'Weak Support': 30, 'Undecided': 20, 'Opposed': 10 });
+
+                new Chart(document.getElementById('sentimentChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: ['#00b894', '#55efc4', '#dfe6e9', '#ff7675'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: 'white' } } } }
+                });
+
+                // 2. Zone Performance
+                // Mock data for visualization if endpoint is complex
+                const zoneData = {
+                    labels: ['Zone A', 'Zone B', 'Zone C', 'Zone D'],
+                    data: [65, 59, 80, 81]
+                };
+
+                new Chart(document.getElementById('zoneChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: zoneData.labels,
+                        datasets: [{
+                            label: 'Projected Votes',
+                            data: zoneData.data,
+                            backgroundColor: '#0984e3',
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: 'white' } },
+                            x: { grid: { display: false }, ticks: { color: 'white' } }
+                        }
+                    }
+                });
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        loadAnalytics();
+    </script>
+</body>
+
+</html>

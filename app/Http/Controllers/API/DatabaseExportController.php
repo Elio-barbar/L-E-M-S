@@ -110,7 +110,7 @@ class DatabaseExportController extends Controller
 
     private function exportTable($table, $type)
     {
-        // 1. Structure
+    // 1. Structure
         $createStmt = $this->getCreateStatement($table);
         $driver = DB::connection()->getDriverName();
 
@@ -118,14 +118,13 @@ class DatabaseExportController extends Controller
         echo "DROP TABLE IF EXISTS `$table`;\n";
 
         if ($driver === 'sqlite') {
-             // Basic cleanup for SQLite to MySQL-ish look
-             $createStmt = str_replace('"', '`', $createStmt);
-             $createStmt = str_replace('AUTOINCREMENT', 'AUTO_INCREMENT', $createStmt);
+             $createStmt = $this->convertSqliteToMysql($createStmt);
         }
 
         echo $createStmt;
         
-        if ($driver === 'sqlite' && !str_contains($createStmt, 'ENGINE=')) {
+        // Append engine if missing (common in SQLite exports)
+        if (!str_contains($createStmt, 'ENGINE=')) {
              echo " ENGINE=InnoDB";
         }
         echo ";\n\n";
@@ -137,19 +136,69 @@ class DatabaseExportController extends Controller
         }
     }
 
+    private function convertSqliteToMysql($sql)
+    {
+        // 1. Replace double quotes with backticks for identifiers
+        $sql = str_replace('"', '`', $sql);
+
+        // 2. Fix AUTOINCREMENT
+        $sql = preg_replace('/autoincrement/i', 'AUTO_INCREMENT', $sql);
+
+        // 3. Fix VARCHAR without length -> VARCHAR(255)
+        // Look for 'varchar' not followed by '('
+        $sql = preg_replace('/varchar(?!\()/i', 'varchar(255)', $sql);
+        
+        // 4. Fix TEXT PRIMARY KEY -> VARCHAR(255) PRIMARY KEY
+        // MySQL cannot index TEXT without length
+        $sql = preg_replace('/\bTEXT\s+PRIMARY\s+KEY\b/i', 'VARCHAR(255) PRIMARY KEY', $sql);
+
+        // 5. Fix generic TEXT columns that are likely IDs (ending in _id)
+        // e.g. `voter_id` TEXT NOT NULL -> `voter_id` VARCHAR(255) NOT NULL
+        // This prevents "BLOB/TEXT column used in key specification" for Foreign Keys
+        $sql = preg_replace('/`(\w+_id)`\s+TEXT\b/i', '`$1` VARCHAR(255)', $sql);
+        
+        // 6. Clean up SQLite specific default values if any (e.g. CURRENT_TIMESTAMP variants)
+        // SQLite: default current_timestamp, MySQL: default CURRENT_TIMESTAMP (mostly compatible)
+        
+        return $sql;
+    }
+
     private function getTables()
     {
+        $ignoredTables = [
+            'migrations',
+            'failed_jobs',
+            'password_reset_tokens',
+            'personal_access_tokens',
+            'sessions',
+            'cache',
+            'cache_locks',
+            'jobs',
+            'job_batches',
+            'sqlite_sequence', // ID tracker for SQLite
+        ];
+
         $driver = DB::connection()->getDriverName();
+        $tables = [];
+
         if ($driver === 'sqlite') {
-            return DB::table('sqlite_master')
+            $tables = DB::table('sqlite_master')
                 ->where('type', 'table')
                 ->where('name', 'not like', 'sqlite_%')
                 ->pluck('name')
                 ->toArray();
         } else {
             // MySQL
-            return DB::connection()->getDoctrineSchemaManager()->listTableNames();
+            $tables = DB::connection()->getDoctrineSchemaManager()->listTableNames();
         }
+
+        // Filter out ignored tables and patterns
+        return array_values(array_filter($tables, function ($table) use ($ignoredTables) {
+            if (in_array($table, $ignoredTables)) return false;
+            if (str_starts_with($table, 'telescope_')) return false;
+            if (str_starts_with($table, 'pulse_')) return false;
+            return true;
+        }));
     }
 
     private function getCreateStatement($table)

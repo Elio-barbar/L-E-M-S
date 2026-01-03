@@ -72,12 +72,16 @@ class RoleSeeder extends Seeder
         ];
 
         foreach ($roles as $role) {
-            DB::table('role')->insert([
-                'role_id' => (string) Str::uuid(),
-                'code' => $role['code'],
-                'name' => $role['name'],
-                'description' => $role['description'],
-            ]);
+            $exists = DB::table('role')->where('code', $role['code'])->exists();
+            
+            if (!$exists) {
+                DB::table('role')->insert([
+                    'role_id' => (string) Str::uuid(),
+                    'code' => $role['code'],
+                    'name' => $role['name'],
+                    'description' => $role['description'],
+                ]);
+            }
         }
 
         $this->command->info('Roles seeded successfully!');

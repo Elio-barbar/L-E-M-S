@@ -23,4 +23,19 @@ class Donation extends Model
     {
         return $this->belongsTo(Donor::class, 'donor_id', 'donor_id');
     }
+
+    public function candidate()
+    {
+        return $this->belongsTo(Candidate::class, 'candidate_id', 'candidate_id');
+    }
+
+    public function list()
+    {
+        return $this->belongsTo(ListEntity::class, 'list_id', 'list_id');
+    }
+
+    public function election()
+    {
+        return $this->belongsTo(Election::class, 'election_id', 'election_id');
+    }
 }

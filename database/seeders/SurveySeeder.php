@@ -65,9 +65,7 @@ class SurveySeeder extends Seeder
             }
 
             // Get electoral zones for this election
-            $zones = DB::table('electoral_zone')
-                ->where('election_id', $election->election_id)
-                ->get();
+            $zones = DB::table('electoral_zone')->get();
 
             // Get approved lists and candidates
             $lists = DB::table('list')

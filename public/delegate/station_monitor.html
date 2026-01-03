@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station Monitor - Delegate Portal</title>
+    <style>
+        :root {
+            --primary-color: #00d4ff;
+            --secondary-color: #0084ff;
+            --bg-dark: #000000;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a3a3a3;
+            --success: #00b894;
+            --danger: #ff7675;
+            --warning: #fdcb6e;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 1.2em;
+        }
+
+        .station-selector {
+            background: var(--glass-bg);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 10px;
+            background: #222;
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 5px;
+            width: 100%;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 10px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .stat-val {
+            font-weight: bold;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        .btn-sign {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-challenge {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-refresh {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .count-record {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="dashboard.html" class="back-btn">← Back</a>
+            <h1>Station Monitor</h1>
+        </div>
+
+        <div class="station-selector">
+            <input type="text" id="stationIdInput" placeholder="Enter Station ID (e.g., ST-001)" value="">
+            <button onclick="loadStation()" class="action-btn btn-refresh" style="width: auto;">Load</button>
+        </div>
+
+        <div id="main-content" style="display: none;">
+            <div class="dashboard-grid">
+                <!-- Left: Station Info & Live Stream/Status -->
+                <div>
+                    <div class="panel">
+                        <h2>📍 Station Details</h2>
+                        <div class="stat-row"><span>Center:</span> <span class="stat-val"
+                                id="st-center">Loading...</span></div>
+                        <div class="stat-row"><span>Location:</span> <span class="stat-val"
+                                id="st-loc">Loading...</span></div>
+                        <div class="stat-row"><span>Batches Processed:</span> <span class="stat-val"
+                                id="st-batches">0</span></div>
+                        <div class="stat-row"><span>Status:</span> <span class="stat-val"
+                                style="color:var(--success)">OPEN</span></div>
+                    </div>
+
+                    <div class="panel">
+                        <h2>🗳️ Vote Counting Stream</h2>
+                        <div id="count-stream">
+                            <p style="color:var(--text-secondary)">Loading counts...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Actions -->
+                <div>
+                    <div class="panel">
+                        <h2>⚡ Actions</h2>
+                        <p style="font-size:0.9em; margin-bottom:15px; color:var(--text-secondary)">As a delegate, you
+                            can witness counts, sign protocols, or raise challenges.</p>
+
+                        <button onclick="startSigning()" class="action-btn btn-sign">✍️ Sign Count Protocol</button>
+                        <button onclick="openChallengeModal()" class="action-btn btn-challenge">🚨 Challenge Vote
+                            Count</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Challenge Modal -->
+    <div id="challengeModal" class="modal">
+        <div class="modal-content">
+            <h2>🚨 Submit Challenge</h2>
+            <div style="margin-bottom: 15px;">
+                <label>Subject</label>
+                <select id="chal-subject">
+                    <option>Miscount in Batch</option>
+                    <option>Unauthorized Person</option>
+                    <option>Protocol Tampering</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Description</label>
+                <textarea id="chal-desc" rows="4" placeholder="Describe the issue..."></textarea>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Severity</label>
+                <select id="chal-severity">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="submitChallenge()" class="action-btn btn-challenge">Submit Challenge</button>
+                <button onclick="closeModal()" class="action-btn" style="background:#444; color:white;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1/delegate';
+        const AUTH_TOKEN = localStorage.getItem('auth_token');
+        let currentStationId = '';
+
+        if (!AUTH_TOKEN) window.location.href = '/auth.html';
+
+        async function loadStation() {
+            const id = document.getElementById('stationIdInput').value;
+            // Auto-detected logic or hardcoded for demo if empty
+            // For now, let's assume the user enters an ID.
+            if (!id) { alert('Please enter a station ID'); return; }
+
+            currentStationId = id;
+
+            try {
+                // 1. Get Station Details
+                const res = await fetch(`${API_BASE}/station/${id}`, {
+                    headers: { 'Authorization': `Bearer ${AUTH_TOKEN}` }
+                });
+
+                if (!res.ok) throw new Error('Station not found');
+                const data = await res.json();
+
+                document.getElementById('st-center').textContent = data.data.station.center_name;
+                document.getElementById('st-loc').textContent = `${data.data.station.geo_lat}, ${data.data.station.geo_lng}`;
+                document.getElementById('st-batches').textContent = data.data.stats.batches_processed;
+
+                document.getElementById('main-content').style.display = 'block';
+
+                // 2. Get Counts
+                loadCounts(id);
+
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function loadCounts(id) {
+            const res = await fetch(`${API_BASE}/station/${id}/count`, {
+                headers: { 'Authorization': `Bearer ${AUTH_TOKEN}` }
+            });
+            const data = await res.json();
+
+            const container = document.getElementById('count-stream');
+            container.innerHTML = '';
+
+            if (data.data.length === 0) {
+                container.innerHTML = '<p>No counts verified yet.</p>';
+                return;
+            }
+
+            data.data.forEach(count => {
+                const div = document.createElement('div');
+                div.className = 'count-record';
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between;">
+                        <strong>Batch #${count.batch_id.substr(0, 8)}</strong>
+                        <span>${new Date(count.created_at).toLocaleTimeString()}</span>
+                    </div>
+                    <div style="font-size:0.9em; margin-top:5px;">
+                         Status: ${count.status.toUpperCase()}<br>
+                         ${count.remarks || ''}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function startSigning() {
+            if (!confirm('Are you sure you want to sign the protocol for the latest batch? This action is irreversible.')) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/station/${currentStationId}/sign`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${AUTH_TOKEN}` }
+                });
+                const data = await res.json();
+                alert(data.message);
+                loadCounts(currentStationId); // Refresh
+            } catch (e) {
+                alert('Failed to sign protocol');
+            }
+        }
+
+        function openChallengeModal() {
+            document.getElementById('challengeModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('challengeModal').style.display = 'none';
+        }
+
+        async function submitChallenge() {
+            const subject = document.getElementById('chal-subject').value;
+            const desc = document.getElementById('chal-desc').value;
+            const severity = document.getElementById('chal-severity').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/station/${currentStationId}/challenge`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${AUTH_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ subject, description: desc, severity })
+                });
+
+                if (res.ok) {
+                    alert('Challenge submitted successfully. ID logged.');
+                    closeModal();
+                } else {
+                    alert('Failed to submit challenge');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+
+</html>

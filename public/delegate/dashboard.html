@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Delegate Portal</title>
+    <style>
+        :root {
+            --primary-color: #00d4ff;
+            --secondary-color: #0084ff;
+            --accent-color: #6c5ce7;
+            --bg-dark: #000000;
+            --bg-darker: #0a0a0a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-bg-hover: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a3a3a3;
+            --success: #00b894;
+            --danger: #ff7675;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .user-panel {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 30px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: var(--glass-bg-hover);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: #000;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            background: var(--success);
+            color: white;
+        }
+
+        #accreditation-details {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🗳️ Delegate Portal</div>
+            <div class="user-panel" id="user-display">Loading...</div>
+        </header>
+
+        <div class="grid">
+            <!-- Accreditation Card -->
+            <div class="card">
+                <h3>📜 My Accreditation</h3>
+                <p>Verify your digital badge and permissions for the current election phase.</p>
+                <div id="accreditation-status">Loading...</div>
+
+                <div id="accreditation-details">
+                    <div class="detail-row"><span>Badge No:</span> <span class="detail-value" id="acc-badge"></span>
+                    </div>
+                    <div class="detail-row"><span>List:</span> <span class="detail-value" id="acc-list"></span></div>
+                    <div class="detail-row"><span>Function:</span> <span class="detail-value">Party Delegate</span>
+                    </div>
+                    <div class="detail-row"><span>Valid Until:</span> <span class="detail-value" id="acc-valid"></span>
+                    </div>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <img src="" id="qr-code" alt="QR Code"
+                            style="width: 100px; height: 100px; background: white; padding: 5px; display: none;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monitoring Card -->
+            <div class="card">
+                <h3>🏢 Station Monitor</h3>
+                <p>Monitor polling stations, witness vote counting, and sign protocols.</p>
+                <!-- In a real app, this would be dynamic or list assigned stations -->
+                <button onclick="window.location.href='station_monitor.html'" class="btn">Go to Station Monitor</button>
+            </div>
+
+            <!-- Analytics Card -->
+            <div class="card">
+                <h3>📊 Zone Analytics</h3>
+                <p>Track voter sentiment and analyze zone performance in real-time.</p>
+                <button onclick="window.location.href='analytics.html'" class="btn btn-outline">View Analytics</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1/delegate';
+        const AUTH_TOKEN = localStorage.getItem('auth_token');
+
+        if (!AUTH_TOKEN) {
+            window.location.href = '/auth.html';
+        }
+
+        async function init() {
+            try {
+                // Fetch User/Accreditation Info
+                const res = await fetch(`${API_BASE}/accreditation`, {
+                    headers: {
+                        'Authorization': `Bearer ${AUTH_TOKEN}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    alert('Unauthorized. Please login as a Party Delegate.');
+                    window.location.href = '/auth.html';
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (data.data) {
+                    const acc = data.data;
+                    document.getElementById('user-display').textContent = `Logged in as Delegate (${acc.badge_no})`;
+
+                    document.getElementById('accreditation-status').innerHTML = '<span class="status-badge">ACTIVE</span>';
+                    document.getElementById('accreditation-details').style.display = 'block';
+
+                    document.getElementById('acc-badge').textContent = acc.badge_no;
+                    document.getElementById('acc-list').textContent = acc.list_name || 'N/A';
+                    document.getElementById('acc-valid').textContent = new Date(acc.valid_to).toLocaleDateString();
+
+                    // Simple QR Code mock
+                    document.getElementById('qr-code').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${acc.badge_no}`;
+                    document.getElementById('qr-code').style.display = 'inline-block';
+                } else {
+                    document.getElementById('accreditation-status').innerHTML = '<span class="status-badge" style="background:var(--danger)">Not Found</span>';
+                }
+
+            } catch (e) {
+                console.error(e);
+                document.getElementById('user-display').textContent = 'Error loading profile';
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

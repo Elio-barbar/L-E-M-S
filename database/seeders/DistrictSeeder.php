@@ -73,13 +73,17 @@ class DistrictSeeder extends Seeder
         ];
 
         foreach ($districts as $district) {
-            DB::table('district')->insert([
-                'district_id' => (string) Str::uuid(),
-                'gov_id' => $district['gov_id'],
-                'name_en' => $district['name_en'],
-                'name_ar' => $district['name_ar'],
-                'code' => $district['code'],
-            ]);
+            $exists = DB::table('district')->where('code', $district['code'])->exists();
+
+            if (!$exists) {
+                DB::table('district')->insert([
+                    'district_id' => (string) Str::uuid(),
+                    'gov_id' => $district['gov_id'],
+                    'name_en' => $district['name_en'],
+                    'name_ar' => $district['name_ar'],
+                    'code' => $district['code'],
+                ]);
+            }
         }
 
         $this->command->info('Districts seeded successfully!');

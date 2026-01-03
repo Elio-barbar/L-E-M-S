@@ -55,7 +55,7 @@ class MediaController extends Controller
             });
         }
 
-        $reports = $query->orderBy('published_date', 'desc')->get();
+        $reports = $query->orderBy('publish_ts', 'desc')->get();
         return response()->json(['data' => $reports, 'total' => $reports->count()]);
     }
 

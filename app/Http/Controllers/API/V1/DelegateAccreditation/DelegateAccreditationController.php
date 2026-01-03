@@ -7,6 +7,7 @@ use App\Http\Resources\DelegateAccreditationResource;
 use App\Models\DelegateAccreditation;
 use App\Http\Requests\DelegateAccreditation\StoreDelegateAccreditationRequest;
 use App\Http\Requests\DelegateAccreditation\UpdateDelegateAccreditationRequest;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use OpenApi\Attributes as OA;
 
@@ -65,7 +66,16 @@ class DelegateAccreditationController extends Controller
     )]
     public function index()
     {
-        return DelegateAccreditationResource::collection(DelegateAccreditation::paginate(15));
+        $user = Auth::user();
+        $query = DelegateAccreditation::with(['station', 'user']);
+
+        if ($user && $user->party_id) {
+            $query->whereHas('user', function ($q) use ($user) {
+                $q->where('party_id', $user->party_id);
+            });
+        }
+
+        return DelegateAccreditationResource::collection($query->paginate(15));
     }
 
     #[OA\Get(
@@ -108,7 +118,7 @@ class DelegateAccreditationController extends Controller
     )]
     public function show($id)
     {
-        $acc = DelegateAccreditation::findOrFail($id);
+        $acc = DelegateAccreditation::with('station')->findOrFail($id);
         return new DelegateAccreditationResource($acc);
     }
 

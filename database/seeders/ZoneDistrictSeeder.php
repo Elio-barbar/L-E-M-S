@@ -59,10 +59,20 @@ class ZoneDistrictSeeder extends Seeder
                     continue;
                 }
 
-                DB::table('zone_district')->insert([
-                    'zone_id' => $zoneId,
-                    'district_id' => $districts[$districtCode]->district_id,
-                ]);
+                $districtId = $districts[$districtCode]->district_id;
+                
+                // Check if exists
+                $exists = DB::table('zone_district')
+                    ->where('zone_id', $zoneId)
+                    ->where('district_id', $districtId)
+                    ->exists();
+
+                if (!$exists) {
+                     DB::table('zone_district')->insert([
+                        'zone_id' => $zoneId,
+                        'district_id' => $districtId,
+                    ]);
+                }
             }
         }
 

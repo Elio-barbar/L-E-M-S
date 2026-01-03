@@ -25,12 +25,17 @@ class GovernorateSeeder extends Seeder
         ];
 
         foreach ($governorates as $gov) {
-            DB::table('governorate')->insert([
-                'gov_id' => (string) Str::uuid(),
-                'name_en' => $gov['name_en'],
-                'name_ar' => $gov['name_ar'],
-                'code' => $gov['code'],
-            ]);
+            // Check if already exists
+            $exists = DB::table('governorate')->where('code', $gov['code'])->exists();
+            
+            if (!$exists) {
+                DB::table('governorate')->insert([
+                    'gov_id' => (string) Str::uuid(),
+                    'name_en' => $gov['name_en'],
+                    'name_ar' => $gov['name_ar'],
+                    'code' => $gov['code'],
+                ]);
+            }
         }
 
         $this->command->info('Governorates seeded successfully!');

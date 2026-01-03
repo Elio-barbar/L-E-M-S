@@ -42,29 +42,37 @@ class AllianceSeeder extends Seeder
         ];
 
         foreach ($alliances as $idx => $alliance) {
-            $allianceId = (string) Str::uuid();
+            // Check if alliance exists
+            $existing = DB::table('alliance')->where('name', $alliance['name'])->first();
             
-            DB::table('alliance')->insert([
-                'alliance_id' => $allianceId,
-                'name' => $alliance['name'],
-                'description' => $alliance['description'],
-                'formed_on' => $alliance['formed_on'],
-                'dissolved_on' => null,
-            ]);
-
-            // Add 2-4 parties to each alliance
-            $numParties = rand(2, min(4, $parties->count()));
-            $selectedParties = $parties->random($numParties);
-            
-            foreach ($selectedParties as $partyIdx => $party) {
-                DB::table('party_alliance')->insert([
-                    'party_alliance_id' => (string) Str::uuid(),
+            if ($existing) {
+                // Use existing ID
+                $allianceId = $existing->alliance_id;
+            } else {
+                // Create new
+                $allianceId = (string) Str::uuid();
+                DB::table('alliance')->insert([
                     'alliance_id' => $allianceId,
-                    'party_id' => $party->party_id,
-                    'role' => $partyIdx === 0 ? 'Lead' : 'Member',
-                    'start_on' => $alliance['formed_on'],
-                    'end_on' => null,
+                    'name' => $alliance['name'],
+                    'description' => $alliance['description'],
+                    'formed_on' => $alliance['formed_on'],
+                    'dissolved_on' => null,
                 ]);
+
+                // Add 2-4 parties to each NEW alliance (skip if existing to avoid duplicating links)
+                $numParties = rand(2, min(4, $parties->count()));
+                $selectedParties = $parties->random($numParties);
+                
+                foreach ($selectedParties as $partyIdx => $party) {
+                    DB::table('party_alliance')->insert([
+                        'party_alliance_id' => (string) Str::uuid(),
+                        'alliance_id' => $allianceId,
+                        'party_id' => $party->party_id,
+                        'role' => $partyIdx === 0 ? 'Lead' : 'Member',
+                        'start_on' => $alliance['formed_on'],
+                        'end_on' => null,
+                    ]);
+                }
             }
         }
 

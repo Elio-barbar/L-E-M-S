@@ -13,12 +13,12 @@ class StatisticsController extends Controller
         try {
             // Get elections
             $elections = DB::table('election')
-                ->select('election_id', 'title_en', 'title_ar', 'election_date', 'election_type')
+                ->select('election_id', 'name as title_en', 'name as title_ar', 'election_date', 'type as election_type')
                 ->get();
 
             // Get electoral zones
             $zones = DB::table('electoral_zone')
-                ->select('zone_id', 'name_en', 'name_ar', 'description')
+                ->select('zone_id', 'name_en', 'name_ar')
                 ->get();
 
             // Get results with zone info
@@ -32,7 +32,7 @@ class StatisticsController extends Controller
                     'total_list_votes_in_zone',
                     'total_preferential_votes',
                     'seats_won',
-                    'is_elected'
+                    'is_winner'
                 )
                 ->get();
 
@@ -179,8 +179,8 @@ class StatisticsController extends Controller
                 ];
             }
 
-            // Get audit status (if exists in adjudication table)
-            $auditStatus = DB::table('adjudication')
+            // Get audit status (using result status)
+            $auditStatus = DB::table('result')
                 ->select('status', DB::raw('COUNT(*) as count'))
                 ->groupBy('status')
                 ->get();

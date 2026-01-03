@@ -12,10 +12,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // DISABLED - delegate_accreditation table not in current schema
-        return;
-        
-        /*
         if (Schema::hasTable('delegate_accreditation')) {
             return;
         }
@@ -32,7 +28,6 @@ return new class extends Migration
             $table->foreign('list_id')->references('list_id')->on('list')->onDelete('cascade')->onUpdate('cascade');
             $table->timestamps(0);
         });
-        */
     }
 
     public function down(): void

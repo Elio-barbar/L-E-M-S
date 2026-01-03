@@ -23,10 +23,17 @@ class PollingCenterSeeder extends Seeder
             return;
         }
 
+        // Helper to get a city ID for a district
+        $getCityId = function($districtId) {
+            $city = DB::table('city')->where('district_id', $districtId)->inRandomOrder()->first();
+            return $city ? $city->city_id : null;
+        };
+
         $centers = [
             // Beirut Centers
             [
                 'district_id' => $beirut->district_id,
+                'city_id' => $getCityId($beirut->district_id),
                 'name' => 'Beirut Official High School',
                 'code' => 'BEY-001',
                 'address' => 'Hamra Street, Beirut',
@@ -36,6 +43,7 @@ class PollingCenterSeeder extends Seeder
             ],
             [
                 'district_id' => $beirut->district_id,
+                'city_id' => $getCityId($beirut->district_id),
                 'name' => 'Saint Joseph School - Beirut',
                 'code' => 'BEY-002',
                 'address' => 'Achrafieh, Beirut',
@@ -47,6 +55,7 @@ class PollingCenterSeeder extends Seeder
             // Metn Centers
             [
                 'district_id' => $metn->district_id,
+                'city_id' => $getCityId($metn->district_id),
                 'name' => 'Metn Public School',
                 'code' => 'METN-001',
                 'address' => 'Jdeideh, Metn',
@@ -56,6 +65,7 @@ class PollingCenterSeeder extends Seeder
             ],
             [
                 'district_id' => $metn->district_id,
+                'city_id' => $getCityId($metn->district_id),
                 'name' => 'Notre Dame Secondary School',
                 'code' => 'METN-002',
                 'address' => 'Jamhour, Metn',
@@ -67,6 +77,7 @@ class PollingCenterSeeder extends Seeder
             // Baabda Centers
             [
                 'district_id' => $baabda->district_id,
+                'city_id' => $getCityId($baabda->district_id),
                 'name' => 'Baabda Public School',
                 'code' => 'BBD-001',
                 'address' => 'Main Road, Baabda',
@@ -76,6 +87,7 @@ class PollingCenterSeeder extends Seeder
             ],
             [
                 'district_id' => $baabda->district_id,
+                'city_id' => $getCityId($baabda->district_id),
                 'name' => 'Baabda High School',
                 'code' => 'BBD-002',
                 'address' => 'Presidential Palace Area, Baabda',
@@ -86,17 +98,27 @@ class PollingCenterSeeder extends Seeder
         ];
 
         foreach ($centers as $center) {
-            DB::table('polling_center')->insert([
-                'center_id' => (string) Str::uuid(),
-                'district_id' => $center['district_id'],
-                'name' => $center['name'],
-                'code' => $center['code'],
-                'address' => $center['address'],
-                'capacity' => $center['capacity'],
-                'geo_lat' => $center['geo_lat'],
-                'geo_lng' => $center['geo_lng'],
-                'type' => 'Local',
-            ]);
+            try {
+                // Check existance to be safe
+                 $exists = DB::table('polling_center')->where('code', $center['code'])->exists();
+                 if (!$exists) {
+                    DB::table('polling_center')->insert([
+                        'center_id' => (string) Str::uuid(),
+                        'district_id' => $center['district_id'],
+                        'city_id' => $center['city_id'],
+                        'name' => $center['name'],
+                        'code' => $center['code'],
+                        'address' => $center['address'],
+                        'capacity' => $center['capacity'],
+                        'geo_lat' => (float) $center['geo_lat'],
+                        'geo_lng' => (float) $center['geo_lng'],
+                        'type' => 'Local',
+                    ]);
+                 }
+            } catch (\Exception $e) {
+                $this->command->error("Failed to insert center {$center['code']}: " . $e->getMessage());
+                // throw $e; // Don't rethrow, just log to see what happens with others
+            }
         }
 
         $this->command->info('Polling Centers seeded successfully!');

@@ -142,11 +142,19 @@ class ZoneCommunitySeeder extends Seeder
             $zoneId = $zones[$zoneCode]->zone_id;
 
             foreach ($communities as $community) {
-                DB::table('zone_community_seat')->insert([
-                    'zone_id' => $zoneId,
-                    'community_name' => $community['community_name'],
-                    'seat_count' => $community['seat_count'],
-                ]);
+                // Check if exists
+                $exists = DB::table('zone_community_seat')
+                    ->where('zone_id', $zoneId)
+                    ->where('community_name', $community['community_name'])
+                    ->exists();
+
+                if (!$exists) {
+                    DB::table('zone_community_seat')->insert([
+                        'zone_id' => $zoneId,
+                        'community_name' => $community['community_name'],
+                        'seat_count' => $community['seat_count'],
+                    ]);
+                }
             }
         }
 

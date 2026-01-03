@@ -22,6 +22,12 @@ class PollingStationSeeder extends Seeder
         }
 
         foreach ($centers as $center) {
+            // Check if center already has stations (seeded by NorthLebanonSeeder etc)
+            $existingStations = DB::table('polling_station')->where('center_id', $center->center_id)->exists();
+            if ($existingStations) {
+                continue;
+            }
+
             // Create 3-5 stations per center
             $stationCount = rand(3, 5);
             

@@ -13,6 +13,10 @@ class StaffSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('staff')->count() > 20) {
+            $this->command->info('Staff already seeded. Skipping.');
+            return;
+        }
         $election = DB::table('election')->where('code', 'PE-2022')->first();
         $pollingStations = DB::table('polling_station')->get();
 
@@ -66,6 +70,10 @@ class StaffSeeder extends Seeder
 
         // Create staff IDs array
         $staffIds = [];
+        
+        // Find admin user to link to the Manager
+        $adminUser = DB::table('user')->where('username', 'admin')->first();
+        $otherUsers = DB::table('user')->where('username', '!=', 'admin')->get();
         $userIndex = 0;
 
         // Insert predefined real staff
@@ -73,7 +81,12 @@ class StaffSeeder extends Seeder
             $staffId = (string) Str::uuid();
             $staffIds[] = $staffId;
 
-            $userId = ($users->count() > 0 && $userIndex < $users->count()) ? $users[$userIndex++]->user_id : null;
+            // Assign admin to the first staff (Manager), others to random users
+            if ($staff['role_type'] === 'Manager' && $adminUser) {
+                $userId = $adminUser->user_id;
+            } else {
+                $userId = ($otherUsers->count() > 0 && $userIndex < $otherUsers->count()) ? $otherUsers[$userIndex++]->user_id : null;
+            }
 
             DB::table('staff')->insert([
                 'staff_id' => $staffId,

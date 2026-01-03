@@ -41,14 +41,18 @@ class ElectoralZoneSeeder extends Seeder
         ];
 
         foreach ($zones as $zone) {
-            DB::table('electoral_zone')->insert([
-                'zone_id' => (string) Str::uuid(),
-                'name_en' => $zone['name_en'],
-                'name_ar' => $zone['name_ar'],
-                'code' => $zone['code'],
-                'seats_total' => $zone['seats_total'],
-                'diaspora_allowed' => false,
-            ]);
+            $exists = DB::table('electoral_zone')->where('code', $zone['code'])->exists();
+
+            if (!$exists) {
+                DB::table('electoral_zone')->insert([
+                    'zone_id' => (string) Str::uuid(),
+                    'name_en' => $zone['name_en'],
+                    'name_ar' => $zone['name_ar'],
+                    'code' => $zone['code'],
+                    'seats_total' => $zone['seats_total'],
+                    'diaspora_allowed' => false,
+                ]);
+            }
         }
 
         $this->command->info('Electoral Zones seeded successfully! Total seats: 128');

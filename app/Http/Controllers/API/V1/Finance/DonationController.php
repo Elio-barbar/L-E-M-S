@@ -30,14 +30,14 @@ class DonationController extends Controller
         }
 
         if ($request->has('from_date')) {
-            $query->where('donation_date', '>=', $request->from_date);
+            $query->where('date_received', '>=', $request->from_date);
         }
 
         if ($request->has('to_date')) {
-            $query->where('donation_date', '<=', $request->to_date);
+            $query->where('date_received', '<=', $request->to_date);
         }
 
-        $donations = $query->orderBy('donation_date', 'desc')->get();
+        $donations = $query->orderBy('date_received', 'desc')->get();
         
         $totalAmount = $donations->sum('amount');
 
@@ -66,7 +66,7 @@ class DonationController extends Controller
             'type' => 'required|in:Cash,In-Kind',
             'amount' => 'required|numeric|min:0',
             'currency' => 'required|string|max:3',
-            'donation_date' => 'required|date',
+            'date_received' => 'required|date',
             'in_kind_description' => 'required_if:type,In-Kind|nullable|string',
             'receipt_number' => 'nullable|string|max:50',
             'compliance_verified' => 'boolean',

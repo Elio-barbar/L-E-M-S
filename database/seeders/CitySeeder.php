@@ -24,14 +24,20 @@ class CitySeeder extends Seeder
         foreach ($districts as $index => $district) {
             // Create 2 cities per district
             for ($i = 1; $i <= 2; $i++) {
-                DB::table('city')->insert([
-                    'city_id' => (string) Str::uuid(),
-                    'district_id' => $district->district_id,
-                    'name_ar' => $district->name_ar . ' - مدينة ' . $i,
-                    'name_en' => $district->name_en . ' - City ' . $i,
-                    'is_capital' => $i === 1 && $index < 5, // First 5 districts have capital cities
-                ]);
-                $cityCount++;
+                $cityNameEn = $district->name_en . ' - City ' . $i;
+                
+                $exists = DB::table('city')->where('name_en', $cityNameEn)->exists();
+
+                if (!$exists) {
+                    DB::table('city')->insert([
+                        'city_id' => (string) Str::uuid(),
+                        'district_id' => $district->district_id,
+                        'name_ar' => $district->name_ar . ' - مدينة ' . $i,
+                        'name_en' => $cityNameEn,
+                        'is_capital' => $i === 1 && $index < 5, // First 5 districts have capital cities
+                    ]);
+                    $cityCount++;
+                }
             }
         }
 

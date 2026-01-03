@@ -13,6 +13,11 @@ class VoterSeeder extends Seeder
      */
     public function run(): void
     {
+        // Only skip if we have a significant number of voters, otherwise assume partial seed and continue
+        if (DB::table('voter')->count() > 1000) {
+            $this->command->info('Voters already seeded. Skipping.');
+            return;
+        }
         // Realistic Lebanese voters (like the ones you provided)
         $realVoters = [
             ['first_name_en' => 'Michel', 'middle_name_en' => 'Antoine', 'last_name_en' => 'Aoun',
@@ -86,8 +91,8 @@ class VoterSeeder extends Seeder
             ]);
         }
 
-        // Create 100+ additional realistic voters
-        for ($i = 0; $i < 100; $i++) {
+        // Create 1500+ additional realistic voters
+        for ($i = 0; $i < 1500; $i++) {
             $gender = rand(0, 1) ? 'M' : 'F';
             
             if ($gender === 'M') {

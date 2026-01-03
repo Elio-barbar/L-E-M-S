@@ -49,6 +49,8 @@ class DatabaseSeeder extends Seeder
             CitySeeder::class,
             NorthLebanonSeeder::class, // Custom Seeder for North Lebanon
         ]);
+        // Seed registered voter counts for zones
+        \Illuminate\Support\Facades\Artisan::call('db:seed-registration-data');
         $this->command->newLine();
 
         // Phase 3: Elections

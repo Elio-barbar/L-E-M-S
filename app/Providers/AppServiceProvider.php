@@ -11,6 +11,8 @@ use App\Models\Party;
 use App\Models\Candidate;
 use App\Models\ListEntity;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,11 +24,15 @@ class AppServiceProvider extends ServiceProvider
         //
     }
 
+
+
     /**
      * Bootstrap any application services.
      */
     public function boot(): void
     {
+        Schema::defaultStringLength(191);
+
         // Configure morphMap for polymorphic relationships
         Relation::enforceMorphMap([
             'User' => User::class,

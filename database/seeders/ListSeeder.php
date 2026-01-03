@@ -11,7 +11,7 @@ class ListSeeder extends Seeder
     public function run(): void
     {
         // Get the 2022 election
-        $election = DB::table('election')->where('code', 'PE-2022')->first();
+        $election = DB::table('election')->where('code', 'PE-2022')->orWhere('code', 'PE2022')->first();
         
         if (!$election) {
             $this->command->error('Election must be seeded first!');

@@ -129,11 +129,11 @@ class NotificationSeeder extends Seeder
             
             // Determine timeline
             if ($isPastElection) {
-                $registrationStart = Carbon::create(2022, 1, 1);
-                $electionDay = Carbon::create(2022, 5, 15);
+                $registrationStart = Carbon::create(2022, 1, 1, 12, 0, 0);
+                $electionDay = Carbon::create(2022, 5, 15, 12, 0, 0);
             } else {
-                $registrationStart = Carbon::create(2024, 1, 15);
-                $electionDay = Carbon::create(2024, 5, 30);
+                $registrationStart = Carbon::create(2024, 1, 15, 12, 0, 0);
+                $electionDay = Carbon::create(2024, 5, 30, 12, 0, 0);
             }
 
             // Generate notifications for each audience
@@ -231,7 +231,7 @@ class NotificationSeeder extends Seeder
                     'channel' => 'Email',
                     'subject' => 'LEMS Platform Maintenance Notice',
                     'body' => 'The Lebanon Election Management System will undergo scheduled maintenance on Saturday, December 15th from 2:00 AM to 6:00 AM. Services may be temporarily unavailable.',
-                    'scheduled_ts' => Carbon::create(2022, 12, 14),
+                    'scheduled_ts' => Carbon::create(2022, 12, 14, 10, 0, 0),
                     'sent_ts' => Carbon::create(2022, 12, 14, 10, 0),
                     'status' => 'Sent',
                     'delivered_count' => 4875,

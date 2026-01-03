@@ -46,7 +46,11 @@ class ElectionSeeder extends Seeder
         ];
 
         foreach ($elections as $election) {
-            DB::table('election')->insert($election);
+            $exists = DB::table('election')->where('code', $election['code'])->exists();
+            
+            if (!$exists) {
+                DB::table('election')->insert($election);
+            }
         }
 
         $this->command->info('Elections seeded successfully!');
